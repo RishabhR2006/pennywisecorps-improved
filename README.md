@@ -41,8 +41,12 @@ To set up a new project:
 - App pages share a left sidebar (Overview, Spending, Monthly review, Wishes, Long-term goals, Bills and recharges,
   Streaming plans) that becomes a full-screen menu on phones. Log in, Sign up and Complete profile have their own
   simpler layouts.
-- The overview leads with four numbers (salary, spent, left to spend, saved for goals) instead of a slideshow and a
-  background video. The About page shows the six feature pictures as a grid instead of a carousel.
+- The overview opens with a banner where the team's diamonds video (`dash.mp4`) rains behind the greeting (a
+  strip above it on phones; a pause button; a still picture for visitors who ask their system for less motion),
+  then four numbers (salary, spent, left to spend, saved for goals) instead of the old slideshow. The About page
+  shows the six feature pictures as a grid instead of a carousel.
+- Pink accents: the larger logo, small capital labels, page titles ending on a pink full stop (like the dot in the
+  logo), number-card icons, text links, table headings, the current page in the sidebar, and pink borders on hover.
 - Bills are one list with due-date badges, sort chips and a cleaner Add a bill pop-up. Streaming services show their
   real logos where a free-licence file exists (Netflix, YouTube) and the monthly total at the top.
 - Copy is shorter and plainer throughout; buttons say what they do.
@@ -52,8 +56,8 @@ To set up a new project:
   (the log-in page handles `?logout=1`). Empty fields no longer show "required" errors just because you clicked
   away, which also stopped the Cancel edit button on Wishes/Goals jumping away from the pointer. Monthly review no
   longer crashes when you step to a second month.
-- `dash.mp4`, `img/dash-poster.jpg`, `img/about-logo.webp` and `logo.png` are no longer used by any page; they are
-  kept in case the team wants them back.
+- `img/about-logo.webp` and `logo.png` are no longer used by any page; they are kept in case the team wants them
+  back.
 
 **Broken before, fixed now**
 
@@ -94,6 +98,6 @@ To set up a new project:
   placeholder address/phone, dead links and a newsletter form that subscribed nobody are gone; the year is current.
 - About page described features that do not exist yet (bank integration, AI budgeting, investment advice, two-step
   verification). It now describes what the app does, and those ideas are listed under "Our Vision".
-- Media: login video 69 MB → 6.8 MB, About images 13.1 MB → 0.44 MB (WebP); the dashboard no longer loads a video.
+- Media: login video 69 MB → 6.8 MB, About images 13.1 MB → 0.44 MB (WebP); the dashboard video is 1.7 MB.
   Profile photos are resized to 256 px before saving (they were stored up to 2 MB and loaded on every page).
 - "Remember me" on the login page now works; already-logged-in visitors skip the login form.
