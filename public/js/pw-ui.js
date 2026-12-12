@@ -29,13 +29,27 @@
     }
   };
 
+  /* "Remember me" was unticked at login: on the first page of a new browser session, drop the saved
+     Supabase login before the page creates its client. Runs as soon as this file loads. */
+  PW.applyRememberMe = function () {
+    try {
+      if (localStorage.getItem("pw_forget_on_close") !== "1") return;
+      if (sessionStorage.getItem("pw_session_alive") === "1") return;
+      Object.keys(localStorage).forEach(function (k) {
+        if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k);
+      });
+      localStorage.removeItem("pw_forget_on_close");
+    } catch (e) { /* storage blocked */ }
+  };
+  PW.applyRememberMe();
+
   PW.escapeHtml = function (value) {
     var entities = {
-      "\u0026": "\u0026amp;",
-      "\u003C": "\u003Clt;",
-      "\u003E": "\u003Egt;",
-      "\u0022": "\u0022quot;",
-      "\u0027": "\u0027#039;",
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
     };
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
       return entities[ch];
@@ -369,6 +383,11 @@
       message = control.dataset.pwMessage || "This field is required.";
     }
 
+    if (!message && value && control.dataset.pwPattern &&
+        !new RegExp("^(?:" + control.dataset.pwPattern + ")$").test(value)) {
+      message = control.dataset.pwPatternMessage || "Please check the format.";
+    }
+
     if (!message && value) {
       var type = control.dataset.pwType || control.type;
       if (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
@@ -612,6 +631,38 @@
   };
 
   /* ------------------------------------------------------------------
+     Profile photos: shrink to a small square JPEG before saving.
+     Photos are stored inside the profile row and loaded by every page,
+     so a 2 MB original slowed every page down; ~256 px is plenty for an avatar.
+     ------------------------------------------------------------------ */
+  PW.resizeImageFile = function (file, size, quality) {
+    size = size || 256;
+    quality = quality || 0.85;
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error("Please choose an image file.")); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var side = Math.min(img.naturalWidth, img.naturalHeight);   // centre square crop
+        var sx = (img.naturalWidth - side) / 2;
+        var sy = (img.naturalHeight - side) / 2;
+        var out = Math.min(size, side);
+        var canvas = document.createElement("canvas");
+        canvas.width = out;
+        canvas.height = out;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";                                   // transparent PNGs get a white background
+        ctx.fillRect(0, 0, out, out);
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That image could not be read.")); };
+      img.src = url;
+    });
+  };
+
+  /* ------------------------------------------------------------------
      Number count-up animation
      ------------------------------------------------------------------ */
   PW.countUp = function (element, to, options) {
@@ -629,8 +680,14 @@
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false;
 
+    // Indian digit grouping (1,23,456.00) unless the caller opts out with { grouping: false }.
+    function fmt(v) {
+      if (options.grouping === false) return v.toFixed(decimals);
+      return v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
     if (reduced) {
-      element.textContent = prefix + target.toFixed(decimals) + suffix;
+      element.textContent = prefix + fmt(target) + suffix;
       return;
     }
 
@@ -640,7 +697,7 @@
       var progress = Math.min((ts - start) / duration, 1);
       var eased = 1 - Math.pow(1 - progress, 3);
       var value = from + (target - from) * eased;
-      element.textContent = prefix + value.toFixed(decimals) + suffix;
+      element.textContent = prefix + fmt(value) + suffix;
       if (progress < 1) window.requestAnimationFrame(step);
     }
     window.requestAnimationFrame(step);
@@ -684,6 +741,7 @@
      Bootstrap — run all safe enhancements
      ------------------------------------------------------------------ */
   PW.ready(function () {
+    PW.qsa("[data-pw-year]").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
     PW.enhanceNavbar();
     PW.markCurrentNav();
     PW.enhancePasswordFields();

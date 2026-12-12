@@ -307,6 +307,7 @@
                 }
             }
         </style>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
     </head>
     <body>
         <div class="left-section">
@@ -341,7 +342,9 @@
                         <label for="username">Username</label>
                         <input type="text" id="username" name="username" placeholder="Choose a username" required
                                autocomplete="username" autocapitalize="none" spellcheck="false"
-                               data-pw-required="true" data-pw-message="Username is required.">
+                               data-pw-required="true" data-pw-message="Username is required."
+                               data-pw-pattern="[A-Za-z0-9._-]{3,30}" maxlength="30"
+                               data-pw-pattern-message="3-30 characters: letters, numbers, dot, dash or underscore.">
                         <span class="pw-error-text" id="username-error"></span>
                     </div>
 
@@ -373,19 +376,21 @@
         </div>
 
         <div class="right-section">
-            <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="logo.png">
+            <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="img/login-poster.jpg">
                 <source src="time.mp4" type="video/mp4">
                 Your browser does not support the video tag.
             </video>
         </div>
 
-        <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+        <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+        <script src="js/config.js"></script>
         <script src="js/pw-ui.js"></script>
 
 <script>
-  const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1TJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+  // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // use a domain Supabase accepts
   const devEmailFromUsername = (u) => `${u.toLowerCase()}@gmail.com`;
@@ -453,6 +458,13 @@
     });
     if (!valid) return;
 
+    const pw = document.getElementById("password").value;
+    if (pw.length < 8 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw)) {
+      showMessage("Password needs at least 8 characters, upper and lower case letters, and a number.", "error");
+      document.getElementById("password").focus();
+      return;
+    }
+
     const firstName = document.getElementById("first").value.trim();
     const lastName  = document.getElementById("last").value.trim();
     const username  = document.getElementById("username").value.trim();
@@ -472,27 +484,30 @@
 
     if (signUpError) {
       PW.setLoading(signupBtn, false);
-        // If Auth fails, it usually means "User already registered" (email conflict)
-        showMessage(signUpError.message, "error");
-        PW.toastError(signUpError.message);
-        return;
+      const msg = /already registered|already been registered|exists/i.test(signUpError.message)
+        ? "That username is already taken. Try another one, or log in."
+        : signUpError.message;
+      showMessage(msg, "error");
+      PW.toastError(msg);
+      return;
     }
 
-    // Check if the user was successfully created or retrieved from the session
-    user = signUpData.user;
+    // Writes to the database need a logged-in session (Row Level Security), not just a user object:
+    // signUp returns a user but no session when the project asks for email confirmation.
+    user = signUpData.session ? signUpData.user : null;
     if (!user) {
-      // If user is null after signup, it means user needs to confirm their email
-      // or a session isn't available, so we try to sign them in.
-
-      // --- 2) Auto-login so RLS allows DB writes ---
+      // --- 2) Try to log in so the profile can be saved ---
       const { data: loginData, error: loginErr } = await supabase.auth.signInWithPassword({ email, password });
       if (loginErr) {
         PW.setLoading(signupBtn, false);
-        showMessage(loginErr.message, "error");
-        PW.toastError(loginErr.message);
+        const msg = /confirm/i.test(loginErr.message)
+          ? "Your account was created, but this site's database still asks for email confirmation. Ask the site owner to turn off \"Confirm email\" in Supabase, then log in."
+          : loginErr.message;
+        showMessage(msg, "error");
+        PW.toastError(msg);
         return;
       }
-      user = loginData.user;
+      user = loginData.session ? loginData.user : null;
     }
 
     if (!user) {

@@ -7,7 +7,6 @@
   <title>Dashboard | PennyWise</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/components.css">
 
@@ -39,9 +38,7 @@
       text-align: center;
       margin-bottom: var(--space-10);
       position: relative;
-      display: inline-block;
-      left: 50%;
-      transform: translateX(-50%);
+      display: block;
       font-weight: var(--font-semibold);
       letter-spacing: var(--tracking-tight);
     }
@@ -50,11 +47,19 @@
       content: '';
       position: absolute;
       bottom: -10px;
-      left: 0;
-      width: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
       height: 3px;
       background: linear-gradient(to right, var(--color-primary), transparent);
       border-radius: var(--radius-full);
+    }
+
+    .promo-banner a {
+      color: inherit;
+      font-weight: var(--font-semibold);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* ---------- Video hero ---------- */
@@ -160,16 +165,26 @@
       visibility: visible;
     }
 
-    .stock-graph {
-      width: min(80%, 640px);
-      height: 200px;
+    .glance-bar {
+      width: min(80%, 520px);
+      height: 12px;
       margin: var(--space-5) auto 0;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: var(--space-3);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .glance-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4CAF50, #ffb703);
+      transition: width 900ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    .glance-bar.is-over span {
+      background: linear-gradient(90deg, #ff7b54, #ff3366);
     }
 
     .slide-nav {
@@ -332,8 +347,16 @@
     .tips-grid {
       display: grid;
       gap: var(--space-6);
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       margin: var(--space-10) 0;
+    }
+
+    @media (max-width: 1100px) {
+      .tips-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .tips-grid { grid-template-columns: 1fr; }
     }
 
     .tip-box {
@@ -615,6 +638,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -651,7 +675,7 @@
 
   <main id="main-content">
     <div class="video-container">
-      <video autoplay muted loop playsinline preload="metadata" poster="logo.png" id="heroVideo">
+      <video autoplay muted loop playsinline preload="metadata" poster="img/dash-poster.jpg" id="heroVideo">
         <source src="dash.mp4" type="video/mp4">
         Your browser does not support the video tag.
       </video>
@@ -666,18 +690,16 @@
 
           <div class="slide">
             <div class="welcome-text">
-              <h2>Today's Market</h2>
-              <p class="welcome-subtext" id="stock-info">Loading market data...</p>
-              <div class="stock-graph">
-                <canvas id="stockChart"></canvas>
-              </div>
+              <h2>This Month So Far</h2>
+              <p class="welcome-subtext" id="month-glance">Loading your numbers...</p>
+              <div class="glance-bar" aria-hidden="true"><span id="month-glance-bar"></span></div>
             </div>
           </div>
         </div>
 
         <div class="slide-nav" role="tablist" aria-label="Dashboard highlights">
           <button class="dot active" data-slide="0" aria-label="Welcome" role="tab" aria-selected="true"></button>
-          <button class="dot" data-slide="1" aria-label="Today's market" role="tab" aria-selected="false"></button>
+          <button class="dot" data-slide="1" aria-label="This month so far" role="tab" aria-selected="false"></button>
         </div>
       </div>
     </div>
@@ -726,7 +748,7 @@
           <h2>Overall Budget Summary</h2>
           <p class="card-sub">Here's how you've allocated your budget this month</p>
           <div class="chart-wrap">
-            <canvas id="pieChart" role="img" aria-label="Doughnut chart showing budget allocation across spending, goal savings and unallocated income"></canvas>
+            <canvas id="pieChart" role="img" aria-label="Doughnut chart splitting your monthly salary into money spent, goal savings, budgeted but not yet spent, and not budgeted"></canvas>
             <div class="chart-empty" id="pieEmpty">
               <i class="fas fa-chart-pie" aria-hidden="true"></i>
               <span>No budget data yet</span>
@@ -751,7 +773,7 @@
 
       <div class="promo-banner">
         <i class="fas fa-lightbulb" aria-hidden="true"></i>
-        <p> <span class="highlight">Short-term wishes or long-term ambitions?</span> Click the + to map out your savings path now! + </p>
+        <p><span class="highlight">Short-term wishes or long-term ambitions?</span> Plan a <a href="wish.html">wish</a> or a <a href="aspiration.html">long-term goal</a> and see what to save each month.</p>
       </div>
     </div>
   </main>
@@ -764,10 +786,8 @@
           Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.
         </p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
 
@@ -787,58 +807,34 @@
         <ul>
           <li>
             <span class="footer-contact">
-              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-              <span>123 Financial Street, Money City, MC 12345</span>
-            </span>
-          </li>
-          <li>
-            <span class="footer-contact">
-              <i class="fas fa-phone-alt" aria-hidden="true"></i>
-              <span>+91 0123456789</span>
-            </span>
-          </li>
-          <li>
-            <span class="footer-contact">
               <i class="fas fa-envelope" aria-hidden="true"></i>
-              <span>pennywisecorps@gmail.com</span>
+              <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a>
             </span>
           </li>
         </ul>
       </div>
 
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter">
-            <i class="fas fa-paper-plane" aria-hidden="true"></i>
-          </button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
   <script>
     // Supabase Configuration
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1TJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let userId = null;
     let totalSalary = 0;
@@ -855,6 +851,8 @@
       savingsHover: '#ffeb3b',
       remaining: '#4CAF50',
       remainingHover: '#66bb6a',
+      budgetLeft: '#4cc9f0',
+      budgetLeftHover: '#7dd8f5',
       budgeted: '#ff3366',
       actual: '#800022'
     };
@@ -888,6 +886,14 @@
       }
     };
 
+    // ₹950 / ₹12.4k / ₹1.2L: short enough to sit above narrow bars.
+    function compactINR(v) {
+      const n = Number(v) || 0;
+      if (Math.abs(n) >= 100000) return '₹' + (n / 100000).toFixed(n % 100000 === 0 ? 0 : 1) + 'L';
+      if (Math.abs(n) >= 1000) return '₹' + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'k';
+      return '₹' + Math.round(n);
+    }
+
     // Draws value labels on top of bars for quick scanning.
     const barValueLabels = {
       id: 'barValueLabels',
@@ -906,7 +912,7 @@
             const raw = dataset.data[i];
             if (!raw) return;
             ctx.fillStyle = di === 0 ? '#ff5c8a' : '#adb5bd';
-            ctx.fillText('₹' + Number(raw).toLocaleString('en-IN', { maximumFractionDigits: 0 }), bar.x, bar.y - 4);
+            ctx.fillText(compactINR(raw), bar.x, bar.y - 4);
           });
         });
         ctx.restore();
@@ -930,7 +936,7 @@
             .from('profiles')
             .select('first_name, salary, avatar_base64')
             .eq('id', userId)
-            .single();
+            .maybeSingle();
 
         if (profileError && profileError.code !== 'PGRST116') {
             console.error("Error loading profile:", profileError.message);
@@ -954,7 +960,7 @@
             .select('comparison_percent, primary_category')
             .eq('user_id', userId)
             .eq('month_year', monthYearString)
-            .single();
+            .maybeSingle();
 
         if (summaryError && summaryError.code !== 'PGRST116') {
             console.error("Error loading monthly summary:", summaryError.message);
@@ -963,7 +969,7 @@
         const teaserEl = document.getElementById('monthly-summary-teaser');
         const statusEl = document.getElementById('cta-status');
 
-        if (summary && summary.comparison_percent !== undefined) {
+        if (summary && summary.comparison_percent !== null && summary.comparison_percent !== undefined) {
             const percent = Math.abs(summary.comparison_percent).toFixed(1);
 
             statusEl.classList.remove('status-positive', 'status-negative', 'status-neutral');
@@ -1009,8 +1015,9 @@
 
         // Process Budget Data
         categoryData = budgets || [];
-        totalBudgeted = categoryData.reduce((sum, item) => sum + (item.amount || 0), 0);
-        totalSpent = categoryData.reduce((sum, item) => sum + (item.spent || 0), 0);
+        categoryData = categoryData.map(c => ({ ...c, amount: Number(c.amount) || 0, spent: Number(c.spent) || 0 }));
+        totalBudgeted = categoryData.reduce((sum, item) => sum + item.amount, 0);
+        totalSpent = categoryData.reduce((sum, item) => sum + item.spent, 0);
 
         // Extract Goal Savings separately
         const goalSavingsItem = categoryData.find(c => c.category === 'Goal Savings');
@@ -1035,27 +1042,34 @@
 
         pieEmpty.classList.toggle('is-visible', !hasBudgets);
         barEmpty.classList.toggle('is-visible', !hasBudgets);
+        if (!hasBudgets) { pieChartInstance = barChartInstance = null; return; }
 
         // --- Data Preparation ---
+        // Slices add up to the salary: spent + goal savings + budgeted-but-unspent + not budgeted.
+        // Per category, whatever is larger of budget and spending counts as "used"; overspending one
+        // category does not eat into another category's unspent budget.
         const nonGoalSpent = totalSpent - totalGoalSavings;
-        const remainingIncome = totalSalary - totalBudgeted;
+        const budgetLeft = categoryData.reduce((sum, c) => sum + Math.max(0, c.amount - c.spent), 0);
+        const usedOrBudgeted = categoryData.reduce((sum, c) => sum + Math.max(c.amount, c.spent), 0);
+        const remainingIncome = Math.max(0, totalSalary - usedOrBudgeted);
 
         // Pie Chart - Showing Income Allocation
         const pieCtx = document.getElementById('pieChart').getContext('2d');
         pieChartInstance = new Chart(pieCtx, {
             type: 'doughnut',
             data: {
-                labels: ['Total Spent (Non-Goal)', 'Goal Savings', 'Total Unallocated Income'],
+                labels: ['Spent', 'Goal savings', 'Budgeted, not yet spent', 'Not budgeted'],
                 datasets: [{
                     data: [
                         Math.max(0, nonGoalSpent),
                         Math.max(0, totalGoalSavings),
-                        Math.max(0, remainingIncome)
+                        budgetLeft,
+                        remainingIncome
                     ],
-                    backgroundColor: [CHART_COLORS.spent, CHART_COLORS.savings, CHART_COLORS.remaining],
+                    backgroundColor: [CHART_COLORS.spent, CHART_COLORS.savings, CHART_COLORS.budgetLeft, CHART_COLORS.remaining],
                     borderWidth: 2,
                     borderColor: '#1a1a1a',
-                    hoverBackgroundColor: [CHART_COLORS.spentHover, CHART_COLORS.savingsHover, CHART_COLORS.remainingHover],
+                    hoverBackgroundColor: [CHART_COLORS.spentHover, CHART_COLORS.savingsHover, CHART_COLORS.budgetLeftHover, CHART_COLORS.remainingHover],
                     hoverOffset: 10
                 }]
             },
@@ -1095,9 +1109,10 @@
                         callbacks: {
                             label: function(context) {
                                 const label = context.label || '';
-                                const value = context.raw || 0;
-                                const percentage = totalSalary > 0 ? Math.round((value / totalSalary) * 100) : 0;
-                                return `${label}: ₹${value.toFixed(2)} (${percentage}%)`;
+                                const value = Number(context.raw) || 0;
+                                const shown = context.dataset.data.reduce((a, b) => a + (Number(b) || 0), 0);
+                                const percentage = shown > 0 ? Math.round((value / shown) * 100) : 0;
+                                return `${label}: ${PW.formatINR(value, 0)} (${percentage}%)`;
                             }
                         }
                     },
@@ -1153,8 +1168,8 @@
                         ticks: {
                             color: '#b8bfc7',
                             font: { family: 'Poppins', size: 12 },
-                            maxRotation: 0,
-                            autoSkip: true
+                            maxRotation: 40,
+                            autoSkip: false
                         }
                     },
                     y: {
@@ -1163,9 +1178,11 @@
                         ticks: {
                             color: '#b8bfc7',
                             font: { family: 'Poppins', size: 12 },
-                            callback: function(value) { return '₹' + value.toLocaleString('en-IN'); }
+                            maxTicksLimit: 6,
+                            callback: function(value) { return compactINR(value); }
                         },
-                        beginAtZero: true
+                        beginAtZero: true,
+                        grace: '12%'
                     }
                 },
                 plugins: {
@@ -1204,6 +1221,14 @@
                 }
             }
         });
+
+        // Labels are measured with whatever font is ready; measure again once Poppins has loaded.
+        if (document.fonts && document.fonts.status !== 'loaded') {
+            document.fonts.ready.then(function () {
+                if (pieChartInstance) pieChartInstance.update('none');
+                if (barChartInstance) barChartInstance.update('none');
+            });
+        }
     }
 
     // --- Slideshow/Stock Data Functions ---
@@ -1224,10 +1249,7 @@
         dots[index].setAttribute('aria-selected', 'true');
         currentSlide = index;
 
-        // If showing stock slide, fetch data
-        if (index === 1 && !window.stockDataFetched) {
-            fetchStockData();
-        }
+        if (index === 1) renderMonthGlance();
     }
 
     function nextSlide() {
@@ -1262,60 +1284,24 @@
         hero.addEventListener('mouseleave', function () { startSlideShow(); });
     }
 
-    // Stock data fetching and chart
-    async function fetchStockData() {
-        document.getElementById('stock-info').textContent = 'Live market data feature is ready to be connected!';
-        createStockChart(['01/01', '01/02', '01/03', '01/04'], [100, 105, 102, 108]);
-        window.stockDataFetched = true;
-    }
-
-    function createStockChart(dates, prices) {
-      const ctx = document.getElementById('stockChart').getContext('2d');
-      const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-      gradient.addColorStop(0, 'rgba(255, 51, 102, 0.6)');
-      gradient.addColorStop(1, 'rgba(179, 0, 60, 0.1)');
-
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: dates,
-          datasets: [{
-            label: 'Price',
-            data: prices,
-            borderColor: '#ff3366',
-            backgroundColor: gradient,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-            pointHoverBackgroundColor: '#ff3366',
-            borderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: 'rgba(18,18,18,0.95)',
-              borderColor: '#b3003c',
-              borderWidth: 1,
-              titleColor: '#ffffff',
-              bodyColor: '#e2e6ea',
-              padding: 10,
-              cornerRadius: 8,
-              titleFont: { family: 'Poppins', size: 13, weight: '600' },
-              bodyFont: { family: 'Poppins', size: 12 }
-            }
-          },
-          scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Poppins', size: 11 } } },
-            y: { grid: { color: 'rgba(255,255,255,0.07)' }, border: { display: false }, ticks: { color: 'rgba(255,255,255,0.7)', font: { family: 'Poppins', size: 11 } } }
-          }
+    // "This month so far": spending against budget and days left, from the user's own data.
+    function renderMonthGlance() {
+        const text = document.getElementById('month-glance');
+        const bar = document.getElementById('month-glance-bar');
+        if (!text || !bar) return;
+        const now = new Date();
+        const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+        const dayWord = daysLeft === 1 ? 'day' : 'days';
+        if (!totalBudgeted) {
+            text.textContent = `No budget set yet. ${daysLeft} ${dayWord} left this month. Set one up on the Budget page.`;
+            bar.style.width = '0';
+            return;
         }
-      });
+        const pct = Math.round((totalSpent / totalBudgeted) * 100);
+        text.textContent = `${PW.formatINR(totalSpent, 0)} spent of ${PW.formatINR(totalBudgeted, 0)} budgeted (${pct}%). ` +
+            `${daysLeft} ${dayWord} left this month.`;
+        bar.parentElement.classList.toggle('is-over', totalSpent > totalBudgeted);
+        bar.style.width = Math.min(100, pct) + '%';
     }
 
     // --- Overriding Global Init with Custom Dashboard Init ---
@@ -1355,7 +1341,7 @@
             .from('profiles')
             .select('first_name, avatar_base64')
             .eq('id', user.id)
-            .single();
+            .maybeSingle();
 
         // 3. UPDATE UI (PFP & NAME)
         if (profile) {
@@ -1420,13 +1406,6 @@
     }
 
     // Newsletter form — provide feedback instead of a silent page reload.
-    document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const email = document.getElementById('newsletterEmail');
-      if (!PW.validateControl(email)) return;
-      PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-      email.value = '';
-    });
 
   </script>
 </body>

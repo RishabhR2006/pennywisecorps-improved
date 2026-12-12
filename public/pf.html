@@ -214,6 +214,7 @@
             }
         }
     </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -256,14 +257,16 @@
         </button>
     </main>
 
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script src="js/config.js"></script>
     <script src="js/pw-ui.js"></script>
 
     <script>
         // Supabase Configuration
-        const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+        const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+        // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let userId = null;
 
@@ -281,7 +284,7 @@
                 .from('profiles')
                 .select('first_name, salary, avatar_base64')
                 .eq('id', userId)
-                .single();
+                .maybeSingle();
 
             if (error && error.code !== 'PGRST116') {
                 console.error("Error loading profile:", error.message);
@@ -322,8 +325,7 @@
 
             const { error } = await supabase
                 .from('profiles')
-                .update({ salary: value })
-                .eq('id', userId);
+                .upsert({ id: userId, salary: value }, { onConflict: 'id' });
 
             if (error) {
                 console.error("Error saving salary:", error.message);
@@ -342,8 +344,7 @@
 
             const { error } = await supabase
                 .from('profiles')
-                .update({ avatar_base64: base64Image })
-                .eq('id', userId);
+                .upsert({ id: userId, avatar_base64: base64Image }, { onConflict: 'id' });
 
             if (error) {
                 console.error("Error saving PFP:", error.message);
@@ -372,22 +373,19 @@
                     return;
                 }
 
-                if (file.size > 2 * 1024 * 1024) {
-                    PW.toastWarning('Image size should be less than 2MB');
+                if (file.size > 15 * 1024 * 1024) {
+                    PW.toastWarning('Please choose an image smaller than 15 MB.');
                     e.target.value = '';
                     return;
                 }
 
-                const reader = new FileReader();
-                reader.onload = async function(evt) {
-                    const base64 = evt.target.result;
-                    // Update profile picture display
-                    profilePicture.src = base64;
-
-                    // Save to Supabase
-                    await saveProfilePicture(base64);
-                };
-                reader.readAsDataURL(file);
+                PW.resizeImageFile(file).then(async function (small) {
+                    profilePicture.src = small;
+                    await saveProfilePicture(small);
+                }).catch(function (err) {
+                    PW.toastError(err.message);
+                    e.target.value = '';
+                });
             });
 
             // Save salary when changed

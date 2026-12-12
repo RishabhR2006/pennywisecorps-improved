@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/components.css">
 
@@ -42,9 +41,7 @@
       text-align: center;
       margin: 0 0 var(--space-8);
       position: relative;
-      display: inline-block;
-      left: 50%;
-      transform: translateX(-50%);
+      display: block;
       font-weight: var(--font-semibold);
       letter-spacing: var(--tracking-tight);
     }
@@ -53,8 +50,9 @@
       content: '';
       position: absolute;
       bottom: -10px;
-      left: 0;
-      width: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
       height: 3px;
       background: linear-gradient(to right, var(--color-primary), transparent);
       border-radius: var(--radius-full);
@@ -423,6 +421,14 @@
     }
 
     /* ---------- Chart ---------- */
+    .autosave-hint {
+      color: var(--text-faint);
+      font-size: var(--text-sm);
+      margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+    }
+
+    .autosave-hint i { color: var(--color-success); margin-right: 6px; }
+
     .chart-container {
       position: relative;
       width: 100%;
@@ -449,7 +455,7 @@
 
     .over-budget-notification {
       position: fixed;
-      top: var(--space-5);
+      top: 8.5rem;            /* below the navbar instead of on top of it */
       right: var(--space-5);
       background: var(--surface-elevated);
       border: 1px solid rgba(217, 83, 79, 0.5);
@@ -579,6 +585,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -615,7 +622,7 @@
 
   <!-- Main Content -->
   <main class="main-content" id="main-content">
-    <h1 class="page-title">Budget Summary</h1>
+    <h1 class="page-title">Track Your Spending</h1>
 
     <!-- Salary Display -->
     <div class="salary-display pw-animate">
@@ -643,9 +650,9 @@
       <div id="editSection" style="display: none;">
         <div class="section-divider"></div>
         <h3>Edit Budget and Spending</h3>
+        <p class="autosave-hint"><i class="fas fa-circle-check" aria-hidden="true"></i> Changes save automatically when you leave a field.</p>
         <div id="editList" class="budget-list"></div>
         <div class="button-group">
-          <button onclick="saveData()"><i class="fas fa-save" aria-hidden="true"></i> Save Changes</button>
           <button class="btn-secondary-action" onclick="downloadPDF()"><i class="fas fa-file-pdf" aria-hidden="true"></i> Export PDF</button>
         </div>
       </div>
@@ -658,10 +665,8 @@
         <h3>About PennyWise</h3>
         <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
       <div>
@@ -677,41 +682,29 @@
       <div>
         <h3>Contact Us</h3>
         <ul>
-          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
         </ul>
       </div>
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
 <script>
     // Supabase Configuration
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1TJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // Global State
     let userId = null;
@@ -759,7 +752,7 @@
           </div>
         </div>
         <button onclick="addSpending()"><i class="fas fa-plus-circle" aria-hidden="true"></i> Add Spending</button>
-        <div id="remaining-budget">Remaining Budget: ₹<span id="remainingAmount">${remaining.toFixed(2)}</span></div>
+        <div id="remaining-budget"><span id="remainingLabel">Remaining budget:</span> <span id="remainingAmount">${PW.formatINR(remaining, 0)}</span></div>
       `;
       document.getElementById("editSection").style.display = "block";
       document.getElementById("chartSection").style.display = "block";
@@ -791,7 +784,7 @@
             .from('profiles')
             .select('salary')
             .eq('id', userId)
-            .single();
+            .maybeSingle();
 
         if (profileError && profileError.code !== 'PGRST116') {
             console.error("Error loading profile:", profileError.message);
@@ -827,7 +820,7 @@
             return;
         }
 
-        budgetData = budgets || [];
+        budgetData = (budgets || []).map(b => ({ ...b, amount: Number(b.amount) || 0, spent: Number(b.spent) || 0 }));
 
         if (budgetData.length === 0) {
             showNoBudgetMessage();
@@ -954,7 +947,8 @@
     function updateRemaining() {
         // Recalculates based on the global state updated by loadBudgets
         const remainingAmount = totalBudgeted - totalSpent;
-        document.getElementById("remainingAmount").textContent = remainingAmount.toFixed(2);
+        document.getElementById("remainingLabel").textContent = remainingAmount < 0 ? "Over budget by:" : "Remaining budget:";
+        document.getElementById("remainingAmount").textContent = PW.formatINR(Math.abs(remainingAmount), 0);
 
         // Change color if remaining is low
         const remainingElement = document.getElementById("remaining-budget");
@@ -982,17 +976,21 @@
       budgetData.forEach((b, index) => {
         const amount = Number(b.amount) || 0;
         const spent = Number(b.spent) || 0;
-        const pct = amount > 0 ? Math.min(100, Math.round((spent / amount) * 100)) : 0;
+        const realPct = amount > 0 ? Math.round((spent / amount) * 100) : (spent > 0 ? 100 : 0);
+        const pct = Math.min(100, realPct);          // ring and bar fill stop at full
         const over = spent > amount;
+        const full = !over && amount > 0 && spent === amount;
         const ringColor = over ? "var(--color-error)" : (pct >= 80 ? "var(--color-warning)" : "var(--color-success)");
         const statusText = over
-          ? `Over budget by ₹${(spent - amount).toLocaleString('en-IN')}`
-          : `₹${(amount - spent).toLocaleString('en-IN')} left`;
+          ? `Over budget by ${PW.formatINR(spent - amount, 0)}`
+          : (full ? 'Nothing left' : `${PW.formatINR(amount - spent, 0)} left`);
         const badge = over
           ? '<span class="pw-badge pw-badge-error">Over budget</span>'
-          : (pct >= 80
-            ? '<span class="pw-badge pw-badge-warning">Nearly used</span>'
-            : '<span class="pw-badge pw-badge-success">On track</span>');
+          : (full
+            ? '<span class="pw-badge pw-badge-warning">Fully used</span>'
+            : (pct >= 80
+              ? '<span class="pw-badge pw-badge-warning">Nearly used</span>'
+              : '<span class="pw-badge pw-badge-success">On track</span>'));
 
         const div = document.createElement("div");
         div.className = "budget-item";
@@ -1004,13 +1002,13 @@
         div.innerHTML = `
           <div style="display:flex;align-items:center;gap:var(--space-4);">
             <div class="pw-ring" style="--pw-ring-value:${pct}; --pw-ring-color:${ringColor};">
-              <span class="pw-ring-label">${pct}%</span>
+              <span class="pw-ring-label">${realPct}%</span>
             </div>
             <div class="budget-item-main">
               <div class="budget-item-head">
                 <h4 class="budget-item-name">${PW.escapeHtml(b.category)}</h4>
                 <span class="budget-item-amounts">
-                  <strong>₹${spent.toLocaleString('en-IN')}</strong> / ₹${amount.toLocaleString('en-IN')}
+                  <strong>${PW.formatINR(spent, 0)}</strong> / ${PW.formatINR(amount, 0)}
                 </span>
               </div>
               <div class="pw-progress" style="margin-bottom:var(--space-2);">
@@ -1026,16 +1024,18 @@
           <div class="budget-item-edit">
             <div>
               <label>${PW.escapeHtml(b.category)} Budget (₹)</label>
-              <input type="number" value="${b.amount}" min="0" step="0.01" onchange="updateBudget('${b.id}', this.value)"
+              <input type="number" value="${amount}" min="0" step="0.01"
                 class="budget-edit-budget" aria-label="${PW.escapeHtml(b.category)} budget amount">
             </div>
             <div>
               <label>${PW.escapeHtml(b.category)} Spent (₹)</label>
-              <input type="number" value="${b.spent}" min="0" step="0.01" onchange="updateSpent('${b.id}', this.value)"
+              <input type="number" value="${spent}" min="0" step="0.01"
                 class="budget-edit-spend" aria-label="${PW.escapeHtml(b.category)} amount spent">
             </div>
           </div>
         `;
+        div.querySelector('.budget-edit-budget').addEventListener('change', function () { updateBudget(b.id, this.value); });
+        div.querySelector('.budget-edit-spend').addEventListener('change', function () { updateSpent(b.id, this.value); });
         editList.appendChild(div);
       });
     }
@@ -1157,7 +1157,11 @@
                     size: 12,
                     weight: '500'
                     },
-                    padding: 8
+                    padding: 8,
+                    callback: function(value) {
+                        const name = String(this.getLabelForValue(value));
+                        return name.length > 16 ? name.slice(0, 15) + '…' : name;
+                    }
                 },
                 grid: {
                     display: false,
@@ -1165,12 +1169,16 @@
                 }
                 }
             },
+            layout: { padding: { left: 4, right: 8 } },
             animation: {
                 duration: 1100,
                 easing: 'easeOutQuart'
             }
             }
         });
+        if (document.fonts && document.fonts.status !== 'loaded') {
+            document.fonts.ready.then(function () { if (chart) chart.update('none'); });
+        }
     }
 
     // --- Utility Functions ---
@@ -1247,7 +1255,7 @@
             <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
             <div>
               <strong>Budget Alert!</strong>
-              You've exceeded your ${PW.escapeHtml(b.category)} budget by ₹${overAmount.toFixed(2)}
+              You've exceeded your ${PW.escapeHtml(b.category)} budget by ${PW.formatINR(overAmount, 0)}
             </div>
             <button class="close-btn" aria-label="Dismiss alert">&times;</button>
           `;
@@ -1294,7 +1302,7 @@
 
       supabase.auth.getUser().then(({ data: { user } }) => {
         if (!user) return;
-        supabase.from('profiles').select('avatar_base64').eq('id', user.id).single().then(({ data: profile }) => {
+        supabase.from('profiles').select('avatar_base64').eq('id', user.id).maybeSingle().then(({ data: profile }) => {
           if (profile && profilePicEl) {
             profilePicEl.src = (profile.avatar_base64 && profile.avatar_base64 !== 'PFP.png')
               ? profile.avatar_base64 : 'PFP.png';
@@ -1339,13 +1347,6 @@
         }
       });
 
-      document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const email = document.getElementById('newsletterEmail');
-        if (!PW.validateControl(email)) return;
-        PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-        email.value = '';
-      });
     });
 </script>
 </body>

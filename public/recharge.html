@@ -257,10 +257,15 @@
     }
 
     .service-btn:hover            { background: var(--color-primary-hover); transform: translateY(-1px); }
-    .service-btn.edit-btn         { background: var(--color-info); }
-    .service-btn.edit-btn:hover   { background: #0b7dda; }
-    .service-btn.delete-btn       { background: var(--color-error); }
-    .service-btn.delete-btn:hover { background: #d32f2f; }
+    /* Main actions (pay / mark paid) are solid; edit and delete are quieter outlines. */
+    .service-btn.pay-btn,
+    .service-btn.paid-btn         { flex: 1 1 45%; }
+    .service-btn.paid-btn         { background: var(--color-success); }
+    .service-btn.paid-btn:hover   { background: #3d8b40; }
+    .service-btn.edit-btn,
+    .service-btn.delete-btn       { flex: 1 1 30%; background: transparent; border-color: var(--border-subtle); color: var(--text-muted, #c9ced4); }
+    .service-btn.edit-btn:hover   { background: rgba(33, 150, 243, 0.14); border-color: var(--color-info); color: #fff; }
+    .service-btn.delete-btn:hover { background: rgba(244, 67, 54, 0.14); border-color: var(--color-error); color: #fff; }
 
     /* ---------- Emoji picker ---------- */
     .emoji-grid {
@@ -372,6 +377,7 @@
       .bill-summary { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -572,10 +578,8 @@
         <h3>About PennyWise</h3>
         <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
       <div>
@@ -591,42 +595,30 @@
       <div>
         <h3>Contact Us</h3>
         <ul>
-          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
         </ul>
       </div>
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
 
   <script>
     // Supabase Configuration
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let userId = null;
     let bills = [];
@@ -709,7 +701,7 @@
             .select('id, spent')
             .eq('user_id', userId)
             .eq('category', categoryName)
-            .single();
+            .maybeSingle();
 
         // If not found, log a warning and return (cannot record expense against unallocated budget)
         if (fetchError && fetchError.code !== 'PGRST116' && fetchError.code !== '406') {
@@ -748,6 +740,12 @@
 
     // --- NEW CORE FUNCTION: Triggered by Pay Button ---
     async function recordBillPayment(billId, amount, billType) {
+        const bill = bills.find(function (b) { return b.id === billId; });
+        const label = bill ? bill.bill_name : 'this bill';
+        const confirmed = await PW.confirm(
+          'Record ' + PW.formatINR(amount, 0) + ' as spent and remove "' + label + '" from your bills?',
+          { title: 'Mark as paid', confirmLabel: 'Mark as paid', cancelLabel: 'Not yet' });
+        if (!confirmed) return;
         // Map bill_type (e.g., 'electricity') to budget category (e.g., 'Electricity')
         let categoryName = billType.charAt(0).toUpperCase() + billType.slice(1);
 
@@ -800,27 +798,8 @@
         return;
       }
 
-      if (!data || data.length === 0) {
-        await insertSampleBills(userId);
-        return loadBills();
-      }
-
-      bills = data;
+      bills = data || [];
       renderBills();
-    }
-
-    async function insertSampleBills(userId) {
-      const sampleBills = [
-        { user_id: userId, bill_type:'electricity', bill_name:'Electricity Bill', amount:1200, due_date:'2023-12-05', notes:'Last month', icon_emoji:'⚡', payment_link:'' },
-        { user_id: userId, bill_type:'mobile', bill_name:'Mobile Recharge', amount:599,  due_date:'2023-12-15', notes:'Monthly plan', icon_emoji:'📱', payment_link:'' },
-        { user_id: userId, bill_type:'rent', bill_name:'House Rent', amount:25000, due_date:'2023-12-01', notes:'Monthly rent', icon_emoji:'🏠', payment_link:'' },
-        { user_id: userId, bill_type:'water', bill_name:'Water Bill', amount:450, due_date:'2023-12-10', notes:'Quarterly', icon_emoji:'💧', payment_link:'' },
-        { user_id: userId, bill_type:'network', bill_name:'Internet Bill', amount:999, due_date:'2023-12-20', notes:'Monthly sub', icon_emoji:'📶', payment_link:'' },
-        { user_id: userId, bill_type:'media', bill_name:'OTT Subscription', amount:299, due_date:'2023-12-25', notes:'Annual plan', icon_emoji:'🎬', payment_link:'' }
-      ];
-
-      const { error } = await supabase.from('bills').insert(sampleBills);
-      if (error) { console.error("Error inserting sample bills:", error.message); }
     }
 
     async function saveBill(data) {
@@ -920,7 +899,7 @@
       card.dataset.due = bill.due_date;
       card.dataset.id = bill.id;
 
-      const dueDate = new Date(bill.due_date);
+      const dueDate = new Date(String(bill.due_date) + 'T00:00:00');
       const fd = isNaN(dueDate.getTime())
         ? '—'
         : dueDate.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
@@ -941,19 +920,14 @@
       const customLink = safeUrl(bill.payment_link);
       const gatewayLink = safeUrl(gw.url);
 
-      let actionBtn;
+      let actionBtn = '';
       if (bill.bill_type === 'media') {
-        actionBtn = '<a href="ott.html" class="service-btn">Check Options</a>';
-      } else {
-        const paymentLink = customLink || gatewayLink || '#';
-        const target = paymentLink === '#' ? '' : ' target="_blank" rel="noopener noreferrer"';
-        actionBtn = `
-            <a href="${PW.escapeHtml(paymentLink)}"${target} class="service-btn pay-btn"
-                onclick="recordBillPayment('${bill.id}', ${Number(bill.amount)}, '${bill.bill_type}');">
-                <i class="fas fa-credit-card" aria-hidden="true"></i> Pay & Record
-            </a>
-        `;
+        actionBtn = '<a href="ott.html" class="service-btn">Compare plans</a>';
+      } else if (customLink || gatewayLink) {
+        actionBtn = `<a href="${PW.escapeHtml(customLink || gatewayLink)}" target="_blank" rel="noopener noreferrer" class="service-btn pay-btn">
+                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Pay online</a>`;
       }
+      actionBtn += `<button type="button" class="service-btn paid-btn"><i class="fas fa-check" aria-hidden="true"></i> Mark as paid</button>`;
 
       const linkRow = customLink
         ? `<div class="service-payment-link">Link: <a href="${PW.escapeHtml(customLink)}" target="_blank" rel="noopener noreferrer">${PW.escapeHtml(bill.payment_link)}</a></div>`
@@ -962,7 +936,7 @@
             : '');
 
       card.innerHTML = `
-        <div class="service-icon" aria-hidden="true">${bill.icon_emoji || '💰'}</div>
+        <div class="service-icon" aria-hidden="true">${PW.escapeHtml(bill.icon_emoji || '💰')}</div>
         <h3 class="service-title">${PW.escapeHtml(bill.bill_name || '')}</h3>
         <div class="service-price">${PW.formatINR(bill.amount, 0)}</div>
         <div class="service-due">${dueBadge}<span>Due: ${PW.escapeHtml(fd)}</span></div>
@@ -975,6 +949,9 @@
         </div>
       `;
 
+      card.querySelector('.paid-btn').addEventListener('click', function () {
+        recordBillPayment(bill.id, Number(bill.amount) || 0, String(bill.bill_type || 'custom'));
+      });
       card.querySelector('.edit-btn').addEventListener('click', function () { editBill(bill.id); });
       card.querySelector('.delete-btn').addEventListener('click', function () { deleteBill(bill.id); });
 
@@ -1039,11 +1016,11 @@
     }
 
     function sortByPrice(desc) {
-      bills.sort((a, b) => desc ? b.amount - a.amount : a.amount - b.amount);
+      bills.sort((a, b) => desc ? Number(b.amount) - Number(a.amount) : Number(a.amount) - Number(b.amount));
       renderBills();
     }
     function sortByDue(asc) {
-      bills.sort((a, b) => asc ? new Date(a.due_date) - new Date(b.due_date) : new Date(b.due_date) - new Date(a.due_date));
+      bills.sort((a, b) => asc ? String(a.due_date).localeCompare(String(b.due_date)) : String(b.due_date).localeCompare(String(a.due_date)));
       renderBills();
     }
     function resetSortButtons() {
@@ -1129,13 +1106,6 @@
         });
       });
 
-      document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const email = document.getElementById('newsletterEmail');
-        if (!PW.validateControl(email)) return;
-        PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-        email.value = '';
-      });
     });
 
     // --- Custom Init Function to control the flow ---
@@ -1172,7 +1142,7 @@
             .from('profiles')
             .select('first_name, avatar_base64')
             .eq('id', user.id)
-            .single();
+            .maybeSingle();
 
         // 3. UPDATE UI (PFP & NAME)
         if (profile) {

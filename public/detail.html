@@ -286,6 +286,7 @@
             }
         }
     </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -361,19 +362,22 @@
         </div>
     </main>
 
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script src="js/config.js"></script>
     <script src="js/pw-ui.js"></script>
 
 <script>
-  const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+  // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let totalSalary = 0;
   let remainingBudget = 0;
   let budgetData = []; // Holds data fetched from Supabase
   let chart;
   let userId;
+  let salaryMissing = false;
 
   // Semantic, accessible palette for the allocation chart.
   const CHART_COLORS = [
@@ -421,6 +425,11 @@
 
   function updateRemainingText() {
     const el = document.getElementById("remainingBudget");
+    if (salaryMissing) {
+      el.innerHTML = 'Add your monthly salary on <a href="pf.html">your profile</a> first, then come back to split it up.';
+      el.classList.add('is-over');
+      return;
+    }
     el.textContent = `Remaining Budget: ${PW.formatINR(remainingBudget, 2)}`;
     el.classList.toggle('is-over', remainingBudget < 0);
   }
@@ -507,15 +516,16 @@
         .from('profiles')
         .select('salary, first_name')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
 
     if (profileError && profileError.code !== 'PGRST116') {
         console.error("Error loading profile:", profileError.message);
     }
 
     // Set Salary (Fallback if missing)
-    const salary = profile?.salary || 50000;
-    totalSalary = parseFloat(salary);
+    // No made-up default: planning against a salary the user never entered gives wrong numbers.
+    totalSalary = parseFloat(profile?.salary) || 0;
+    salaryMissing = totalSalary <= 0;
 
     // Update Greeting
     const firstName = profile?.first_name || '';
@@ -573,6 +583,10 @@
 
     if (!category || amount <= 0) {
       PW.toastWarning('Please choose a category and enter an amount.');
+      return;
+    }
+    if (salaryMissing) {
+      PW.toastWarning('Add your monthly salary on your profile first.');
       return;
     }
     if (amount > remainingBudget) {

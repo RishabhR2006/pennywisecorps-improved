@@ -206,6 +206,27 @@
     }
 
     /* ---------- Total section ---------- */
+    .media-plan-label {
+      display: block;
+      font-size: var(--text-xs, 0.75rem);
+      color: var(--text-faint);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .media-plan-select {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-sunken, #151515);
+      color: inherit;
+      font: inherit;
+      font-size: var(--text-sm);
+    }
+
     .total-section {
       margin-top: var(--space-8);
       padding: var(--space-6);
@@ -311,6 +332,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -379,7 +401,7 @@
     <div class="total-section">
       <h2>Your Monthly Media Expenses</h2>
       <div class="total-amount" id="total-amount">₹0</div>
-      <div class="total-note">Cheapest available plan for each service</div>
+      <div class="total-note" id="total-note">Pick the plan you pay for on each service to add it up.</div>
     </div>
   </main>
 
@@ -389,10 +411,8 @@
         <h3>About PennyWise</h3>
         <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
       <div>
@@ -408,42 +428,30 @@
       <div>
         <h3>Contact Us</h3>
         <ul>
-          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
         </ul>
       </div>
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
 
   <script>
     // Supabase Configuration (Centralized)
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let streamingServices = []; // Will hold data fetched from Supabase
 
@@ -513,15 +521,35 @@
         displayMediaCards(sortMedia('price-asc'));
     }
 
+    // Which plan the visitor says they pay for, per service (kept in this browser only).
+    const PICKS_KEY = 'pw_ott_picks';
+    function loadPicks() {
+        try { return JSON.parse(localStorage.getItem(PICKS_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function savePicks(picks) {
+        try { localStorage.setItem(PICKS_KEY, JSON.stringify(picks)); } catch (e) { /* storage blocked */ }
+    }
+
+    function updateTotal() {
+        const picks = loadPicks();
+        let total = 0, count = 0;
+        streamingServices.forEach(function (service) {
+            const chosen = plansOf(service).find(function (p) { return p.name === picks[service.name]; });
+            if (chosen) { total += chosen.price; count += 1; }
+        });
+        document.getElementById('total-amount').textContent = formatINR(total);
+        document.getElementById('total-note').textContent = count
+            ? 'Across ' + count + ' service' + (count === 1 ? '' : 's') + ' you pay for.'
+            : 'Pick the plan you pay for on each service to add it up.';
+    }
+
     // Display media cards
     function displayMediaCards(services) {
         mediaGrid.innerHTML = '';
-
-        let totalMonthly = 0;
-
+        const picks = loadPicks();
         if (!services.length) {
             mediaEmpty.classList.add('is-visible');
-            document.getElementById('total-amount').textContent = formatINR(0);
+            updateTotal();
             return;
         }
         mediaEmpty.classList.remove('is-visible');
@@ -531,8 +559,6 @@
 
             // A service without a usable plan is still listed, but without a price.
             const price = plan ? plan.price : null;
-            if (price) totalMonthly += price;
-
             const logoUrl = safeUrl(service.logo_url);
             const linkUrl = safeUrl(service.link_url);
 
@@ -544,15 +570,24 @@
               ? `<img src="${PW.escapeHtml(logoUrl)}" alt="${PW.escapeHtml(service.name)} logo" class="media-logo" loading="lazy" onerror="this.classList.add('is-broken')">`
               : '';
 
-            const planHtml = plan
-              ? `<span class="pw-badge pw-badge-primary">${PW.escapeHtml(plan.resolution || 'Plan')}</span><br>${PW.escapeHtml(plan.name || '')} plan`
+            const plans = plansOf(service);
+            const selectId = 'plan-' + index;
+            const planHtml = plans.length
+              ? `<label class="media-plan-label" for="${selectId}">Your plan</label>
+                 <select class="media-plan-select" id="${selectId}">
+                   <option value="">Not subscribed</option>
+                   ${plans.map(function (p) {
+                     const sel = picks[service.name] === p.name ? ' selected' : '';
+                     return `<option value="${PW.escapeHtml(p.name)}"${sel}>${PW.escapeHtml(p.name)}${p.resolution ? ' · ' + PW.escapeHtml(p.resolution) : ''} · ${formatINR(p.price)}</option>`;
+                   }).join('')}
+                 </select>`
               : '<span class="pw-badge pw-badge-neutral">No plans listed</span>';
 
             card.innerHTML = `
                 ${logoHtml}
                 <div class="media-details">
                     <div class="media-name">${PW.escapeHtml(service.name || '')}</div>
-                    <div class="media-price">${price !== null ? formatINR(price) + '/mo' : '—'}</div>
+                    <div class="media-price">${price !== null ? 'from ' + formatINR(price) + '/mo' : '—'}</div>
                     <div class="media-plan">${planHtml}</div>
                     <div class="media-btn-container">
                         ${linkUrl
@@ -563,11 +598,19 @@
                     </div>
                 </div>
             `;
+            const select = card.querySelector('.media-plan-select');
+            if (select) {
+                select.addEventListener('change', function () {
+                    const current = loadPicks();
+                    if (select.value) current[service.name] = select.value; else delete current[service.name];
+                    savePicks(current);
+                    updateTotal();
+                });
+            }
             mediaGrid.appendChild(card);
         });
 
-        // Update total amount
-        document.getElementById('total-amount').textContent = formatINR(totalMonthly);
+        updateTotal();
     }
 
     // Sort media services (Logic uses the global streamingServices array)
@@ -603,13 +646,6 @@
             displayMediaCards(sortedServices);
         });
 
-        document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const email = document.getElementById('newsletterEmail');
-            if (!PW.validateControl(email)) return;
-            PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-            email.value = '';
-        });
     });
 
     // --- GLOBAL NAVIGATION SCRIPT ---
@@ -636,7 +672,7 @@
             .from('profiles')
             .select('first_name, avatar_base64')
             .eq('id', user.id)
-            .single();
+            .maybeSingle();
 
         // 3. UPDATE UI (PFP & NAME)
         if (profile) {

@@ -804,11 +804,13 @@ const processSearchRequest = (req, res) => {
       return true;
     });
     
-    // If no results after filtering, return default items
+    // Nothing matched the filters: offer other listings from the category, but mark them so the page
+    // can say they are not matches (previously they were shown as if they matched).
+    let closestMatch = false;
     if (results.length === 0) {
       results = MOCK_DATA[type].slice(0, 5);
+      closestMatch = true;
     }
-    
     // Format results for frontend
     const formattedResults = results.map(item => ({
       title: item.title,
@@ -820,7 +822,8 @@ const processSearchRequest = (req, res) => {
       details: item.snippet,
       location: item.location,
       type: type,
-      image: item.image || ''
+      image: item.image || '',
+      closestMatch
     }));
     
     res.json(formattedResults);

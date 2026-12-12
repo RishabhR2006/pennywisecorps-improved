@@ -307,6 +307,7 @@
                 }
             }
         </style>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
     </head>
     <body>
         <div class="left-section">
@@ -323,7 +324,9 @@
                         <label for="username">Username</label>
                         <input type="text" id="username" name="username" placeholder="Enter your username" required
                                autocomplete="username" autocapitalize="none" spellcheck="false"
-                               data-pw-required="true" data-pw-message="Username is required.">
+                               data-pw-required="true" data-pw-message="Username is required."
+                               data-pw-pattern="[A-Za-z0-9._-]{3,30}" maxlength="30"
+                               data-pw-pattern-message="3-30 characters: letters, numbers, dot, dash or underscore.">
                         <span class="pw-error-text" id="username-error"></span>
                     </div>
 
@@ -339,7 +342,7 @@
 
                     <div class="auth-row">
                         <label class="remember-label" for="remember">
-                            <input type="checkbox" id="remember" name="remember">
+                            <input type="checkbox" id="remember" name="remember" checked>
                             <span>Remember me</span>
                         </label>
                         <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
@@ -358,19 +361,21 @@
         </div>
 
         <div class="right-section">
-            <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="logo.png">
+            <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="img/login-poster.jpg">
                 <source src="time.mp4" type="video/mp4">
                 Your browser does not support the video tag.
             </video>
         </div>
 
-        <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+        <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+        <script src="js/config.js"></script>
         <script src="js/pw-ui.js"></script>
 
 <script>
-  const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1TJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+  // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // MUST match SignUp helper exactly (same domain, same casing rule)
   const devEmailFromUsername = (u) => `${u.toLowerCase()}@gmail.com`;
@@ -380,6 +385,11 @@
     const bg = document.getElementById('bg-video');
     if (bg) bg.pause();
   }
+
+  // Already logged in on this browser? Skip the form.
+  supabase.auth.getSession().then(({ data }) => {
+    if (data && data.session) window.location.replace("dashboard.html");
+  });
 
   const loginForm = document.getElementById("loginForm");
   const loginBtn = document.getElementById("loginBtn");
@@ -392,7 +402,7 @@
 
   document.getElementById("forgotLink").addEventListener("click", function (e) {
     e.preventDefault();
-    PW.toastInfo("Password recovery is handled by Supabase. Contact your administrator to reset your password.");
+    PW.toastInfo("Password reset is not available yet, because PennyWise accounts do not use real email addresses. Write to pennywisecorps@gmail.com and we will help.", 7000);
   });
 
   function showMessage(text, kind) {
@@ -434,11 +444,23 @@
 
     if (error) {
       PW.setLoading(loginBtn, false);
-      showMessage(error.message || "Invalid username or password!", "error");
-      PW.toastError(error.message || "Invalid username or password!");
-      console.warn('Login failed:', { email, error }); // open DevTools to see details
+      const msg = /invalid login credentials/i.test(error.message || "")
+        ? "Wrong username or password."
+        : (error.message || "Could not log in. Please try again.");
+      showMessage(msg, "error");
+      PW.toastError(msg);
       return;
     }
+
+    // "Remember me" unticked: forget this login when the browser is closed (see PW.applyRememberMe).
+    try {
+      if (document.getElementById("remember").checked) {
+        localStorage.removeItem("pw_forget_on_close");
+      } else {
+        localStorage.setItem("pw_forget_on_close", "1");
+        sessionStorage.setItem("pw_session_alive", "1");
+      }
+    } catch (e) { /* storage blocked: default behaviour (stay logged in) */ }
 
     PW.setLoading(loginBtn, false);
     showMessage("Login successful! Redirecting...", "success");

@@ -416,6 +416,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -491,6 +492,9 @@
         <button type="submit" id="addBtn">
           <i class="fas fa-check" aria-hidden="true"></i> Add Aspiration
         </button>
+        <button type="button" class="redirect-btn" id="cancelEditBtn" hidden>
+          <i class="fas fa-xmark" aria-hidden="true"></i> Cancel edit
+        </button>
         <button type="button" class="redirect-btn" id="exploreBtn">
           <i class="fas fa-compass" aria-hidden="true"></i> Go to the Explore Page
         </button>
@@ -547,10 +551,8 @@
         <h3>About PennyWise</h3>
         <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
       <div>
@@ -566,41 +568,29 @@
       <div>
         <h3>Contact Us</h3>
         <ul>
-          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
         </ul>
       </div>
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
 
   <script>
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const tbody = document.querySelector('#aspirationTable tbody');
     const wishTable = document.getElementById('aspirationTable');
@@ -626,7 +616,7 @@
         <td class="editable-cost">${formatINR(total_cost)}</td>
         <td class="editable-timeline">${timeline_years}</td>
         <td class="monthly-savings editable-savings">${formatINR(monthly_savings)}</td>
-        <td>
+        <td class="actions-cell">
           <button type="button" class="action-btn edit-btn" data-action="edit">Edit</button>
           <button type="button" class="action-btn delete-btn" data-action="delete">Delete</button>
         </td>
@@ -730,7 +720,7 @@
         .select('id, spent')
         .eq('user_id', user.id)
         .eq('category', GOAL_CATEGORY)
-        .single();
+        .maybeSingle();
 
       if (fetchError && fetchError.code !== 'PGRST116' && fetchError.code !== '406') {
         console.error("Error fetching goal budget:", fetchError.message);
@@ -799,6 +789,22 @@
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) { window.location.href = "Login.html"; return; }
 
+        if (editing) {
+          const { error: updateError } = await supabase
+            .from('aspirations')
+            .update({ name: nm, total_cost: c, timeline_years: y, monthly_savings: monthly })
+            .eq('id', editing.id);
+          if (updateError) {
+            PW.toastError('Could not save your changes: ' + updateError.message);
+            return;
+          }
+          await updateGoalSavings(monthly - editing.monthly);
+          finishEdit();
+          await loadAspirations();
+          PW.toastSuccess('"' + nm + '" updated. Goal Savings adjusted to match.');
+          return;
+        }
+
         // DB insert
         const { data, error } = await supabase
           .from('aspirations')
@@ -838,30 +844,33 @@
     window.addAspiration = addAspiration;
 
     // === Edit Aspiration (moves the aspiration into the form for editing) ===
-    async function editAsp(btn) {
+    // Editing keeps the saved row untouched until "Save Changes" succeeds, so leaving the page mid-edit loses nothing.
+    let editing = null;   // { id, monthly, row }
+
+    function editAsp(btn) {
       const row = btn.closest('tr');
-      const id  = row.dataset.id;
-
-      // 1. Adjust budget by removing the old monthly contribution
-      await updateGoalSavings(-Number(row.dataset.monthly));
-
-      // 2. Prefill form and reveal
+      if (editing && editing.row) editing.row.classList.remove('is-editing');
+      editing = { id: row.dataset.id, monthly: Number(row.dataset.monthly) || 0, row };
+      row.classList.add('is-editing');
       document.getElementById('aspiration').value = row.cells[0].textContent;
       document.getElementById('totalCost').value = row.dataset.price;
       document.getElementById('timeline').value = row.dataset.timeline;
-      document.getElementById('costPreview').textContent = `Entered: ${formatINR(row.dataset.price)}`;
+      document.getElementById('totalCost').dispatchEvent(new Event('input'));
+      const addBtn = document.getElementById('addBtn');
+      addBtn.innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Changes';
+      document.getElementById('cancelEditBtn').hidden = false;
       showForm();
-      setTableVisible(true);
-
-      // 3. Delete existing row in DB
-      const { error } = await supabase.from('aspirations').delete().eq('id', id);
-      if (error) { PW.toastError("Error deleting old aspiration: " + error.message); return; }
-
-      // 4. Remove from UI
-      row.remove();
-      updateSummary();
-      PW.toastInfo("Aspiration moved to the form. Click 'Add Aspiration' to save your new plan.");
     }
+
+    function finishEdit() {
+      if (editing && editing.row) editing.row.classList.remove('is-editing');
+      editing = null;
+      document.getElementById('addBtn').innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Add Aspiration';
+      document.getElementById('cancelEditBtn').hidden = true;
+      ['aspiration', 'totalCost', 'timeline'].forEach(function (id) { document.getElementById(id).value = ''; });
+      document.getElementById('costPreview').textContent = '';
+    }
+
     window.editAsp = editAsp;
 
     // === Delete Aspiration ===
@@ -888,6 +897,7 @@
       if (error) { PW.toastError("Error deleting aspiration: " + error.message); return; }
 
       // 3. Remove from UI
+      if (editing && editing.id === id) finishEdit();
       row.remove();
       updateSummary();
       if (!tbody.querySelector('tr')) setTableVisible(false);
@@ -919,7 +929,7 @@
         .from('profiles')
         .select('first_name, avatar_base64')
         .eq('id', user.id)
-        .single();
+        .maybeSingle();
 
       // 3. UPDATE UI (PFP & NAME)
       if (profile) {
@@ -990,6 +1000,7 @@
 
       // Form submit handler
       aspirationForm.addEventListener('submit', addAspiration);
+      document.getElementById('cancelEditBtn').addEventListener('click', finishEdit);
 
       // Delegated table actions (Edit / Delete)
       tbody.addEventListener('click', function (e) {
@@ -1015,13 +1026,6 @@
       costInput.addEventListener('input', refreshPreview);
       yearsInput.addEventListener('input', refreshPreview);
 
-      document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const email = document.getElementById('newsletterEmail');
-        if (!PW.validateControl(email)) return;
-        PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-        email.value = '';
-      });
 
       initializeGlobalNavigation();
 

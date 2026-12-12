@@ -6,7 +6,6 @@
   <meta name="description" content="Learn about PennyWise — our mission, how the platform works, and our vision for making personal finance effortless.">
   <title>About Us | PennyWise</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/components.css">
 
@@ -41,11 +40,10 @@
       text-align: center;
       margin-bottom: var(--space-8);
       position: relative;
-      display: inline-block;
-      left: 50%;
-      transform: translateX(-50%);
+      display: block;
       font-weight: var(--font-semibold);
       letter-spacing: var(--tracking-tight);
+      overflow-wrap: anywhere;
       animation: pw-slide-up var(--transition-slow) both;
     }
 
@@ -53,8 +51,9 @@
       content: '';
       position: absolute;
       bottom: -10px;
-      left: 0;
-      width: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
       height: 3px;
       background: linear-gradient(to right, var(--color-primary), transparent);
       border-radius: 3px;
@@ -281,6 +280,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -322,22 +322,22 @@
     <!-- Slideshow -->
     <div class="slideshow-container" id="slideshow" role="region" aria-roledescription="carousel" aria-label="PennyWise feature preview">
       <div class="slide active" role="group" aria-roledescription="slide" aria-label="1 of 6: PennyWise logo">
-        <img src="Logo_Vid (3).png" alt="PennyWise logo">
+        <img src="img/about-logo.webp" width="1536" height="1024" decoding="async" alt="PennyWise logo">
       </div>
       <div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 6: Budget tracking">
-        <img src="BudgetTrack_Vid (2).png" alt="Budget tracking screen">
+        <img src="img/about-budget-track.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Budget tracking screen">
       </div>
       <div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 6: My Wish feature">
-        <img src="MyWish_Vid.png" alt="My Wish feature screen">
+        <img src="img/about-my-wish.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="My Wish feature screen">
       </div>
       <div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 6: Aspiration feature">
-        <img src="Aspiration_Vid (2).png" alt="Aspiration feature screen">
+        <img src="img/about-aspiration.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Aspiration feature screen">
       </div>
       <div class="slide" role="group" aria-roledescription="slide" aria-label="5 of 6: Recharge feature">
-        <img src="Recharge_Vid.png" alt="Recharge feature screen">
+        <img src="img/about-recharge.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Recharge feature screen">
       </div>
       <div class="slide" role="group" aria-roledescription="slide" aria-label="6 of 6: Live tracking">
-        <img src="Live_Tracking_Vid (3).png" alt="Live tracking screen">
+        <img src="img/about-live-tracking.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Live tracking screen">
       </div>
     </div>
 
@@ -361,8 +361,8 @@
 
     <h2>About Us</h2>
     <p>At PennyWise, we believe in empowering individuals with the tools they need to take control of their finances.
-    Our innovative budget tracking system seamlessly integrates with your bank account, helping you monitor income,
-    expenses, and savings with ease.</p>
+    PennyWise helps you plan your salary, record what you spend, and save toward the things you want,
+    all in one place.</p>
 
     <h2>Our Mission</h2>
     <p>We aim to provide a secure, efficient, and intelligent financial management solution that enhances budgeting
@@ -371,26 +371,26 @@
     <h2>How PennyWise Works</h2>
     <div class="feature-grid">
       <div class="feature-card">
-        <h3><i class="fas fa-university" aria-hidden="true"></i> Seamless Bank Integration</h3>
-        <p>Automatically tracks transactions to keep spending aligned with your budget.</p>
+        <h3><i class="fas fa-sliders-h" aria-hidden="true"></i> Plan Your Salary</h3>
+        <p>Split your monthly salary into budget categories and see what is left at a glance.</p>
       </div>
       <div class="feature-card">
-        <h3><i class="fas fa-robot" aria-hidden="true"></i> AI-Driven Budgeting</h3>
-        <p>Uses smart algorithms to allocate monthly expenses efficiently.</p>
+        <h3><i class="fas fa-receipt" aria-hidden="true"></i> Track Spending and Bills</h3>
+        <p>Record what you spend and get a warning when a category goes over budget. Keep bills and due dates in one list.</p>
       </div>
       <div class="feature-card">
-        <h3><i class="fas fa-chart-line" aria-hidden="true"></i> Investment Guidance</h3>
-        <p>Offers data-driven recommendations for mutual funds and other investment options.</p>
+        <h3><i class="fas fa-bullseye" aria-hidden="true"></i> Save for Goals</h3>
+        <p>Turn a wish or a long-term goal into a monthly saving amount, and see each month's recap.</p>
       </div>
       <div class="feature-card">
-        <h3><i class="fas fa-shield-alt" aria-hidden="true"></i> Security First</h3>
-        <p>Implements two-step verification and data encryption for privacy protection.</p>
+        <h3><i class="fas fa-shield-alt" aria-hidden="true"></i> Private by Design</h3>
+        <p>Every account can only see its own data. The database itself enforces this, not just the website.</p>
       </div>
     </div>
 
     <h2>Our Vision</h2>
-    <p>Our goal is to transition PennyWise from a web-based platform to a fully functional mobile application,
-    providing users with real-time notifications and enhanced accessibility.</p>
+    <p>Next, we want to connect bank accounts so spending is tracked automatically, add smarter budget suggestions
+    and investment guidance, and bring PennyWise to mobile with real-time notifications.</p>
 
     <div class="about-cta">
       <h2>Ready to take control?</h2>
@@ -407,10 +407,8 @@
         <h3>About PennyWise</h3>
         <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
       <div>
@@ -426,31 +424,17 @@
       <div>
         <h3>Contact Us</h3>
         <ul>
-          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
         </ul>
       </div>
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
@@ -567,12 +551,14 @@
     });
   </script>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script>
     // Supabase Configuration (Centralized)
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     /**
      * Fetches user data, updates the navbar, initializes dropdowns/logout, and checks authentication.
@@ -597,7 +583,7 @@
             .from('profiles')
             .select('first_name, avatar_base64')
             .eq('id', user.id)
-            .single();
+            .maybeSingle();
 
         // 3. UPDATE UI (PFP & NAME)
         if (profile) {
@@ -660,13 +646,6 @@
     document.addEventListener("DOMContentLoaded", function () {
         initializeGlobalNavigation();
 
-        document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const email = document.getElementById('newsletterEmail');
-            if (!PW.validateControl(email)) return;
-            PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-            email.value = '';
-        });
     });
   </script>
 </body>

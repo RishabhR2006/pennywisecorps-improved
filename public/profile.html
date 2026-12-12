@@ -264,6 +264,7 @@
             }
         }
     </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -343,14 +344,16 @@
         </form>
     </main>
 
-    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script src="js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="js/pw-ui.js"></script>
 
 <script>
-  const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+  // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // === Init: check if user logged in, then load profile ===
   async function init() {
@@ -365,7 +368,7 @@
       .from('profiles')
       .select('first_name, username, gender, dob, occupation, organization, salary, avatar_base64')
       .eq('id', user.id)
-      .single();
+      .maybeSingle();
 
     if (error && error.code !== 'PGRST116') { // PGRST116 means no rows found (new user)
       console.error("Error loading profile:", error.message);
@@ -374,7 +377,7 @@
     if (profile) {
       // Prefill fields if data exists
       if (profile.gender) {
-        const genderEl = document.querySelector('input[name="gender"][value="' + profile.gender + '"]');
+        const genderEl = document.querySelector('input[name="gender"][value="' + CSS.escape(profile.gender) + '"]');
         if (genderEl) genderEl.checked = true;
       }
       if (profile.dob) document.getElementById("dob").value = profile.dob;
@@ -415,32 +418,34 @@
       e.target.value = '';
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      PW.toastWarning('Image size should be less than 2MB');
+    if (file.size > 15 * 1024 * 1024) {
+      PW.toastWarning('Please choose an image smaller than 15 MB.');
       e.target.value = '';
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = async (evt) => {
-      const base64 = evt.target.result;
-      profilePicture.src = base64;
+    let base64;
+    try {
+      base64 = await PW.resizeImageFile(file);
+    } catch (err) {
+      PW.toastError(err.message);
+      e.target.value = '';
+      return;
+    }
+    profilePicture.src = base64;
 
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
 
-      const { error } = await supabase
-        .from('profiles')
-        .update({ avatar_base64: base64 })
-        .eq('id', user.id);
+    const { error } = await supabase
+      .from('profiles')
+      .upsert({ id: user.id, avatar_base64: base64 }, { onConflict: 'id' });
 
-      if (error) {
-        PW.toastError("Error saving avatar: " + error.message);
-      } else {
-        PW.toastSuccess('Profile picture updated!');
-      }
-    };
-    reader.readAsDataURL(file);
+    if (error) {
+      PW.toastError("Error saving avatar: " + error.message);
+    } else {
+      PW.toastSuccess('Profile picture updated!');
+    }
   });
 
   // === Continue button (save profile) ===
@@ -504,13 +509,21 @@
     setTimeout(function () { window.location.href = "dashboard.html"; }, 600);
   });
 
-  // Turn the DOB field into a date picker
-  flatpickr("#dob", {
-    dateFormat: "Y-m-d",   // matches the placeholder YYYY-MM-DD
-    maxDate: "today",      // no future DOBs
-    disableMobile: true,   // force Flatpickr on mobile (not native picker)
-    allowInput: false      // keep it picker-only; the input is readonly
-  });
+  // Turn the DOB field into a date picker. If the picker library failed to load (it comes from a CDN),
+  // fall back to the browser's own date input so the form can still be completed.
+  if (window.flatpickr) {
+    flatpickr("#dob", {
+      dateFormat: "Y-m-d",   // matches the placeholder YYYY-MM-DD
+      maxDate: "today",      // no future DOBs
+      disableMobile: true,   // force Flatpickr on mobile (not native picker)
+      allowInput: false      // keep it picker-only; the input is readonly
+    });
+  } else {
+    const dobInput = document.getElementById('dob');
+    dobInput.removeAttribute('readonly');
+    dobInput.type = 'date';
+    dobInput.max = new Date().toISOString().slice(0, 10);
+  }
 
   document.addEventListener('DOMContentLoaded', init);
 </script>

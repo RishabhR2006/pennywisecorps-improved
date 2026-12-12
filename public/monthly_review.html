@@ -7,7 +7,6 @@
   <title>Monthly Review | PennyWise</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/components.css">
 
@@ -318,6 +317,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -422,10 +422,8 @@
         <h3>About PennyWise</h3>
         <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
         <div class="footer-social">
-          <a href="#" aria-label="Facebook"><i class="fab fa-facebook" aria-hidden="true"></i></a>
           <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
           <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>
         </div>
       </div>
       <div>
@@ -441,45 +439,65 @@
       <div>
         <h3>Contact Us</h3>
         <ul>
-          <li><span class="footer-contact"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><span>123 Financial Street, Money City, MC 12345</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-phone-alt" aria-hidden="true"></i><span>+91 0123456789</span></span></li>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><span>pennywisecorps@gmail.com</span></span></li>
+          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
         </ul>
       </div>
       <div>
-        <h3>Newsletter</h3>
-        <p>Subscribe to our newsletter for financial tips and updates.</p>
-        <form class="newsletter-form" id="newsletterForm" novalidate>
-          <div class="pw-field" style="flex:1;min-width:200px;margin-bottom:0;">
-            <label for="newsletterEmail" class="sr-only">Email address</label>
-            <input type="email" id="newsletterEmail" placeholder="Your email" required
-                   data-pw-type="email" data-pw-message="Enter a valid email address.">
-          </div>
-          <button type="submit" class="btn btn-primary" aria-label="Subscribe to newsletter"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
-        </form>
+        <h3>Feedback</h3>
+        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
+        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2025 PennyWise. All Rights Reserved.</p>
-      <div class="footer-links">
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
-        <a href="#">Sitemap</a>
-      </div>
+      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
     </div>
   </footer>
 
-  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
 
   <script>
     // Supabase Configuration
-    const SUPABASE_URL = 'https://ketfvmxcofcgzvbuvbpp.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpczMiOiJzdXBhYmFzZSIsInJlZiI6ImtldGZ2bXhjb2ZjZ3p2YnV2YnBwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA0NTAyMzIsImV4cCI6MjA3NjAyNjIzMn0.EhXqDX1SJP8IcR_D3DHtTL_70DRLH4qhTls4pVn5J1M';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
+    // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
+    var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let userId = null;
-    let currentMonth = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1);
+    // Budgets have no month column: "spent" is always the running total for the month in progress.
+    // So only the current month is calculated live (and saved). Earlier months are shown from the record
+    // saved while that month was in progress, and are never recalculated or overwritten.
+    const THIS_MONTH = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    let currentMonth = THIS_MONTH;
+
+    function isThisMonth(date) {
+        return date.getFullYear() === THIS_MONTH.getFullYear() && date.getMonth() === THIS_MONTH.getMonth();
+    }
+
+    async function showMonth(month) {
+        const monthTitle = month.toLocaleString('en-US', { month: 'long', year: 'numeric' }) +
+            (isThisMonth(month) ? ' (so far)' : '');
+        document.getElementById('current-month-display').textContent = monthTitle;
+        document.getElementById('insight-month-title').textContent = monthTitle;
+        document.getElementById('next-month-btn').disabled = isThisMonth(month);
+
+        if (isThisMonth(month)) return aggregateAndPersistSummary(month);
+
+        if (!userId) { updateUIWithNoData(); return; }
+        const { data, error } = await supabase
+            .from('MonthlySummaries')
+            .select('*')
+            .eq('user_id', userId)
+            .eq('month_year', monthKey(month))
+            .maybeSingle();
+        if (error) {
+            console.error('Error loading saved summary:', error.message);
+            PW.toastError('Could not load that month: ' + error.message);
+        }
+        if (data) updateUIWithData(data);
+        else updateUIWithNoData();
+    }
 
     // Helper to format currency
     function formatINR(v) {
@@ -508,10 +526,6 @@
         return;
       }
 
-      const monthTitle = monthToFetch.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-      document.getElementById('current-month-display').textContent = monthTitle;
-      document.getElementById('insight-month-title').textContent = monthTitle;
-
       const monthYearString = monthKey(monthToFetch);
 
       // --- AGGREGATION LOGIC (Reads from other tables) ---
@@ -521,7 +535,7 @@
         .from('profiles')
         .select('salary')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
       const totalIncome = parseFloat(profile?.salary) || 0;
 
       // B. Fetch Budget Data (Current month's spending)
@@ -547,8 +561,8 @@
       });
 
       expenseBudgets.forEach(function (item) {
-          const spent = item.spent || 0;
-          const budgeted = item.amount || 0;
+          const spent = Number(item.spent) || 0;
+          const budgeted = Number(item.amount) || 0;
           const variance = budgeted - spent;
           const overspent = spent - budgeted;
 
@@ -562,6 +576,11 @@
           }
       });
 
+      if (!expenseBudgets.length) {      // nothing set up yet: no summary to save or show
+          updateUIWithNoData();
+          return;
+      }
+
       const netFlow = totalIncome - totalSpent;
 
       // C. Get Last Month's Data for Comparison
@@ -573,11 +592,11 @@
         .eq('month_year', monthKey(lastMonthDate))
         .maybeSingle();
 
-      const lastMonthExpense = lastMonthSummary?.total_expense || 0;
-
+      // No saved record for last month (or it was zero) means there is nothing to compare with: store null.
+      const lastMonthExpense = Number(lastMonthSummary?.total_expense) || 0;
       const comparisonPercent = lastMonthExpense > 0
           ? ((totalSpent - lastMonthExpense) / lastMonthExpense) * 100
-          : (totalSpent > 0 ? 100 : 0); // Handle division by zero
+          : null;
 
       // --- PERSISTENCE LOGIC (Writes to MonthlySummaries table) ---
       const summaryData = {
@@ -631,10 +650,14 @@
 
       // 2. Update Comparison Teaser
       const compEl = document.getElementById('quick-status');
-      const percent = Math.abs(data.comparison_percent).toFixed(1);
+      const hasComparison = data.comparison_percent !== null && data.comparison_percent !== undefined;
+      const percent = hasComparison ? Math.abs(Number(data.comparison_percent)).toFixed(1) : '0';
 
       compEl.classList.remove('positive', 'negative', 'neutral');
-      if (data.comparison_percent > 0) {
+      if (!hasComparison) {
+        compEl.classList.add('neutral');
+        compEl.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i> No record for the month before, so there is nothing to compare with yet.';
+      } else if (data.comparison_percent > 0) {
         compEl.classList.add('negative');
         compEl.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i> Expenses up <span class="highlight">' + percent + '%</span> from last month.';
       } else if (data.comparison_percent < 0) {
@@ -711,9 +734,10 @@
         compEl.innerHTML = '<i class="fas fa-frown-open" aria-hidden="true"></i> No summary data found.';
 
         document.getElementById('primary-category-value').textContent = 'N/A';
-        document.getElementById('primary-category-insight').textContent =
-            'No data recorded for ' + document.getElementById('current-month-display').textContent +
-            ". Please ensure you have set up your monthly budget and recorded expenses on the 'Track' page.";
+        document.getElementById('primary-category-insight').textContent = isThisMonth(currentMonth)
+            ? 'Nothing to review yet this month. Set up your budget and record some spending, then come back.'
+            : 'No recap was saved for ' + document.getElementById('current-month-display').textContent +
+              '. A recap is saved each time you open this page during that month.';
         document.getElementById('suggestion-1').innerHTML =
             '<strong>Action Required:</strong> Visit the <a href="BudgetTrack.html">Track</a> page now to begin recording your income and expenses.';
         document.getElementById('suggestion-2').textContent =
@@ -723,19 +747,18 @@
     // --- Navigation Handlers (Month Switching) ---
     document.getElementById('prev-month-btn').addEventListener('click', function () {
         currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
-        aggregateAndPersistSummary(currentMonth);
+        showMonth(currentMonth);
     });
 
     document.getElementById('next-month-btn').addEventListener('click', function () {
         const nextMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
-        const today = new Date();
-        if (nextMonth > today) {
+        if (nextMonth > THIS_MONTH) {
             PW.toastInfo('You cannot review a future month yet.');
             return;
         }
 
         currentMonth = nextMonth;
-        aggregateAndPersistSummary(currentMonth);
+        showMonth(currentMonth);
     });
 
     // --- GLOBAL NAVIGATION SCRIPT (Handles Auth/PFP) ---
@@ -759,7 +782,7 @@
             .from('profiles')
             .select('avatar_base64')
             .eq('id', user.id)
-            .single();
+            .maybeSingle();
 
         // 3. UPDATE UI (PFP)
         if (profile && profilePicEl) {
@@ -813,13 +836,6 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
-        document.getElementById('newsletterForm')?.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const email = document.getElementById('newsletterEmail');
-            if (!PW.validateControl(email)) return;
-            PW.toastSuccess("Thanks! You're subscribed to the PennyWise newsletter.");
-            email.value = '';
-        });
     });
 
     // --- INIT ---
@@ -827,8 +843,7 @@
         await initializeGlobalNavigation();
 
         if (userId) {
-          // Initial load calls the new aggregation function
-          aggregateAndPersistSummary(currentMonth);
+          showMonth(currentMonth);
         }
     }
     document.addEventListener("DOMContentLoaded", monthlyReviewInit);
