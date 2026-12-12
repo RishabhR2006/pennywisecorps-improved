@@ -1,266 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Update your PennyWise profile picture and monthly salary.">
-    <title>Your Profile | PennyWise</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global.css">
-    <link rel="stylesheet" href="css/components.css">
-
-    <style>
-        /* ======================================================================
-           PROFILE — page-specific styles.
-           Shared primitives live in components.css.
-           ====================================================================== */
-        body {
-            background-color: var(--surface-base);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            color: var(--text-primary);
-            padding: var(--space-6);
-            font-family: var(--font-sans);
-        }
-
-        .logo-container {
-            margin-bottom: var(--space-5);
-            text-align: center;
-        }
-
-        .logo-container a { display: inline-block; }
-
-        .logo {
-            height: 82px;
-            width: auto;
-            cursor: pointer;
-            transition: transform var(--transition-base), opacity var(--transition-base);
-        }
-
-        .logo:hover {
-            transform: scale(1.04);
-            opacity: 0.9;
-        }
-
-        .profile-container {
-            background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
-            padding: var(--space-8);
-            width: 100%;
-            max-width: 520px;
-            text-align: center;
-            border: 1px solid var(--border-subtle);
-            animation: pw-slide-up var(--transition-slow) both;
-        }
-
-        h1 {
-            color: var(--color-primary);
-            margin-bottom: var(--space-6);
-            font-size: clamp(1.5rem, 4vw, 1.9rem);
-            font-weight: var(--font-semibold);
-            letter-spacing: var(--tracking-tight);
-        }
-
-        /* ---------- Profile picture ---------- */
-        .profile-picture-container {
-            position: relative;
-            width: 140px;
-            height: 140px;
-            margin: 0 auto var(--space-2);
-            border: none;
-            padding: 0;
-            background: transparent;
-            cursor: pointer;
-            border-radius: 50%;
-            display: block;
-        }
-
-        .profile-picture-container:focus-visible {
-            outline: none;
-            box-shadow: 0 0 0 4px var(--color-primary-focus);
-        }
-
-        .profile-picture {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--color-primary);
-            background-color: var(--surface-raised);
-            display: block;
-            transition: transform var(--transition-base), box-shadow var(--transition-base);
-        }
-
-        .profile-picture-container:hover .profile-picture {
-            transform: scale(1.04);
-            box-shadow: var(--shadow-primary-md);
-        }
-
-        .upload-icon {
-            position: absolute;
-            bottom: 4px;
-            right: 4px;
-            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-            color: #ffffff;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            box-shadow: var(--shadow-primary-sm);
-            border: 2px solid var(--surface-card);
-        }
-
-        #profile-upload { display: none; }
-
-        .upload-hint {
-            font-size: var(--text-xs);
-            color: var(--text-faint);
-            margin-bottom: var(--space-6);
-        }
-
-        /* ---------- Profile info ---------- */
-        .profile-info {
-            text-align: left;
-            margin-bottom: var(--space-5);
-        }
-
-        .profile-item {
-            margin-bottom: var(--space-5);
-        }
-
-        .profile-label {
-            font-weight: var(--font-medium);
-            color: var(--text-secondary);
-            font-size: var(--text-sm);
-            margin-bottom: var(--space-2);
-            display: block;
-        }
-
-        .profile-value {
-            background-color: var(--surface-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: var(--space-3) var(--space-4);
-            font-size: var(--text-base);
-            color: var(--text-primary);
-        }
-
-        #salary {
-            width: 100%;
-            padding: var(--space-3) var(--space-4);
-            background-color: var(--surface-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            font-size: var(--text-base);
-            color: var(--text-primary);
-            font-family: inherit;
-            min-height: 46px;
-            transition: border-color var(--transition-fast), background-color var(--transition-fast),
-                box-shadow var(--transition-fast);
-        }
-
-        #salary:focus {
-            outline: none;
-            border-color: var(--color-primary);
-            background-color: var(--surface-input-focus);
-            box-shadow: 0 0 0 3px var(--color-primary-focus);
-        }
-
-        .continue-btn {
-            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-            color: #ffffff;
-            border: none;
-            padding: var(--space-4);
-            width: 100%;
-            border-radius: var(--radius-md);
-            font-size: var(--text-base);
-            font-weight: var(--font-semibold);
-            cursor: pointer;
-            transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-                background var(--transition-fast);
-            margin-top: var(--space-4);
-            min-height: var(--touch-target);
-            font-family: inherit;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-2);
-            box-shadow: var(--shadow-primary-sm);
-        }
-
-        .continue-btn:hover {
-            background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-primary-md);
-        }
-
-        .continue-btn:active {
-            transform: translateY(0);
-        }
-
-        /* ---------- Responsive ---------- */
-        @media (max-width: 480px) {
-            .profile-container {
-                padding: var(--space-5) var(--space-4);
-            }
-        }
-    </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your profile | PennyWise</title>
+  <meta name="description" content="Your PennyWise photo and monthly salary.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .profile-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-width: 880px; }
+    @media (max-width: 760px) { .profile-grid { grid-template-columns: minmax(0, 1fr); } }
+    .profile-name { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .small { font-size: 13.5px; }
+    .salary-field { margin: 16px 0 14px; }
+    .salary-field input { font-size: 20px; }
+  </style>
 </head>
-<body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-
-    <div class="logo-container">
-        <a href="dashboard.html" aria-label="PennyWise home">
-            <img src="logo.png" alt="PennyWise logo" class="logo">
-        </a>
-    </div>
-
-    <main class="profile-container" id="main-content">
-        <h1>Your Profile</h1>
-
-        <button type="button" class="profile-picture-container" id="profile-picture-container"
-                aria-label="Upload a new profile picture">
-            <img src="PFP.png" alt="Profile picture" class="profile-picture" id="profile-picture">
-            <span class="upload-icon" aria-hidden="true">+</span>
-        </button>
-        <input type="file" id="profile-upload" accept="image/*">
-        <p class="upload-hint">Tap the photo to upload a new one (max 2&nbsp;MB)</p>
-
-        <div class="profile-info">
-            <div class="profile-item">
-                <span class="profile-label">Name</span>
-                <div class="profile-value" id="name-display">—</div>
-            </div>
-
-            <div class="profile-item pw-field">
-                <label class="profile-label" for="salary">Monthly Salary (₹)</label>
-                <input type="number" id="salary" name="salary" min="0" step="0.01"
-                       inputmode="decimal" placeholder="e.g. 50000"
-                       data-pw-type="number" data-pw-min="0"
-                       data-pw-message="Enter a valid salary amount.">
-                <span class="pw-error-text" id="salary-error"></span>
-            </div>
+<body data-nav="pf.html">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
         </div>
+      </div>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Account</p>
+          <h1>Your profile</h1>
+          <p class="lede">Your photo and monthly salary. The salary is what every budget in PennyWise is planned from.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-outline" id="continue-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to overview</button>
+        </div>
+      </header>
 
-        <button type="button" class="continue-btn" id="continue-btn">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
-        </button>
+      <div class="enter profile-grid">
+        <section class="card" aria-label="Photo and name">
+            <div class="avatar-pick">
+              <button type="button" class="avatar" id="profile-picture-container" aria-label="Change your profile photo">
+                <img src="PFP.png" alt="" class="profile-picture" id="profile-picture" width="84" height="84">
+                <span class="avatar-edit" aria-hidden="true"><i class="fas fa-camera"></i></span>
+              </button>
+              <input type="file" id="profile-upload" accept="image/*" hidden>
+              <div>
+                <h2 class="profile-name" id="name-display">&nbsp;</h2>
+                <p class="muted small">Tap the photo to change it. JPEG or PNG works.</p>
+              </div>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="salaryTitle">
+          <h2 class="card-title" id="salaryTitle">Monthly salary</h2>
+          <p class="card-sub">Saved as soon as you leave the field.</p>
+          <div class="pw-field salary-field">
+            <label for="salary" class="sr-only">Monthly salary</label>
+            <div class="money">
+              <input type="number" id="salary" name="salary" min="0" step="0.01" inputmode="decimal" placeholder="50000"
+                     data-pw-type="number" data-pw-min="0" data-pw-message="Enter a salary of zero or more.">
+            </div>
+            <span class="pw-error-text" id="salary-error"></span>
+          </div>
+          <a class="link small" href="profile.html">Edit date of birth, job and other details</a>
+        </section>
+      </div>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
     </main>
+  </div>
 
     <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script src="js/config.js"></script>
     <script src="js/pw-ui.js"></script>
-
     <script>
         // Supabase Configuration
         const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
@@ -308,6 +152,8 @@
             } else {
                 profilePicture.src = 'PFP.png'; // Fallback to default
             }
+            const navPic = document.getElementById('profilePicture');
+            if (navPic) navPic.src = profilePicture.src;
         }
 
         // --- Supabase Data Saving (Salary) ---
@@ -319,7 +165,7 @@
 
             const value = parseFloat(newSalary);
             if (!isFinite(value) || value < 0) {
-                PW.toastError('Please enter a valid salary amount.');
+                PW.toastError('Enter a salary of zero or more.');
                 return;
             }
 
@@ -329,9 +175,9 @@
 
             if (error) {
                 console.error("Error saving salary:", error.message);
-                PW.toastError('Error saving salary!');
+                PW.toastError('Could not save your salary. Try again.');
             } else {
-                PW.toastSuccess('Salary updated!');
+                PW.toastSuccess('Salary saved.');
             }
         }
 
@@ -348,9 +194,9 @@
 
             if (error) {
                 console.error("Error saving PFP:", error.message);
-                PW.toastError('Error saving profile picture!');
+                PW.toastError('Could not save your photo. Try again.');
             } else {
-                PW.toastSuccess('Profile picture updated!');
+                PW.toastSuccess('Photo saved.');
             }
         }
 
@@ -368,7 +214,7 @@
                 if (!file) return;
 
                 if (!file.type.match('image.*')) {
-                    PW.toastWarning('Please select an image file (JPEG, PNG, etc.)');
+                    PW.toastWarning('Choose an image file, such as a JPEG or PNG.');
                     e.target.value = '';
                     return;
                 }
@@ -381,6 +227,8 @@
 
                 PW.resizeImageFile(file).then(async function (small) {
                     profilePicture.src = small;
+                    const navPic = document.getElementById('profilePicture');
+                    if (navPic) navPic.src = small;
                     await saveProfilePicture(small);
                 }).catch(function (err) {
                     PW.toastError(err.message);

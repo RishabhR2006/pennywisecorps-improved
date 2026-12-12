@@ -1,371 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Set up your monthly budget allocation and see how your income is distributed.">
-    <title>Budget Allocation | PennyWise</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global.css">
-    <link rel="stylesheet" href="css/components.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <style>
-        /* ======================================================================
-           BUDGET ALLOCATION (SETUP) — page-specific styles.
-           Shared primitives live in components.css.
-           ====================================================================== */
-        body {
-            background-color: var(--surface-base);
-            color: var(--text-primary);
-            font-family: var(--font-sans);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: var(--space-6) 0;
-        }
-
-        .logo-container {
-            text-align: center;
-            margin-bottom: var(--space-4);
-            width: 100%;
-        }
-
-        .logo-container img {
-            height: 82px;
-            width: auto;
-            cursor: pointer;
-            transition: transform var(--transition-base), opacity var(--transition-base);
-        }
-
-        .logo-container img:hover {
-            transform: scale(1.04);
-            opacity: 0.9;
-        }
-
-        .container {
-            width: 90%;
-            max-width: 640px;
-            background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
-            border-radius: var(--radius-xl);
-            padding: var(--space-8);
-            box-shadow: var(--shadow-lg);
-            border: 1px solid var(--border-subtle);
-            margin: 0 auto;
-        }
-
-        h2, h3 {
-            color: var(--color-primary);
-            margin-top: 0;
-        }
-
-        h2 {
-            font-size: clamp(1.5rem, 4vw, 1.9rem);
-            margin-bottom: var(--space-6);
-            border-bottom: 1px solid var(--border-primary);
-            padding-bottom: var(--space-3);
-            font-weight: var(--font-semibold);
-            letter-spacing: var(--tracking-tight);
-        }
-
-        h3 {
-            font-size: var(--text-lg);
-            margin: var(--space-6) 0 var(--space-4);
-            font-weight: var(--font-semibold);
-        }
-
-        /* ---------- Form ---------- */
-        .field {
-            margin-bottom: var(--space-5);
-        }
-
-        .field label {
-            display: block;
-            margin-bottom: var(--space-2);
-            font-weight: var(--font-medium);
-            color: var(--text-secondary);
-            font-size: var(--text-sm);
-        }
-
-        .field input,
-        .field select {
-            width: 100%;
-            padding: var(--space-3) var(--space-4);
-            background-color: var(--surface-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            font-size: var(--text-base);
-            font-family: inherit;
-            transition: border-color var(--transition-fast), background-color var(--transition-fast),
-                box-shadow var(--transition-fast);
-            color: var(--text-primary);
-            min-height: 48px;
-        }
-
-        .field select {
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b8bfc7'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 14px center;
-            background-size: 16px;
-            padding-right: var(--space-10);
-        }
-
-        .field select option {
-            background-color: var(--surface-card-2);
-            color: var(--text-primary);
-        }
-
-        .field input:focus,
-        .field select:focus {
-            outline: none;
-            border-color: var(--color-primary);
-            background-color: var(--surface-input-focus);
-            box-shadow: 0 0 0 3px var(--color-primary-focus);
-        }
-
-        .field-hint {
-            font-size: var(--text-xs);
-            color: var(--text-faint);
-            margin-top: var(--space-1);
-        }
-
-        /* ---------- Savings banner ---------- */
-        .savings-banner {
-            display: none;
-            background: linear-gradient(135deg, var(--color-gold), #ffe066);
-            color: #121212;
-            padding: var(--space-4);
-            border-radius: var(--radius-lg);
-            margin: var(--space-4) 0;
-            font-size: var(--text-sm);
-            line-height: var(--leading-relaxed);
-            animation: pw-slide-down var(--transition-base) both;
-        }
-
-        .savings-banner.is-visible {
-            display: block;
-        }
-
-        .savings-banner strong {
-            font-weight: var(--font-bold);
-        }
-
-        /* ---------- Budget list ---------- */
-        .budget-list {
-            margin: var(--space-5) 0;
-        }
-
-        .budget-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: var(--space-4);
-            padding: var(--space-3) var(--space-4);
-            background: var(--color-primary-soft);
-            margin: var(--space-2) 0;
-            border-radius: var(--radius-md);
-            border-left: 3px solid var(--color-primary);
-            transition: background var(--transition-fast), transform var(--transition-fast);
-            animation: pw-slide-up var(--transition-base) both;
-        }
-
-        .budget-item:hover {
-            background: var(--color-primary-soft-strong);
-            transform: translateX(3px);
-        }
-
-        .budget-item .budget-item-label {
-            font-weight: var(--font-medium);
-            color: var(--text-primary);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .budget-item .budget-item-amount {
-            color: var(--color-success-text);
-            font-weight: var(--font-semibold);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .budget-item button {
-            width: auto;
-            padding: var(--space-1) var(--space-3);
-            background: transparent;
-            color: var(--color-error-text);
-            border: 1px solid var(--color-error);
-            border-radius: var(--radius-sm);
-            margin: 0;
-            font-size: var(--text-sm);
-            height: auto;
-            cursor: pointer;
-            transition: all var(--transition-fast);
-            min-height: 32px;
-        }
-
-        .budget-item button:hover {
-            background: var(--color-error);
-            color: #ffffff;
-        }
-
-        /* ---------- Empty state ---------- */
-        .budget-empty {
-            text-align: center;
-            padding: var(--space-6);
-            color: var(--text-muted);
-            font-size: var(--text-sm);
-            border: 1px dashed var(--border-medium);
-            border-radius: var(--radius-lg);
-        }
-
-        .budget-empty i {
-            display: block;
-            font-size: 1.75rem;
-            color: var(--color-primary);
-            opacity: 0.6;
-            margin-bottom: var(--space-2);
-        }
-
-        /* ---------- Remaining budget ---------- */
-        #remainingBudget {
-            font-weight: var(--font-semibold);
-            color: var(--color-gold-text);
-            margin: var(--space-5) 0;
-            font-size: var(--text-lg);
-            text-align: center;
-            padding: var(--space-4);
-            background: var(--color-gold-soft);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border-gold);
-            font-variant-numeric: tabular-nums;
-        }
-
-        #remainingBudget.is-over {
-            color: var(--color-error-text);
-            background: var(--color-error-soft);
-            border-color: var(--color-error);
-        }
-
-        /* ---------- Chart ---------- */
-        .chart-container {
-            width: 100%;
-            height: 320px;
-            margin: var(--space-6) 0;
-            position: relative;
-        }
-
-        /* ---------- Actions ---------- */
-        .page-actions {
-            display: flex;
-            gap: var(--space-3);
-            margin-top: var(--space-6);
-            flex-wrap: wrap;
-        }
-
-        .page-actions .btn {
-            flex: 1;
-            min-width: 160px;
-        }
-
-        /* ---------- Responsive ---------- */
-        @media (max-width: 768px) {
-            .container {
-                width: 95%;
-                padding: var(--space-5) var(--space-4);
-            }
-
-            .chart-container {
-                height: 260px;
-            }
-
-            .page-actions {
-                flex-direction: column;
-            }
-        }
-    </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan your budget | PennyWise</title>
+  <meta name="description" content="Split your monthly salary into budget categories and see what is left to plan.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+  <style>
+    .plan-grid { margin-top: var(--gap); }
+    #salaryNotice { margin-top: var(--gap); }
+    .stat.is-over .stat-value { color: var(--danger-text); }
+    #budgetForm { margin-top: 20px; }
+    .savings-banner { display: none; }
+    .savings-banner.is-visible { display: flex; }
+    .plan-body { display: grid; gap: 20px; margin-top: 18px; }
+    .plan-chart { height: 240px; }
+    .budget-list { display: flex; flex-direction: column; }
+    .budget-item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line); }
+    .budget-item:first-child { border-top: 0; }
+    .budget-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .budget-item-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .budget-item-amount { font-weight: 500; }
+    .budget-item .btn-icon { color: var(--muted); }
+    .budget-item .btn-icon:hover { color: var(--danger-text); background: var(--danger-soft); }
+    .budget-empty { display: flex; align-items: center; gap: 12px; padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--muted); font-size: 14px; }
+    .budget-empty i { color: var(--accent); }
+    .flow-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+    @media (max-width: 480px) { .flow-actions .btn { flex: 1; } }
+  </style>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="focus-bar">
+    <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+    <a class="btn btn-ghost btn-sm" href="dashboard.html"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to overview</a>
+  </header>
+  <main class="focus-main" id="main-content">
+    <header class="page-head enter">
+      <div>
+        <p class="eyebrow">Budget plan</p>
+        <h1 id="allocationTitle">Plan your budget</h1>
+        <p class="lede">Split your monthly salary into categories. Whatever you do not plan stays free until you give it a job.</p>
+      </div>
+    </header>
 
-    <div class="logo-container">
-        <a href="dashboard.html" aria-label="PennyWise home">
-            <img src="logo.png" alt="PennyWise logo">
-        </a>
-    </div>
-
-    <main class="container" id="main-content">
-        <h2 id="allocationTitle">Budget Allocation</h2>
-
-        <div id="budgetSection">
-            <h3>Set Your Budget</h3>
-
-            <form id="budgetForm" novalidate>
-                <div class="field pw-field">
-                    <label for="budgetCategory">Category</label>
-                    <select id="budgetCategory" data-pw-required="true" data-pw-message="Choose a budget category.">
-                        <option value="Food">Food</option>
-                        <option value="Clothes">Clothes</option>
-                        <option value="Rent">Rent</option>
-                        <option value="Transport">Transport</option>
-                        <option value="Goal Savings">Goal Savings</option>
-                    </select>
-                    <span class="pw-error-text" id="budgetCategory-error"></span>
-                </div>
-
-                <div id="savingsBanner" class="savings-banner">
-                    <strong>Recommended Goal Savings: ₹<span id="recommendedSavings">0</span></strong><br>
-                    (15% of your salary)<br><br>
-                    This fund is allocated for the Wish and Aspiration feature of our app.<br>
-                    Click the <strong>+ button</strong> in the dashboard page to add items to your wishlist.
-                </div>
-
-                <div class="field pw-field">
-                    <label for="customCategory">Custom category</label>
-                    <input type="text" id="customCategory" placeholder="Or enter custom category"
-                           aria-describedby="customCategoryHint">
-                    <div class="field-hint" id="customCategoryHint">Leave blank to use the category selected above.</div>
-                </div>
-
-                <div class="field pw-field">
-                    <label for="budgetAmount">Amount (₹)</label>
-                    <input type="number" id="budgetAmount" placeholder="Amount" min="1" step="0.01"
-                           data-pw-required="true" data-pw-type="number" data-pw-min="1"
-                           data-pw-message="Enter an amount greater than zero.">
-                    <span class="pw-error-text" id="budgetAmount-error"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-block" id="addBudgetBtn">
-                    <i class="fas fa-plus" aria-hidden="true"></i> Add Budget
-                </button>
-            </form>
-
-            <h3>Your Budget Allocation</h3>
-            <div id="budgetList" class="budget-list"></div>
-            <p id="remainingBudget">Remaining Budget: ₹0</p>
-
-            <div class="chart-container" id="chartContainer">
-                <canvas id="userBudgetChart" role="img" aria-label="Chart of your budget allocation by category"></canvas>
-            </div>
-
-            <div class="page-actions">
-                <button type="button" class="btn btn-outline" onclick="goBack()">
-                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Back
-                </button>
-                <button type="button" class="btn btn-primary" onclick="goToSummary()">
-                    Continue <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                </button>
-            </div>
+    <div class="enter">
+      <section class="stats three" aria-label="Your plan in numbers">
+        <div class="stat">
+          <p class="stat-label">Monthly salary</p>
+          <p class="stat-value" id="salaryStat">&nbsp;</p>
         </div>
-    </main>
+        <div class="stat">
+          <p class="stat-label">Planned</p>
+          <p class="stat-value" id="plannedStat">&nbsp;</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label" id="remainingLabel">Left to plan</p>
+          <p class="stat-value" id="remainingBudget">&nbsp;</p>
+        </div>
+      </section>
+      <p class="notice is-warn" id="salaryNotice" hidden><i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+        <span>Add your monthly salary on <a href="pf.html">your profile</a> first, then come back to split it up.</span></p>
+
+      <div class="split plan-grid">
+        <section class="card" id="budgetSection" aria-labelledby="addTitle">
+          <h2 class="card-title" id="addTitle">Add a category</h2>
+          <p class="card-sub">Adding to a category you already have raises its amount.</p>
+          <form id="budgetForm" class="form-grid" novalidate>
+            <div class="pw-field">
+              <label for="budgetCategory">Category</label>
+              <select id="budgetCategory" data-pw-required="true" data-pw-message="Choose a budget category.">
+                <option value="Food">Food</option>
+                <option value="Clothes">Clothes</option>
+                <option value="Rent">Rent</option>
+                <option value="Transport">Transport</option>
+                <option value="Goal Savings">Goal Savings</option>
+              </select>
+              <span class="pw-error-text" id="budgetCategory-error"></span>
+            </div>
+
+            <p id="savingsBanner" class="notice is-accent savings-banner"><i class="fas fa-piggy-bank" aria-hidden="true"></i>
+              <span>We suggest <strong id="recommendedSavings">₹0</strong>, 15% of your salary. Goal Savings pays for your
+              <a href="wish.html">wishes</a> and <a href="aspiration.html">long-term goals</a>.</span></p>
+
+            <div class="pw-field">
+              <label for="customCategory">Or name your own</label>
+              <input type="text" id="customCategory" placeholder="For example: Gym, Pets, Gifts" maxlength="40"
+                     aria-describedby="customCategoryHint">
+              <span class="pw-help-text" id="customCategoryHint">Leave empty to use the category above.</span>
+            </div>
+
+            <div class="pw-field">
+              <label for="budgetAmount">Amount each month</label>
+              <div class="money">
+                <input type="number" id="budgetAmount" placeholder="0" min="1" step="0.01" inputmode="decimal"
+                       data-pw-required="true" data-pw-type="number" data-pw-min="1"
+                       data-pw-message="Enter an amount greater than zero.">
+              </div>
+              <span class="pw-error-text" id="budgetAmount-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="addBudgetBtn">
+              <i class="fas fa-plus" aria-hidden="true"></i>Add to plan
+            </button>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="planTitle">
+          <h2 class="card-title" id="planTitle">Your plan</h2>
+          <div class="plan-body">
+            <div class="chart-box plan-chart" id="chartContainer" style="display:none">
+              <canvas id="userBudgetChart" role="img" aria-label="Chart of your budget allocation by category"></canvas>
+            </div>
+            <div id="budgetList" class="budget-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="flow-actions">
+        <button type="button" class="btn btn-outline" onclick="goBack()">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>Overview
+        </button>
+        <button type="button" class="btn btn-primary" onclick="goToSummary()">
+          Start tracking <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </main>
 
     <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script src="js/config.js"></script>
     <script src="js/pw-ui.js"></script>
-
 <script>
   const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
   const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -381,10 +153,13 @@
 
   // Semantic, accessible palette for the allocation chart.
   const CHART_COLORS = [
-    "#ff3366", "#ffb703", "#06d6a0", "#4cc9f0", "#b388eb",
-    "#ff7b54", "#8ecae6", "#d4a373", "#e76f51", "#2a9d8f",
-    "#e9c46a", "#9b5de5"
+    "#ff3366", "#ffd700", "#4cc9f0", "#4caf50", "#ff8a3d",
+    "#f8f9fa", "#8ecae6", "#c2185b", "#e9c46a", "#2a9d8f",
+    "#ffb3c6", "#9aa0a6"
   ];
+  const UNPLANNED_COLOR = "#33363b";
+  // Whole rupees without decimals, anything else to the paisa.
+  function money(v) { const n = Number(v) || 0; return PW.formatINR(n, Number.isInteger(n) ? 0 : 2); }
 
   // Calculates the remaining budget based on total salary and current budgeted items.
   function calculateRemaining(salary, budgets) {
@@ -401,7 +176,7 @@
       list.innerHTML = `
         <div class="budget-empty">
           <i class="fas fa-wallet" aria-hidden="true"></i>
-          No budgets yet — add your first category above.
+          <span>No categories yet. Add your first one on the left.</span>
         </div>`;
       return;
     }
@@ -409,13 +184,12 @@
     budgetData.forEach(function (item, index) {
       const div = document.createElement("div");
       div.className = "budget-item";
-      div.style.animationDelay = (index * 50) + "ms";
       div.innerHTML = `
-        <span class="budget-item-label">${PW.escapeHtml(item.category)}
-          <span class="budget-item-amount">${PW.formatINR(item.amount, 2)}</span>
-        </span>
-        <button type="button" data-id="${PW.escapeHtml(item.id)}" data-amount="${Number(item.amount)}"
-                aria-label="Delete ${PW.escapeHtml(item.category)} budget">Delete</button>`;
+        <span class="budget-dot" style="background:${CHART_COLORS[index % CHART_COLORS.length]}" aria-hidden="true"></span>
+        <span class="budget-item-label">${PW.escapeHtml(item.category)}</span>
+        <span class="budget-item-amount num">${money(item.amount)}</span>
+        <button type="button" class="btn btn-ghost btn-icon" data-id="${PW.escapeHtml(item.id)}" data-amount="${Number(item.amount)}"
+                aria-label="Delete ${PW.escapeHtml(item.category)} budget"><i class="fas fa-trash-can" aria-hidden="true"></i></button>`;
       div.querySelector('button').addEventListener('click', function () {
         deleteBudget(this.dataset.id, Number(this.dataset.amount));
       });
@@ -425,13 +199,13 @@
 
   function updateRemainingText() {
     const el = document.getElementById("remainingBudget");
-    if (salaryMissing) {
-      el.innerHTML = 'Add your monthly salary on <a href="pf.html">your profile</a> first, then come back to split it up.';
-      el.classList.add('is-over');
-      return;
-    }
-    el.textContent = `Remaining Budget: ${PW.formatINR(remainingBudget, 2)}`;
-    el.classList.toggle('is-over', remainingBudget < 0);
+    const planned = budgetData.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    document.getElementById("salaryStat").textContent = salaryMissing ? "Not set" : money(totalSalary);
+    document.getElementById("plannedStat").textContent = money(planned);
+    document.getElementById("salaryNotice").hidden = !salaryMissing;
+    document.getElementById("remainingLabel").textContent = remainingBudget < 0 ? "Planned over salary by" : "Left to plan";
+    el.textContent = salaryMissing ? "₹0" : money(Math.abs(remainingBudget));
+    el.closest('.stat').classList.toggle('is-over', remainingBudget < 0);
   }
 
   function updateChart() {
@@ -440,7 +214,7 @@
       container.style.display = "none";
       return;
     }
-    container.style.display = "block";
+    container.style.display = "";
     const ctx = document.getElementById("userBudgetChart").getContext("2d");
     if (chart) chart.destroy();
 
@@ -450,7 +224,7 @@
     const chartLabels = budgetData.map(function (item) { return item.category; });
     if (remainingBudget > 0) {
       chartData.push(remainingBudget);
-      chartLabels.push('Remaining');
+      chartLabels.push('Not planned yet');
     }
 
     chart = new Chart(ctx, {
@@ -459,30 +233,22 @@
             labels: chartLabels,
             datasets: [{
                 data: chartData,
-                backgroundColor: chartData.map(function (_, i) { return CHART_COLORS[i % CHART_COLORS.length]; }),
-                borderColor: "#1e1e1e",
-                borderWidth: 2,
-                hoverOffset: 8
+                backgroundColor: chartData.map(function (_, i) { return i < budgetData.length ? CHART_COLORS[i % CHART_COLORS.length] : UNPLANNED_COLOR; }),
+                borderColor: "#161616",
+                borderWidth: 3,
+                hoverOffset: 6
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: "#f8f8f8",
-                        font: { size: 13, family: 'Poppins' },
-                        padding: 16,
-                        usePointStyle: true
-                    }
-                },
+                legend: { display: false },
                 tooltip: {
-                    backgroundColor: "#1e1e1e",
-                    titleColor: "#f8f8f8",
-                    bodyColor: "#f8f8f8",
-                    borderColor: "#ff3366",
+                    backgroundColor: "#1c1c1c",
+                    titleColor: "#f8f9fa",
+                    bodyColor: "#c9cdd2",
+                    borderColor: "rgba(255,255,255,0.14)",
                     borderWidth: 1,
                     padding: 12,
                     displayColors: true,
@@ -490,12 +256,12 @@
                     callbacks: {
                         label: function (context) {
                             const value = Number(context.raw || 0);
-                            return ' ' + context.label + ': ' + PW.formatINR(value, 2);
+                            return ' ' + context.label + ': ' + money(value);
                         }
                     }
                 }
             },
-            cutout: '60%',
+            cutout: '72%',
             animation: { animateScale: true, animateRotate: true }
         }
     });
@@ -530,12 +296,12 @@
     // Update Greeting
     const firstName = profile?.first_name || '';
     if (firstName) {
-        document.getElementById('allocationTitle').textContent = `${firstName}'s Budget Allocation`;
+        document.getElementById('allocationTitle').textContent = `Plan your budget, ${firstName}`;
     }
 
     // Calculate and display recommended savings (15% of salary)
     const recommendedSavings = totalSalary * 0.15;
-    document.getElementById("recommendedSavings").textContent = PW.formatINR(recommendedSavings, 2).replace('₹', '');
+    document.getElementById("recommendedSavings").textContent = money(Math.round(recommendedSavings));
 
     // 2. Load existing budget data
     await loadBudgets();
@@ -590,7 +356,7 @@
       return;
     }
     if (amount > remainingBudget) {
-      PW.toastWarning('That amount exceeds your remaining budget of ' + PW.formatINR(remainingBudget, 2) + '.');
+      PW.toastWarning('That is more than you have left to plan (' + money(remainingBudget) + ').');
       return;
     }
 
@@ -625,7 +391,7 @@
     PW.setLoading(btn, false);
 
     if (error) {
-        PW.toastError("Error adding/updating budget: " + error.message);
+        PW.toastError("Could not save that budget: " + error.message);
         return;
     }
 
@@ -637,14 +403,14 @@
     amountEl.value = "";
     customEl.value = "";
 
-    PW.toastSuccess(PW.formatINR(amount, 2) + ' allocated to ' + category + '.');
+    PW.toastSuccess(money(amount) + ' planned for ' + category + '.');
   }
 
   async function deleteBudget(budgetId, itemAmount) {
     const item = budgetData.find(function (b) { return b.id === budgetId; });
     const label = item ? item.category : 'this budget';
 
-    const confirmed = await PW.confirm('Remove "' + label + '" from your budget allocation?', {
+    const confirmed = await PW.confirm('Remove "' + label + '" from your budget plan? Anything recorded as spent in it goes too.', {
       title: 'Delete budget',
       confirmLabel: 'Delete',
       cancelLabel: 'Keep'
@@ -669,7 +435,7 @@
     updateRemainingText();
     updateBudgetList();
     updateChart();
-    PW.toastSuccess('Budget category removed.');
+    PW.toastSuccess(label + ' removed from your plan.');
   }
 
   function goToSummary() {

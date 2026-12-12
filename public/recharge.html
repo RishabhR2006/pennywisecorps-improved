@@ -3,616 +3,265 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pay all your bills — electricity, mobile, rent, water, internet and OTT subscriptions — in one place.">
-  <title>Recharge & Bills | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/components.css">
-
+  <title>Bills and recharges | PennyWise</title>
+  <meta name="description" content="Keep every bill in one list sorted by due date, and record payments against your budget.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
   <style>
-    /* ==========================================================================
-       RECHARGE & BILLS — page-specific styles.
-       Shared navbar / footer / button / card / form / modal primitives live in
-       components.css.
-       ========================================================================== */
-    body {
-      margin: 0;
-      background-color: var(--surface-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: var(--space-8) auto;
-      padding: 0 var(--space-5);
-    }
-
-    h1 {
-      font-size: clamp(2rem, 5vw, 3rem);
-      color: var(--color-primary);
-      text-align: center;
-      margin-bottom: var(--space-1);
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
-      animation: pw-slide-up var(--transition-slow) both;
-    }
-
-    .tagline {
-      font-size: clamp(0.9rem, 2vw, 1.2rem);
-      font-weight: var(--font-medium);
-      color: var(--text-muted);
-      font-style: italic;
-      text-align: center;
-      margin-bottom: var(--space-8);
-      animation: pw-slide-up var(--transition-slow) 80ms both;
-    }
-
-    /* ---------- Controls ---------- */
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
-      align-items: center;
-    }
-
-    .sort-options {
-      display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-
-    .sort-options .btn.active {
-      background: var(--color-primary);
-      border-color: var(--color-primary);
-      color: #ffffff;
-      font-weight: var(--font-semibold);
-    }
-
-    .location-selector {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .location-selector label {
-      font-size: var(--text-sm);
-      color: var(--text-faint);
-      white-space: nowrap;
-    }
-
-    .location-selector select {
-      padding: var(--space-2) var(--space-3);
-      background: var(--surface-input);
-      border: 1px solid var(--border-primary);
-      color: var(--text-primary);
-      border-radius: var(--radius-md);
-      font-size: var(--text-sm);
-      font-family: inherit;
-      min-height: 40px;
-      cursor: pointer;
-    }
-
-    .location-selector select:focus {
-      outline: none;
-      box-shadow: 0 0 0 3px var(--color-primary-focus);
-    }
-
-    .add-bill-wrap {
-      margin-bottom: var(--space-6);
-    }
-
-    /* ---------- Summary strip ---------- */
-    .bill-summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: var(--space-4);
-      margin-bottom: var(--space-6);
-    }
-
-    .summary-item {
-      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: var(--space-4) var(--space-5);
-      text-align: center;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .summary-item .summary-value {
-      font-size: var(--text-xl);
-      font-weight: var(--font-bold);
-      color: var(--color-primary);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-
-    .summary-item.is-warning .summary-value { color: var(--color-warning-text); }
-    .summary-item.is-danger .summary-value  { color: var(--color-error-text); }
-
-    .summary-item .summary-label {
-      font-size: var(--text-xs);
-      color: var(--text-faint);
-      text-transform: uppercase;
-      letter-spacing: var(--tracking-wide);
-      margin-top: var(--space-1);
-    }
-
-    /* ---------- Service cards ---------- */
-    .services-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-      gap: var(--space-5);
-      margin-top: var(--space-4);
-    }
-
-    .service-card {
-      background: linear-gradient(150deg, var(--surface-card) 0%, #1a1a1a 100%);
-      border-radius: var(--radius-lg);
-      padding: var(--space-5);
-      transition: transform var(--transition-base), box-shadow var(--transition-base),
-        border-color var(--transition-base);
-      border-left: 4px solid;
-      position: relative;
-      overflow: hidden;
-      border-top: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    .service-card:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .service-card.electricity { border-left-color: #ffa500; }
-    .service-card.mobile      { border-left-color: #9c27b0; }
-    .service-card.rent        { border-left-color: #ff5722; }
-    .service-card.water       { border-left-color: #00bcd4; }
-    .service-card.network     { border-left-color: #4caf50; }
-    .service-card.media       { border-left-color: #e91e63; }
-    .service-card.custom      { border-left-color: #607d8b; }
-
-    .service-icon {
-      font-size: 2rem;
-      margin-bottom: var(--space-3);
-      line-height: 1;
-    }
-
-    .service-title {
-      font-size: var(--text-lg);
-      font-weight: var(--font-semibold);
-      margin: 0 0 var(--space-2);
-      color: var(--text-primary);
-    }
-
-    .service-price {
-      font-size: var(--text-xl);
-      font-weight: var(--font-bold);
-      margin-bottom: var(--space-2);
-      color: var(--color-success-text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .service-due {
-      color: var(--text-muted);
-      font-size: var(--text-sm);
-      margin-bottom: var(--space-2);
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-
-    .service-payment-link {
-      color: var(--text-faint);
-      font-size: var(--text-xs);
-      margin-bottom: var(--space-3);
-      word-break: break-all;
-    }
-
-    .service-payment-link a {
-      color: var(--color-info-text);
-      text-decoration: none;
-    }
-
-    .service-payment-link a:hover { text-decoration: underline; }
-
-    .service-notes {
-      color: var(--text-muted);
-      font-size: var(--text-sm);
-      margin-bottom: var(--space-4);
-      line-height: var(--leading-relaxed);
-    }
-
-    .service-actions {
-      display: flex;
-      gap: var(--space-2);
-      flex-wrap: wrap;
-    }
-
-    .service-btn {
-      flex: 1;
-      min-width: 96px;
-      padding: var(--space-2) var(--space-3);
-      background: var(--color-primary);
-      color: #fff;
-      text-decoration: none;
-      border-radius: var(--radius-md);
-      font-weight: var(--font-semibold);
-      text-align: center;
-      transition: all var(--transition-fast);
-      font-size: var(--text-sm);
-      border: 1px solid transparent;
-      cursor: pointer;
-      min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-1);
-    }
-
-    .service-btn:hover            { background: var(--color-primary-hover); transform: translateY(-1px); }
-    /* Main actions (pay / mark paid) are solid; edit and delete are quieter outlines. */
-    .service-btn.pay-btn,
-    .service-btn.paid-btn         { flex: 1 1 45%; }
-    .service-btn.paid-btn         { background: var(--color-success); }
-    .service-btn.paid-btn:hover   { background: #3d8b40; }
-    .service-btn.edit-btn,
-    .service-btn.delete-btn       { flex: 1 1 30%; background: transparent; border-color: var(--border-subtle); color: var(--text-muted, #c9ced4); }
-    .service-btn.edit-btn:hover   { background: rgba(33, 150, 243, 0.14); border-color: var(--color-info); color: #fff; }
-    .service-btn.delete-btn:hover { background: rgba(244, 67, 54, 0.14); border-color: var(--color-error); color: #fff; }
-
-    /* ---------- Emoji picker ---------- */
-    .emoji-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: var(--space-2);
-      padding: var(--space-3);
-      background: var(--surface-sunken);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      margin-top: var(--space-2);
-    }
-
-    .emoji-option {
-      font-size: 1.5rem;
-      cursor: pointer;
-      padding: var(--space-2) 0;
-      text-align: center;
-      border-radius: var(--radius-sm);
-      border: 2px solid transparent;
-      background: transparent;
-      transition: background var(--transition-fast), border-color var(--transition-fast),
-        transform var(--transition-fast);
-      line-height: 1;
-    }
-
-    .emoji-option:hover {
-      background: var(--color-primary-soft);
-      transform: scale(1.08);
-    }
-
-    .emoji-option.is-selected {
-      border-color: var(--color-primary);
-      background: var(--color-primary-soft);
-    }
-
-    /* ---------- Empty state ---------- */
-    .bills-empty {
-      display: none;
-      text-align: center;
-      padding: var(--space-12) var(--space-6);
-      background: var(--surface-card);
-      border: 1px dashed var(--border-medium);
-      border-radius: var(--radius-xl);
-      animation: pw-scale-in var(--transition-base) both;
-    }
-
+    .stat.is-warning .stat-label i { color: var(--gold); }
+    .stat.is-danger .stat-label i { color: var(--danger-text); }
+    .bills { margin-top: var(--gap); padding: 0; overflow: hidden; }
+    .bills-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+    .bills-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+    .sort-options { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sort-options .pw-chip.active { background: var(--accent-soft); border-color: var(--accent-line); color: var(--ink); }
+    .location-selector { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); }
+    .location-selector select { width: auto; min-height: 36px; padding-left: 12px; font-size: 14px; }
+    .bills-empty { display: none; }
     .bills-empty.is-visible { display: block; }
-
-    .bills-empty i {
-      font-size: 2.5rem;
-      color: var(--color-primary);
-      opacity: 0.65;
-      margin-bottom: var(--space-3);
-      display: block;
+    .services-grid { display: flex; flex-direction: column; }
+    .service-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--line); transition: background-color var(--fast); }
+    .service-card:first-child { border-top: 0; }
+    .service-card:hover { background: rgba(255,255,255,0.02); }
+    .service-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; background: var(--surface-3); }
+    .service-title { font-size: 15.5px; font-weight: 500; overflow-wrap: anywhere; }
+    .service-due { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+    .service-payment-link, .service-notes { margin-top: 4px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+    .service-payment-link a { color: var(--ink-2); }
+    .service-payment-link a:hover { color: var(--accent-text); }
+    .service-price { font-size: 18px; font-weight: 500; letter-spacing: -0.02em; text-align: right; white-space: nowrap; }
+    .service-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+    .service-actions .btn-icon { width: 36px; min-height: 36px; color: var(--muted); }
+    .service-actions .delete-btn:hover { color: var(--danger-text); background: var(--danger-soft); }
+    @media (max-width: 860px) {
+      .service-card { grid-template-columns: 44px minmax(0, 1fr) auto; }
+      .service-actions { grid-column: 2 / -1; justify-content: flex-start; }
     }
-
-    .bills-empty h3 {
-      color: var(--text-primary);
-      font-size: var(--text-xl);
-      margin-bottom: var(--space-2);
+    @media (max-width: 420px) {
+      .service-card { padding: 16px; gap: 12px; }
+      .bills-bar { padding: 18px 16px; }
     }
-
-    .bills-empty p {
-      color: var(--text-muted);
-      font-size: var(--text-base);
-      margin-bottom: var(--space-5);
-    }
-
-    /* ---------- Loading ---------- */
-    .pw-row-loader {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-3);
-      padding: var(--space-10);
-      color: var(--text-muted);
-      font-size: var(--text-base);
-    }
-
-    .pw-row-loader .spinner {
-      border: 3px solid var(--border-medium);
-      border-radius: 50%;
-      border-top-color: var(--color-primary);
-      width: 22px;
-      height: 22px;
-      animation: pw-spin 0.75s linear infinite;
-    }
-
-    /* ==========================================================================
-       RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .container {
-        margin: var(--space-5) auto;
-        padding: 0 var(--space-4);
-      }
-
-      .services-grid { grid-template-columns: 1fr; }
-      .controls { flex-direction: column; align-items: stretch; }
-      .sort-options { justify-content: center; }
-      .location-selector { justify-content: center; }
-      .emoji-grid { grid-template-columns: repeat(5, 1fr); }
-      .bill-summary { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 480px) {
-      .emoji-grid { grid-template-columns: repeat(4, 1fr); }
-      .bill-summary { grid-template-columns: 1fr; }
-    }
+    .emoji-select { display: none; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    .emoji-option { min-height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--field); font-size: 20px; cursor: pointer; transition: border-color var(--fast), background-color var(--fast), transform var(--fast) var(--ease); }
+    .emoji-option:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-1px); }
+    .emoji-option.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+    #bill-modal .pw-modal-content { max-width: 560px; }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" aria-label="Primary">
-    <div>
-      <a href="dashboard.html" aria-label="PennyWise home">
-        <img src="logo.png" alt="PennyWise logo">
-      </a>
-    </div>
-    <div class="navbar-links">
-      <div class="plus-button" title="Add a goal">
-        +
-        <div class="dropdown-menu">
-          <a href="wish.html">My Wish</a>
-          <a href="aspiration.html">My Aspiration</a>
-        </div>
-      </div>
-      <a href="dashboard.html">Home</a>
-      <a href="BudgetTrack.html">Track</a>
-      <a href="recharge.html">Recharge</a>
-      <a href="About.html">About Us</a>
-      <div class="profile-dropdown">
-        <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
-        </div>
-        <div class="profile-menu">
-          <a href="pf.html">Profile</a>
-          <a href="Login.html" id="logoutLink">Logout</a>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container" id="main-content">
-    <h1>Recharge & Bills</h1>
-    <div class="tagline">Pay all your bills in one place</div>
-
-    <div class="bill-summary" id="billSummary">
-      <div class="summary-item">
-        <div class="summary-value" id="sumCount">0</div>
-        <div class="summary-label">Active Bills</div>
-      </div>
-      <div class="summary-item">
-        <div class="summary-value" id="sumTotal">₹0</div>
-        <div class="summary-label">Total Due</div>
-      </div>
-      <div class="summary-item is-warning" id="sumSoonBox">
-        <div class="summary-value" id="sumSoon">0</div>
-        <div class="summary-label">Due in 7 Days</div>
-      </div>
-      <div class="summary-item is-danger" id="sumOverdueBox">
-        <div class="summary-value" id="sumOverdue">0</div>
-        <div class="summary-label">Overdue</div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <div class="sort-options" role="group" aria-label="Sort bills">
-        <button class="btn" id="sort-price-asc" type="button">Price (Low to High)</button>
-        <button class="btn" id="sort-price-desc" type="button">Price (High to Low)</button>
-        <button class="btn" id="sort-due-asc" type="button">Due Date (Soonest)</button>
-        <button class="btn" id="sort-due-desc" type="button">Due Date (Latest)</button>
-      </div>
-      <div class="location-selector">
-        <label for="location-select">Location:</label>
-        <select id="location-select">
-          <option value="delhi">Delhi</option>
-          <option value="mumbai">Mumbai</option>
-          <option value="bangalore">Bangalore</option>
-          <option value="hyderabad">Hyderabad</option>
-          <option value="chennai">Chennai</option>
-          <option value="kolkata">Kolkata</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="add-bill-wrap">
-      <button class="btn btn-primary" id="add-bill-btn" type="button">
-        <i class="fas fa-plus" aria-hidden="true"></i> Add Custom Bill
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
       </button>
-    </div>
-
-    <div class="pw-row-loader" id="rowLoader" hidden>
-      <div class="spinner"></div>
-      <span>Loading your bills...</span>
-    </div>
-
-    <div class="bills-empty" id="billsEmpty">
-      <i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>
-      <h3>No bills to show</h3>
-      <p>Add a custom bill to start tracking and paying your bills here.</p>
-      <button class="btn btn-primary" id="emptyCta" type="button">
-        <i class="fas fa-plus" aria-hidden="true"></i> Add Custom Bill
-      </button>
-    </div>
-
-    <div class="services-grid" id="services-grid"></div>
-  </main>
-
-  <!-- Add / Edit Bill Modal -->
-  <div class="pw-modal" id="bill-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="pw-modal-content">
-      <div class="pw-modal-header">
-        <h2 class="pw-modal-title" id="modal-title">Add New Bill</h2>
-        <button type="button" class="pw-modal-close" id="close-modal" aria-label="Close dialog">&times;</button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
       </div>
-      <div class="pw-modal-body">
-        <form id="bill-form" novalidate>
-          <input type="hidden" id="bill-id">
-          <div class="pw-field">
-            <label for="bill-type">Bill Type</label>
-            <select id="bill-type" required data-pw-required="true" data-pw-message="Choose a bill type.">
-              <option value="">Select type</option>
-              <option value="electricity">Electricity</option>
-              <option value="mobile">Mobile Recharge</option>
-              <option value="rent">Rent</option>
-              <option value="water">Water</option>
-              <option value="network">Network</option>
-              <option value="media">Media Services</option>
-              <option value="custom">Custom</option>
-            </select>
-            <span class="pw-error-text" id="bill-type-error"></span>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Pay</p>
+          <h1>Bills and recharges</h1>
+          <p class="lede">Every bill in one list, soonest first. Mark one as paid and its amount is added to your spending.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="add-bill-btn" type="button"><i class="fas fa-plus" aria-hidden="true"></i>Add a bill</button>
+        </div>
+      </header>
+
+      <div class="enter">
+        <section class="stats" id="billSummary" aria-label="Your bills in numbers">
+          <div class="stat">
+            <p class="stat-label">Bills</p>
+            <p class="stat-value" id="sumCount">0</p>
           </div>
-          <div class="pw-field">
-            <label for="bill-name">Bill Name</label>
-            <input type="text" id="bill-name" required data-pw-required="true"
-                   data-pw-message="Give this bill a name.">
-            <span class="pw-error-text" id="bill-name-error"></span>
+          <div class="stat">
+            <p class="stat-label">Total due</p>
+            <p class="stat-value" id="sumTotal">₹0</p>
           </div>
-          <div class="pw-field">
-            <label for="bill-amount">Amount (₹)</label>
-            <input type="number" id="bill-amount" required min="1" step="0.01"
-                   data-pw-required="true" data-pw-type="number" data-pw-min="1"
-                   data-pw-message="Enter an amount greater than zero.">
-            <span class="pw-error-text" id="bill-amount-error"></span>
+          <div class="stat is-warning" id="sumSoonBox">
+            <p class="stat-label"><i class="fas fa-clock" aria-hidden="true"></i>Due within 7 days</p>
+            <p class="stat-value" id="sumSoon">0</p>
           </div>
-          <div class="pw-field">
-            <label for="bill-due">Due Date</label>
-            <input type="date" id="bill-due" required data-pw-required="true"
-                   data-pw-message="Pick a due date.">
-            <span class="pw-error-text" id="bill-due-error"></span>
+          <div class="stat is-danger" id="sumOverdueBox">
+            <p class="stat-label"><i class="fas fa-circle-exclamation" aria-hidden="true"></i>Overdue</p>
+            <p class="stat-value" id="sumOverdue">0</p>
           </div>
-          <div class="pw-field">
-            <label for="bill-payment-link">Payment Link</label>
-            <input type="url" id="bill-payment-link" placeholder="https://">
-            <span class="pw-error-text" id="bill-payment-link-error"></span>
-          </div>
-          <div class="pw-field">
-            <label for="emoji-select">Icon</label>
-            <select id="emoji-select" class="emoji-select">
-              <option value="💰">💰 Money</option>
-              <option value="⚡">⚡ Electricity</option>
-              <option value="📱">📱 Mobile</option>
-              <option value="🏠">🏠 Rent</option>
-              <option value="💧">💧 Water</option>
-              <option value="📶">📶 Internet</option>
-              <option value="🎬">🎬 Media</option>
-              <option value="💳">💳 Card</option>
-              <option value="🛒">🛒 Shopping</option>
-              <option value="🍎">🍎 Food</option>
-              <option value="🚗">🚗 Car</option>
-              <option value="✈️">✈️ Travel</option>
-            </select>
-            <div class="emoji-grid" id="emoji-dropdown" role="group" aria-label="Choose an icon">
-              <button type="button" class="emoji-option" data-emoji="⚡" aria-label="Electricity">⚡</button>
-              <button type="button" class="emoji-option" data-emoji="📱" aria-label="Mobile">📱</button>
-              <button type="button" class="emoji-option" data-emoji="🏠" aria-label="Rent">🏠</button>
-              <button type="button" class="emoji-option" data-emoji="💧" aria-label="Water">💧</button>
-              <button type="button" class="emoji-option" data-emoji="📶" aria-label="Internet">📶</button>
-              <button type="button" class="emoji-option" data-emoji="🎬" aria-label="Media">🎬</button>
-              <button type="button" class="emoji-option" data-emoji="💰" aria-label="Money">💰</button>
-              <button type="button" class="emoji-option" data-emoji="💳" aria-label="Card">💳</button>
-              <button type="button" class="emoji-option" data-emoji="🛒" aria-label="Shopping">🛒</button>
-              <button type="button" class="emoji-option" data-emoji="🍎" aria-label="Food">🍎</button>
-              <button type="button" class="emoji-option" data-emoji="🚗" aria-label="Car">🚗</button>
-              <button type="button" class="emoji-option" data-emoji="✈️" aria-label="Travel">✈️</button>
+        </section>
+
+        <section class="card bills" aria-labelledby="billsTitle">
+          <div class="bills-bar">
+            <h2 class="card-title" id="billsTitle">Your bills</h2>
+            <div class="bills-controls">
+              <div class="sort-options" role="group" aria-label="Sort bills">
+                <button class="pw-chip" id="sort-due-asc" type="button">Due soonest</button>
+                <button class="pw-chip" id="sort-due-desc" type="button">Due latest</button>
+                <button class="pw-chip" id="sort-price-asc" type="button">Lowest amount</button>
+                <button class="pw-chip" id="sort-price-desc" type="button">Highest amount</button>
+              </div>
+              <div class="location-selector">
+                <label for="location-select">Pay links for</label>
+                <select id="location-select">
+                  <option value="delhi">Delhi</option>
+                  <option value="mumbai">Mumbai</option>
+                  <option value="bangalore">Bangalore</option>
+                  <option value="hyderabad">Hyderabad</option>
+                  <option value="chennai">Chennai</option>
+                  <option value="kolkata">Kolkata</option>
+                </select>
+              </div>
             </div>
-            <input type="hidden" id="bill-icon" value="💰">
           </div>
-          <div class="pw-field">
-            <label for="bill-notes">Notes</label>
-            <textarea id="bill-notes" rows="3"></textarea>
-          </div>
-        </form>
-      </div>
-      <div class="pw-modal-footer">
-        <button type="button" class="btn btn-outline" id="cancel-bill">Cancel</button>
-        <button type="submit" form="bill-form" class="btn btn-primary" id="save-bill">Add Bill</button>
-      </div>
-    </div>
-  </div>
 
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <h3>About PennyWise</h3>
-        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
-        <div class="footer-social">
-          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <div class="pw-row-loader" id="rowLoader" hidden>
+            <span class="pw-spinner" aria-hidden="true"></span><span>Loading your bills...</span>
+          </div>
+          <div class="pw-empty bills-empty" id="billsEmpty">
+            <div class="pw-empty-icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
+            <h3>No bills yet</h3>
+            <p>Add electricity, mobile, rent or any other bill with its due date, and it shows up here.</p>
+            <button class="btn btn-primary" id="emptyCta" type="button"><i class="fas fa-plus" aria-hidden="true"></i>Add a bill</button>
+          </div>
+          <div class="services-grid" id="services-grid"></div>
+        </section>
+      </div>
+
+      <div class="pw-modal" id="bill-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="pw-modal-content">
+          <div class="pw-modal-header">
+            <h2 class="pw-modal-title" id="modal-title">Add a bill</h2>
+            <button type="button" class="pw-modal-close" id="close-modal" aria-label="Close dialog">&times;</button>
+          </div>
+          <div class="pw-modal-body">
+            <form id="bill-form" class="form-grid" novalidate>
+              <input type="hidden" id="bill-id">
+              <div class="form-grid two">
+                <div class="pw-field">
+                  <label for="bill-type">Type</label>
+                  <select id="bill-type" required data-pw-required="true" data-pw-message="Choose a bill type.">
+                    <option value="">Choose a type</option>
+                    <option value="electricity">Electricity</option>
+                    <option value="mobile">Mobile recharge</option>
+                    <option value="rent">Rent</option>
+                    <option value="water">Water</option>
+                    <option value="network">Internet</option>
+                    <option value="media">Streaming</option>
+                    <option value="custom">Other</option>
+                  </select>
+                  <span class="pw-error-text" id="bill-type-error"></span>
+                </div>
+                <div class="pw-field">
+                  <label for="bill-name">Name</label>
+                  <input type="text" id="bill-name" required maxlength="60" placeholder="For example: Home electricity"
+                         data-pw-required="true" data-pw-message="Give this bill a name.">
+                  <span class="pw-error-text" id="bill-name-error"></span>
+                </div>
+              </div>
+              <div class="form-grid two">
+                <div class="pw-field">
+                  <label for="bill-amount">Amount</label>
+                  <div class="money">
+                    <input type="number" id="bill-amount" required min="1" step="0.01" inputmode="decimal" placeholder="0"
+                           data-pw-required="true" data-pw-type="number" data-pw-min="1"
+                           data-pw-message="Enter an amount greater than zero.">
+                  </div>
+                  <span class="pw-error-text" id="bill-amount-error"></span>
+                </div>
+                <div class="pw-field">
+                  <label for="bill-due">Due date</label>
+                  <input type="date" id="bill-due" required data-pw-required="true" data-pw-message="Pick a due date.">
+                  <span class="pw-error-text" id="bill-due-error"></span>
+                </div>
+              </div>
+              <div class="pw-field">
+                <label for="bill-payment-link">Payment link <span class="muted">(optional)</span></label>
+                <input type="url" id="bill-payment-link" placeholder="https://">
+                <span class="pw-error-text" id="bill-payment-link-error"></span>
+              </div>
+              <div class="pw-field">
+                <span class="field-label" id="iconLabel">Icon</span>
+                <select id="emoji-select" class="emoji-select" aria-hidden="true" tabindex="-1">
+                <option value="💰">💰 Money</option>
+                <option value="⚡">⚡ Electricity</option>
+                <option value="📱">📱 Mobile</option>
+                <option value="🏠">🏠 Rent</option>
+                <option value="💧">💧 Water</option>
+                <option value="📶">📶 Internet</option>
+                <option value="🎬">🎬 Media</option>
+                <option value="💳">💳 Card</option>
+                <option value="🛒">🛒 Shopping</option>
+                <option value="🍎">🍎 Food</option>
+                <option value="🚗">🚗 Car</option>
+                <option value="✈️">✈️ Travel</option>
+                </select>
+                <div class="emoji-grid" id="emoji-dropdown" role="group" aria-labelledby="iconLabel">
+                <button type="button" class="emoji-option" data-emoji="⚡" aria-label="Electricity">⚡</button>
+                <button type="button" class="emoji-option" data-emoji="📱" aria-label="Mobile">📱</button>
+                <button type="button" class="emoji-option" data-emoji="🏠" aria-label="Rent">🏠</button>
+                <button type="button" class="emoji-option" data-emoji="💧" aria-label="Water">💧</button>
+                <button type="button" class="emoji-option" data-emoji="📶" aria-label="Internet">📶</button>
+                <button type="button" class="emoji-option" data-emoji="🎬" aria-label="Media">🎬</button>
+                <button type="button" class="emoji-option" data-emoji="💰" aria-label="Money">💰</button>
+                <button type="button" class="emoji-option" data-emoji="💳" aria-label="Card">💳</button>
+                <button type="button" class="emoji-option" data-emoji="🛒" aria-label="Shopping">🛒</button>
+                <button type="button" class="emoji-option" data-emoji="🍎" aria-label="Food">🍎</button>
+                <button type="button" class="emoji-option" data-emoji="🚗" aria-label="Car">🚗</button>
+                <button type="button" class="emoji-option" data-emoji="✈️" aria-label="Travel">✈️</button>
+                </div>
+                <input type="hidden" id="bill-icon" value="💰">
+              </div>
+              <div class="pw-field">
+                <label for="bill-notes">Notes <span class="muted">(optional)</span></label>
+                <textarea id="bill-notes" rows="2" maxlength="200"></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="pw-modal-footer">
+            <button type="button" class="btn btn-outline" id="cancel-bill">Cancel</button>
+            <button type="submit" form="bill-form" class="btn btn-primary" id="save-bill">Add bill</button>
+          </div>
         </div>
       </div>
-      <div>
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="dashboard.html">Home</a></li>
-          <li><a href="BudgetTrack.html">Track Budget</a></li>
-          <li><a href="recharge.html">Recharge</a></li>
-          <li><a href="About.html">About Us</a></li>
-          <li><a href="Login.html">Login/Signup</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Contact Us</h3>
-        <ul>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Feedback</h3>
-        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
-        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
-    </div>
-  </footer>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
-
   <script>
     // Supabase Configuration
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
@@ -767,7 +416,7 @@
         if (error) {
             PW.toastError("Expense recorded, but failed to delete bill: " + error.message);
         } else {
-            PW.toastSuccess(`Bill of ${PW.formatINR(amount, 0)} recorded and marked as paid! Budget updated.`);
+            PW.toastSuccess(`Paid: ${PW.formatINR(amount, 0)} added to your spending.`);
             await loadBills(); // Reload the active bills list
         }
     }
@@ -887,7 +536,6 @@
 
       bills.forEach(function (b, index) {
         const card = createBillCard(b);
-        card.style.animationDelay = (index * 50) + 'ms';
         servicesGrid.appendChild(card);
       });
     }
@@ -913,7 +561,7 @@
         } else if (days === 0) {
           dueBadge = '<span class="pw-badge pw-badge-warning">Due today</span>';
         } else if (days <= 7) {
-          dueBadge = `<span class="pw-badge pw-badge-warning">Due in ${days}d</span>`;
+          dueBadge = `<span class="pw-badge pw-badge-warning">In ${days} ${days === 1 ? 'day' : 'days'}</span>`;
         }
       }
 
@@ -922,12 +570,12 @@
 
       let actionBtn = '';
       if (bill.bill_type === 'media') {
-        actionBtn = '<a href="ott.html" class="service-btn">Compare plans</a>';
+        actionBtn = '<a href="ott.html" class="btn btn-outline btn-sm service-btn">Compare plans</a>';
       } else if (customLink || gatewayLink) {
-        actionBtn = `<a href="${PW.escapeHtml(customLink || gatewayLink)}" target="_blank" rel="noopener noreferrer" class="service-btn pay-btn">
+        actionBtn = `<a href="${PW.escapeHtml(customLink || gatewayLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm service-btn pay-btn">
                 <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Pay online</a>`;
       }
-      actionBtn += `<button type="button" class="service-btn paid-btn"><i class="fas fa-check" aria-hidden="true"></i> Mark as paid</button>`;
+      actionBtn += `<button type="button" class="btn btn-primary btn-sm service-btn paid-btn"><i class="fas fa-check" aria-hidden="true"></i> Mark as paid</button>`;
 
       const linkRow = customLink
         ? `<div class="service-payment-link">Link: <a href="${PW.escapeHtml(customLink)}" target="_blank" rel="noopener noreferrer">${PW.escapeHtml(bill.payment_link)}</a></div>`
@@ -937,15 +585,17 @@
 
       card.innerHTML = `
         <div class="service-icon" aria-hidden="true">${PW.escapeHtml(bill.icon_emoji || '💰')}</div>
-        <h3 class="service-title">${PW.escapeHtml(bill.bill_name || '')}</h3>
-        <div class="service-price">${PW.formatINR(bill.amount, 0)}</div>
-        <div class="service-due">${dueBadge}<span>Due: ${PW.escapeHtml(fd)}</span></div>
-        ${linkRow}
-        ${bill.notes ? `<div class="service-notes">${PW.escapeHtml(bill.notes)}</div>` : ''}
+        <div class="service-main">
+          <h3 class="service-title">${PW.escapeHtml(bill.bill_name || '')}</h3>
+          <div class="service-due"><span>Due: ${PW.escapeHtml(fd)}</span>${dueBadge}</div>
+          ${linkRow}
+          ${bill.notes ? `<div class="service-notes">${PW.escapeHtml(bill.notes)}</div>` : ''}
+        </div>
+        <div class="service-price num">${PW.formatINR(bill.amount, 0)}</div>
         <div class="service-actions">
           ${actionBtn}
-          <button type="button" class="service-btn edit-btn">Edit</button>
-          <button type="button" class="service-btn delete-btn" data-action="delete">Delete</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon service-btn edit-btn" aria-label="Edit ${PW.escapeHtml(bill.bill_name || 'bill')}"><i class="fas fa-pen" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon service-btn delete-btn" data-action="delete" aria-label="Delete ${PW.escapeHtml(bill.bill_name || 'bill')}"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
         </div>
       `;
 
@@ -990,7 +640,7 @@
       if (!bill) return;
 
       editingBillId = id;
-      modalTitle.textContent = 'Edit Bill';
+      modalTitle.textContent = 'Edit bill';
 
       document.getElementById('bill-id').value           = bill.id;
       document.getElementById('bill-type').value         = bill.bill_type;
@@ -1000,16 +650,16 @@
       document.getElementById('bill-payment-link').value = bill.payment_link || '';
       document.getElementById('bill-notes').value        = bill.notes || '';
       syncEmojiSelection(bill.icon_emoji || '💰');
-      saveBillBtn.textContent = 'Update Bill';
+      saveBillBtn.textContent = 'Save changes';
       openModalDialog();
     }
 
     function addBill() {
       editingBillId = null;
-      modalTitle.textContent = 'Add New Bill';
+      modalTitle.textContent = 'Add a bill';
       billForm.reset();
       syncEmojiSelection('💰');
-      saveBillBtn.textContent = 'Add Bill';
+      saveBillBtn.textContent = 'Add bill';
       openModalDialog();
       const first = document.getElementById('bill-type');
       if (first) first.focus();
@@ -1075,7 +725,7 @@
           return;
         }
         if (!valid) {
-          PW.toastWarning('Please fill in the required details.');
+          PW.toastWarning('Check the highlighted fields.');
           return;
         }
 

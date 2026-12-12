@@ -1,700 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="description" content="Track your monthly budget, log spending and see where every rupee goes.">
-  <title>Budget Summary | PennyWise</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track spending | PennyWise</title>
+  <meta name="description" content="Record what you spend and see how much each budget category has left this month.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/components.css">
-
   <style>
-    /* ==========================================================================
-       BUDGET TRACK — page-specific styles.
-       Shared navbar / footer / button / card primitives live in components.css.
-       ========================================================================== */
-    body {
-      background-color: var(--surface-base);
-      color: var(--text-primary);
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .main-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: var(--space-8) var(--space-5);
-      width: 100%;
-    }
-
-    .page-title {
-      font-size: clamp(1.875rem, 4.5vw, 2.75rem);
-      color: var(--color-primary);
-      text-align: center;
-      margin: 0 0 var(--space-8);
-      position: relative;
-      display: block;
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
-    }
-
-    .page-title::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 96px;
-      height: 3px;
-      background: linear-gradient(to right, var(--color-primary), transparent);
-      border-radius: var(--radius-full);
-    }
-
-    /* ---------- Salary card ---------- */
-    .salary-display {
-      background: linear-gradient(150deg, var(--surface-card-2) 0%, #222222 100%);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-md), var(--shadow-inset);
-      padding: var(--space-6);
-      width: 100%;
-      max-width: 820px;
-      text-align: center;
-      border: 1px solid var(--border-subtle);
-      margin-bottom: var(--space-6);
-      position: relative;
-      overflow: hidden;
-      transition: transform var(--transition-base), box-shadow var(--transition-base),
-        border-color var(--transition-base);
-    }
-
-    .salary-display::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: linear-gradient(to right, var(--color-gold), var(--color-primary));
-    }
-
-    .salary-display:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-gold);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .salary-display h3 {
-      color: var(--color-primary);
-      margin-bottom: var(--space-3);
-      font-size: var(--text-lg);
-      letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
-      font-weight: var(--font-semibold);
-    }
-
-    .salary-amount {
-      font-size: clamp(2rem, 5vw, 2.75rem);
-      font-weight: var(--font-bold);
-      color: var(--color-gold);
-      margin-bottom: var(--space-5);
-      text-shadow: 0 2px 14px rgba(255, 215, 0, 0.28);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-    }
-
-    .start-budgeting-btn {
-      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-      color: #ffffff;
-      border: none;
-      padding: var(--space-3) var(--space-5);
-      width: 100%;
-      border-radius: var(--radius-md);
-      font-size: var(--text-md);
-      font-weight: var(--font-semibold);
-      cursor: pointer;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-        background var(--transition-fast);
-      box-shadow: var(--shadow-primary-sm);
-      letter-spacing: var(--tracking-wide);
-      min-height: var(--touch-target);
-    }
-
-    .start-budgeting-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-primary-md);
-      background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
-    }
-
-    .start-budgeting-btn:active {
-      transform: translateY(0) scale(0.99);
-    }
-
-    /* ---------- Main budget container ---------- */
-    .budget-container {
-      background: linear-gradient(150deg, var(--surface-card-2) 0%, #1f1f1f 100%);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-md), var(--shadow-inset);
-      padding: var(--space-8);
-      width: 100%;
-      max-width: 820px;
-      text-align: center;
-      border: 1px solid var(--border-subtle);
-      position: relative;
-      overflow: hidden;
-      margin-bottom: var(--space-6);
-      transition: transform var(--transition-base), box-shadow var(--transition-base),
-        border-color var(--transition-base);
-    }
-
-    .budget-container:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-primary);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .budget-container h2 {
-      color: var(--color-primary);
-      margin-bottom: var(--space-6);
-      font-size: clamp(1.5rem, 3.5vw, 2rem);
-      position: relative;
-      padding-bottom: var(--space-4);
-      letter-spacing: var(--tracking-tight);
-      font-weight: var(--font-semibold);
-    }
-
-    .budget-container h2::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80px;
-      height: 3px;
-      background: var(--color-primary);
-      border-radius: var(--radius-full);
-    }
-
-    .budget-container h3 {
-      color: var(--text-primary);
-      font-size: var(--text-lg);
-      margin: var(--space-6) 0 var(--space-4);
-      font-weight: var(--font-semibold);
-    }
-
-    .no-budget-message {
-      color: var(--text-muted);
-      font-style: italic;
-      margin: var(--space-6) 0;
-      padding: var(--space-6);
-      background-color: var(--surface-sunken);
-      border: 1px dashed var(--border-medium);
-      border-radius: var(--radius-lg);
-      font-size: var(--text-lg);
-      line-height: var(--leading-relaxed);
-    }
-
-    /* ---------- Form ---------- */
-    .spend-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-5);
-      text-align: left;
-    }
-
-    label {
-      display: block;
-      margin-top: var(--space-4);
-      font-weight: var(--font-medium);
-      color: var(--text-secondary);
-      text-align: left;
-      font-size: var(--text-base);
-      margin-bottom: var(--space-2);
-    }
-
-    input, select {
-      width: 100%;
-      padding: var(--space-3) var(--space-4);
-      margin-bottom: var(--space-4);
-      background-color: var(--surface-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      font-size: var(--text-base);
-      transition: border-color var(--transition-fast), background-color var(--transition-fast),
-        box-shadow var(--transition-fast);
-      color: var(--text-primary);
-      min-height: 46px;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--color-primary);
-      background-color: var(--surface-input-focus);
-      box-shadow: 0 0 0 3px var(--color-primary-focus);
-    }
-
-    button {
-      padding: var(--space-3) var(--space-5);
-      min-height: var(--touch-target);
-      border: none;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-      color: #ffffff;
-      font-weight: var(--font-semibold);
-      font-size: var(--text-md);
-      cursor: pointer;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-        background var(--transition-fast);
-      margin-top: var(--space-4);
-      box-shadow: var(--shadow-primary-sm);
-      letter-spacing: var(--tracking-wide);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-primary-md);
-      background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
-    }
-
-    button:active {
-      transform: translateY(0) scale(0.99);
-    }
-
-    .button-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-5);
-      margin-top: var(--space-5);
-    }
-
-    .button-group button {
-      margin-top: 0;
-    }
-
-    .btn-secondary-action {
-      background: linear-gradient(135deg, #1e1e1e, #3c3c3c) !important;
-      border: 1px solid var(--border-medium) !important;
-      box-shadow: var(--shadow-sm) !important;
-    }
-
-    .btn-secondary-action:hover {
-      background: linear-gradient(135deg, #323232, #505050) !important;
-      box-shadow: var(--shadow-md) !important;
-    }
-
-    /* ---------- Remaining budget banner ---------- */
-    #remaining-budget {
-      font-weight: var(--font-semibold);
-      color: var(--color-gold);
-      margin: var(--space-6) 0;
-      font-size: var(--text-lg);
-      text-align: center;
-      padding: var(--space-4);
-      background: var(--color-warning-soft);
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border-gold);
-      box-shadow: var(--shadow-sm);
-      font-variant-numeric: tabular-nums;
-      transition: color var(--transition-base), background var(--transition-base),
-        border-color var(--transition-base);
-    }
-
-    /* ---------- Budget cards ---------- */
-    .budget-list {
-      display: grid;
-      gap: var(--space-4);
-      margin: var(--space-5) 0;
-      text-align: left;
-    }
-
-    .budget-item {
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      padding: var(--space-5);
-      border-radius: var(--radius-lg);
-      border-left: 4px solid var(--color-primary);
-      transition: transform var(--transition-base), box-shadow var(--transition-base),
-        border-color var(--transition-base), background-color var(--transition-base);
-      display: flex;
-      align-items: center;
-      gap: var(--space-4);
-    }
-
-    .budget-item:hover {
-      background: var(--surface-elevated);
-      border-color: var(--border-primary);
-      transform: translateX(4px);
-      box-shadow: var(--shadow-md);
-    }
-
-    .budget-item-main {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .budget-item-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-3);
-      margin-bottom: var(--space-3);
-      flex-wrap: wrap;
-    }
-
-    .budget-item-name {
-      font-size: var(--text-lg);
-      font-weight: var(--font-semibold);
-      color: var(--text-primary);
-      margin: 0;
-    }
-
-    .budget-item-amounts {
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .budget-item-amounts strong {
-      color: var(--text-primary);
-      font-weight: var(--font-semibold);
-    }
-
-    .budget-item .pw-progress {
-      margin-bottom: var(--space-3);
-    }
-
-    .budget-item-meta {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-    }
-
-    .budget-item-status {
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-    }
-
-    /* Inline edit fields for a budget item */
-    .budget-item-edit {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-4);
-      margin-top: var(--space-4);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .budget-item-edit label {
-      margin-top: 0;
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-    }
-
-    .budget-item-edit input {
-      margin-bottom: 0;
-      padding: var(--space-2) var(--space-3);
-      min-height: 40px;
-      font-size: var(--text-base);
-    }
-
-    .budget-edit-spend {
-      background: rgba(76, 175, 80, 0.08) !important;
-      border-color: rgba(76, 175, 80, 0.3) !important;
-    }
-
-    .budget-edit-budget {
-      background: var(--color-primary-soft-sm) !important;
-      border-color: var(--border-primary) !important;
-    }
-
-    /* ---------- Chart ---------- */
-    .autosave-hint {
-      color: var(--text-faint);
-      font-size: var(--text-sm);
-      margin: calc(-1 * var(--space-2)) 0 var(--space-4);
-    }
-
-    .autosave-hint i { color: var(--color-success); margin-right: 6px; }
-
-    .chart-container {
-      position: relative;
-      width: 100%;
-      height: 340px;
-      margin: var(--space-8) 0 var(--space-4);
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: var(--space-5);
-      box-shadow: var(--shadow-sm);
-    }
-
-    canvas {
-      width: 100% !important;
-      height: 100% !important;
-    }
-
-    /* ---------- Over-budget toast notification ---------- */
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-5px); }
-      40%, 80% { transform: translateX(5px); }
-    }
-
-    .over-budget-notification {
-      position: fixed;
-      top: 8.5rem;            /* below the navbar instead of on top of it */
-      right: var(--space-5);
-      background: var(--surface-elevated);
-      border: 1px solid rgba(217, 83, 79, 0.5);
-      border-left: 4px solid var(--color-error);
-      color: var(--text-primary);
-      padding: var(--space-4) var(--space-5);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      z-index: 9999;
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-3);
-      animation: pw-slide-down 0.3s ease-out, shake 0.5s ease 0.3s;
-      max-width: 340px;
-      font-size: var(--text-base);
-    }
-
-    .over-budget-notification i {
-      font-size: var(--text-xl);
-      color: var(--color-error-text);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .over-budget-notification strong {
-      color: var(--color-error-text);
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .over-budget-notification .close-btn {
-      margin-left: auto;
-      cursor: pointer;
-      opacity: 0.7;
-      transition: opacity var(--transition-fast);
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      font-size: var(--text-xl);
-      line-height: 1;
-        min-height: 0;
-        padding: 0 var(--space-1);
-    }
-
-    .over-budget-notification .close-btn:hover {
-      opacity: 1;
-      color: var(--color-primary);
-    }
-
-    /* ---------- Edit section ---------- */
-    #editSection h3 {
-      text-align: center;
-    }
-
-    .section-divider {
-      height: 1px;
-      background: linear-gradient(to right, transparent, var(--border-primary), transparent);
-      margin: var(--space-6) 0;
-    }
-
-    /* ==========================================================================
-       RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 900px) {
-      .budget-container, .salary-display {
-        padding: var(--space-6);
-      }
-
-      .button-group {
-        grid-template-columns: 1fr;
-      }
-
-      .spend-grid {
-        grid-template-columns: 1fr;
-        gap: 0;
-      }
-
-      .chart-container {
-        height: 300px;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .main-content {
-        padding: var(--space-6) var(--space-4);
-      }
-
-      .budget-container, .salary-display {
-        padding: var(--space-5);
-      }
-
-      .salary-amount {
-        font-size: 2.1rem;
-      }
-
-      .budget-container h2 {
-        font-size: 1.6rem;
-      }
-
-      .budget-item {
-        padding: var(--space-4);
-        gap: var(--space-3);
-      }
-
-      .budget-item-edit {
-        grid-template-columns: 1fr;
-      }
-
-      .over-budget-notification {
-        top: auto;
-        bottom: var(--space-4);
-        left: var(--space-4);
-        right: var(--space-4);
-        max-width: none;
-      }
-    }
-
-    @media (max-width: 576px) {
-      .chart-container {
-        height: 260px;
-        padding: var(--space-3);
-      }
-
-      .budget-item {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
+    .track { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: start; }
+    .track-side { position: sticky; top: 24px; }
+    .track-main { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+    .track.is-empty { grid-template-columns: minmax(0, 560px); }
+    .track.is-empty .track-main { display: none; }
+    @media (max-width: 1100px) { .track { grid-template-columns: minmax(0, 1fr); } .track-side { position: static; } }
+    .salary-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .salary-amount { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+    #recordTitle { margin-bottom: 16px; }
+    .remaining { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+    .remaining #remainingAmount { font-size: 18px; font-weight: 500; color: var(--ink); }
+    .remaining[data-state="low"] { background: var(--gold-soft); border-color: rgba(255,215,0,0.25); }
+    .remaining[data-state="low"] #remainingAmount { color: var(--gold-text); }
+    .remaining[data-state="over"] { background: var(--danger-soft); border-color: rgba(255,138,133,0.3); }
+    .remaining[data-state="over"] #remainingAmount { color: var(--danger-text); }
+    .budget-list { display: flex; flex-direction: column; }
+    .budget-item { padding: 16px 0; border-top: 1px solid var(--line); }
+    .budget-item:first-child { border-top: 0; padding-top: 0; }
+    .budget-item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+    .budget-item-name { font-size: 15.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .budget-item-amounts { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    .budget-item-amounts strong { color: var(--ink); font-weight: 500; }
+    .budget-item-meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .budget-item.is-over .budget-item-status { color: var(--danger-text); }
+    .budget-item-edit { margin-top: 10px; }
+    .budget-item-edit summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13.5px; color: var(--ink-2); list-style: none; }
+    .budget-item-edit summary::-webkit-details-marker { display: none; }
+    .budget-item-edit summary::before { content: "\f303"; font: 900 11px "Font Awesome 6 Free"; color: var(--muted); }
+    .budget-item-edit summary:hover { color: var(--accent-text); }
+    .budget-item-edit[open] summary { margin-bottom: 12px; }
+    .budget-item-edit .pw-help-text { margin-top: 10px; }
+    .budget-alerts { position: fixed; top: 20px; right: 20px; z-index: 1400; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); }
+    .over-budget-notification { display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 12px; background: #1c1c1c; border: 1px solid rgba(255,138,133,0.35); box-shadow: 0 14px 40px rgba(0,0,0,0.5); font-size: 14px; color: var(--ink-2); animation: pw-rise 220ms var(--ease) both; }
+    .over-budget-notification > i { color: var(--danger-text); margin-top: 3px; }
+    .over-budget-notification strong { display: block; color: var(--ink); font-weight: 500; }
+    .over-budget-notification .close-btn { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; flex-shrink: 0; }
+    .over-budget-notification .close-btn:hover { color: var(--ink); background: rgba(255,255,255,0.07); }
+    @media (max-width: 1023.98px) { .budget-alerts { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; } }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <nav class="navbar" aria-label="Primary">
-    <div>
-      <a href="dashboard.html" aria-label="PennyWise home">
-        <img src="logo.png" alt="PennyWise logo">
-      </a>
-    </div>
-    <div class="navbar-links">
-      <div class="plus-button" title="Add a goal">
-        +
-        <div class="dropdown-menu">
-          <a href="wish.html">My Wish</a>
-          <a href="aspiration.html">My Aspiration</a>
-        </div>
-      </div>
-      <a href="dashboard.html">Home</a>
-      <a href="BudgetTrack.html">Track</a>
-      <a href="recharge.html">Recharge</a>
-      <a href="About.html">About Us</a>
-      <div class="profile-dropdown">
-        <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
-        </div>
-        <div class="profile-menu">
-          <a href="pf.html">Profile</a>
-          <a href="Login.html">Logout</a>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Main Content -->
-  <main class="main-content" id="main-content">
-    <h1 class="page-title">Track Your Spending</h1>
-
-    <!-- Salary Display -->
-    <div class="salary-display pw-animate">
-      <h3>Your Monthly Salary</h3>
-      <div class="salary-amount" id="monthlySalary">₹0</div>
-      <button class="start-budgeting-btn" id="startBudgetingBtn">
-        <i class="fas fa-sliders-h" aria-hidden="true"></i> Start Budgeting
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
       </button>
-    </div>
-
-    <!-- Budget Container -->
-    <div class="budget-container" id="report">
-      <h2>Budget Summary</h2>
-
-      <div id="budgetContent">
-        <!-- Content will be dynamically inserted here -->
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
       </div>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Spending</p>
+          <h1>Track your spending</h1>
+          <p class="lede">Record what you spend and see how much each category has left this month.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline" type="button" onclick="downloadPDF()"><i class="fas fa-file-arrow-down" aria-hidden="true"></i>Export PDF</button>
+          <button class="btn btn-outline" type="button" id="startBudgetingBtn"><i class="fas fa-sliders" aria-hidden="true"></i>Change budget</button>
+        </div>
+      </header>
 
-      <div id="chartSection" style="display:none;">
-        <div class="chart-container" id="chartContainer">
-          <canvas id="budgetChart" role="img" aria-label="Bar chart comparing budgeted versus actual spending per category"></canvas>
+      <div class="track enter">
+        <div class="track-side">
+          <section class="card" aria-labelledby="recordTitle">
+            <div class="salary-row">
+              <span class="muted">Monthly salary</span>
+              <span class="salary-amount num" id="monthlySalary">₹0</span>
+            </div>
+            <h2 class="card-title" id="recordTitle">Record spending</h2>
+            <div id="budgetContent">
+              <div class="pw-row-loader"><span class="pw-spinner" aria-hidden="true"></span>Loading your budget...</div>
+            </div>
+          </section>
+        </div>
+
+        <div class="track-main" id="report">
+          <section class="card" id="chartSection" style="display:none;" aria-labelledby="summaryTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="summaryTitle">Budget summary</h2>
+                <p class="card-sub">Grey is the budget, pink is what you have spent</p>
+              </div>
+            </div>
+            <div class="chart-box" id="chartContainer">
+              <canvas id="budgetChart" role="img" aria-label="Bar chart comparing budgeted versus actual spending per category"></canvas>
+            </div>
+          </section>
+
+          <section class="card" id="editSection" style="display:none;" aria-labelledby="catsTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="catsTitle">Categories</h2>
+                <p class="card-sub">Open a category to correct its budget or what you have spent</p>
+              </div>
+            </div>
+            <div id="editList" class="budget-list"></div>
+          </section>
         </div>
       </div>
 
-      <div id="editSection" style="display: none;">
-        <div class="section-divider"></div>
-        <h3>Edit Budget and Spending</h3>
-        <p class="autosave-hint"><i class="fas fa-circle-check" aria-hidden="true"></i> Changes save automatically when you leave a field.</p>
-        <div id="editList" class="budget-list"></div>
-        <div class="button-group">
-          <button class="btn-secondary-action" onclick="downloadPDF()"><i class="fas fa-file-pdf" aria-hidden="true"></i> Export PDF</button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <h3>About PennyWise</h3>
-        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
-        <div class="footer-social">
-          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-        </div>
-      </div>
-      <div>
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="dashboard.html">Home</a></li>
-          <li><a href="BudgetTrack.html">Track Budget</a></li>
-          <li><a href="recharge.html">Recharge</a></li>
-          <li><a href="About.html">About Us</a></li>
-          <li><a href="Login.html">Login/Signup</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Contact Us</h3>
-        <ul>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Feedback</h3>
-        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
-        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
-    </div>
-  </footer>
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
@@ -716,46 +166,60 @@
     let budgetData = []; // To store budgets fetched from Supabase
 
     const CHART_COLORS = {
-      budgeted: '#ff3366',
-      budgetedHover: '#ff5c8a',
-      spent: '#800022',
-      spentHover: '#660022',
-      grid: 'rgba(255,255,255,0.07)',
-      tick: '#b8bfc7'
+      budgeted: 'rgba(255,255,255,0.16)',
+      budgetedHover: 'rgba(255,255,255,0.24)',
+      spent: '#ff3366',
+      spentHover: '#ff5c85',
+      grid: 'rgba(255,255,255,0.06)',
+      tick: '#8f949a'
     };
 
     // Helper functions for UI
     function showNoBudgetMessage() {
       const budgetContent = document.getElementById("budgetContent");
       budgetContent.innerHTML = `
-        <div class="no-budget-message">
-          You haven't set up your budget yet. Click "Start Budgeting" above to allocate your salary to different categories.
+        <div class="pw-empty">
+          <div class="pw-empty-icon"><i class="fas fa-sliders" aria-hidden="true"></i></div>
+          <h3>No budget yet</h3>
+          <p>Split your salary into categories first. Then record what you spend here.</p>
+          <a class="btn btn-primary" href="detail.html">Plan your budget</a>
         </div>
       `;
+      document.querySelector('.track')?.classList.add('is-empty');
       document.getElementById("editSection").style.display = "none";
       document.getElementById("chartSection").style.display = "none";
     }
 
     function showBudgetForm() {
       const budgetContent = document.getElementById("budgetContent");
+      document.querySelector('.track')?.classList.remove('is-empty');
       budgetContent.innerHTML = `
-        <div class="spend-grid">
+        <div class="form-grid">
           <div class="pw-field">
-            <label for="categoryDropdown">Select Category</label>
+            <label for="categoryDropdown">Category</label>
             <select id="categoryDropdown"></select>
           </div>
           <div class="pw-field">
-            <label for="spendingInput">Amount Spent (₹)</label>
-            <input type="number" id="spendingInput" placeholder="Enter amount" min="0" step="0.01"
-                   data-pw-type="number" data-pw-min="0.01" data-pw-min-message="Enter an amount greater than zero.">
+            <label for="spendingInput">Amount spent</label>
+            <div class="money">
+              <input type="number" id="spendingInput" placeholder="0" min="0" step="0.01" inputmode="decimal"
+                     data-pw-type="number" data-pw-min="0.01" data-pw-min-message="Enter an amount greater than zero.">
+            </div>
             <span class="pw-error-text" id="spendingInput-error"></span>
           </div>
+          <button class="btn btn-primary btn-block" type="button" onclick="addSpending()"><i class="fas fa-plus" aria-hidden="true"></i>Add spending</button>
         </div>
-        <button onclick="addSpending()"><i class="fas fa-plus-circle" aria-hidden="true"></i> Add Spending</button>
-        <div id="remaining-budget"><span id="remainingLabel">Remaining budget:</span> <span id="remainingAmount">${PW.formatINR(remaining, 0)}</span></div>
+        <div id="remaining-budget" class="remaining">
+          <span id="remainingLabel">Remaining budget</span>
+          <span id="remainingAmount" class="num">${PW.formatINR(remaining, 0)}</span>
+        </div>
       `;
       document.getElementById("editSection").style.display = "block";
       document.getElementById("chartSection").style.display = "block";
+
+      document.getElementById("spendingInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); addSpending(); }
+      });
 
       // Populate category dropdown
       const dropdown = document.getElementById("categoryDropdown");
@@ -795,6 +259,7 @@
         const salaryEl = document.getElementById("monthlySalary");
         salaryEl.textContent = `₹${totalSalary.toLocaleString('en-IN')}`;
         PW.countUp(salaryEl, totalSalary, { prefix: '₹', decimals: 0, duration: 800 });
+        if (!totalSalary) salaryEl.textContent = 'Not set';
 
         // Set up start budgeting button
         document.getElementById("startBudgetingBtn").addEventListener("click", function() {
@@ -850,7 +315,7 @@
         }
 
         if (amt <= 0) {
-            showAlert("Invalid amount! Please enter a positive number.", "error");
+            showAlert("Enter an amount greater than zero.", "error");
             return;
         }
 
@@ -907,7 +372,7 @@
         // Update UI
         await loadBudgets();
         checkOverBudget();
-        showAlert("Budget updated!", "success");
+        showAlert("Budget saved.", "success");
     }
 
     // 5. Update Spent (Edit Spent Amount)
@@ -933,7 +398,7 @@
         // Update UI
         await loadBudgets();
         checkOverBudget();
-        showAlert("Spending updated!", "success");
+        showAlert("Spending saved.", "success");
     }
 
     // 6. Save Data (This function now only triggers the alert, as changes are saved instantly)
@@ -947,24 +412,13 @@
     function updateRemaining() {
         // Recalculates based on the global state updated by loadBudgets
         const remainingAmount = totalBudgeted - totalSpent;
-        document.getElementById("remainingLabel").textContent = remainingAmount < 0 ? "Over budget by:" : "Remaining budget:";
+        document.getElementById("remainingLabel").textContent = remainingAmount < 0 ? "Over budget by" : "Remaining budget";
         document.getElementById("remainingAmount").textContent = PW.formatINR(Math.abs(remainingAmount), 0);
 
         // Change color if remaining is low
         const remainingElement = document.getElementById("remaining-budget");
-        if (remainingAmount < (totalBudgeted * 0.2) && remainingAmount >= 0) {
-            remainingElement.style.color = "#ff8a85";
-            remainingElement.style.background = "rgba(217, 83, 79, 0.12)";
-            remainingElement.style.borderColor = "rgba(217, 83, 79, 0.35)";
-        } else if (remainingAmount < 0) {
-            remainingElement.style.color = "#ff8a85";
-            remainingElement.style.background = "rgba(217, 83, 79, 0.12)";
-            remainingElement.style.borderColor = "rgba(217, 83, 79, 0.35)";
-        } else {
-            remainingElement.style.color = "#ffd700";
-            remainingElement.style.background = "rgba(255, 215, 0, 0.12)";
-            remainingElement.style.borderColor = "rgba(255, 215, 0, 0.28)";
-        }
+        remainingElement.dataset.state = remainingAmount < 0 ? "over"
+            : (remainingAmount < totalBudgeted * 0.2 ? "low" : "ok");
     }
 
     // Renders each budget category as a polished card with a progress ring,
@@ -973,66 +427,53 @@
       const editList = document.getElementById("editList");
       editList.innerHTML = "";
 
-      budgetData.forEach((b, index) => {
+      budgetData.forEach((b) => {
         const amount = Number(b.amount) || 0;
         const spent = Number(b.spent) || 0;
         const realPct = amount > 0 ? Math.round((spent / amount) * 100) : (spent > 0 ? 100 : 0);
-        const pct = Math.min(100, realPct);          // ring and bar fill stop at full
+        const pct = Math.min(100, realPct);
         const over = spent > amount;
         const full = !over && amount > 0 && spent === amount;
-        const ringColor = over ? "var(--color-error)" : (pct >= 80 ? "var(--color-warning)" : "var(--color-success)");
+        const near = !over && !full && pct >= 80;
         const statusText = over
-          ? `Over budget by ${PW.formatINR(spent - amount, 0)}`
+          ? `${PW.formatINR(spent - amount, 0)} over`
           : (full ? 'Nothing left' : `${PW.formatINR(amount - spent, 0)} left`);
         const badge = over
           ? '<span class="pw-badge pw-badge-error">Over budget</span>'
-          : (full
-            ? '<span class="pw-badge pw-badge-warning">Fully used</span>'
-            : (pct >= 80
-              ? '<span class="pw-badge pw-badge-warning">Nearly used</span>'
-              : '<span class="pw-badge pw-badge-success">On track</span>'));
+          : (full ? '<span class="pw-badge pw-badge-warning">Fully used</span>'
+            : (near ? '<span class="pw-badge pw-badge-warning">Nearly used</span>' : ''));
+        const name = PW.escapeHtml(b.category);
 
         const div = document.createElement("div");
-        div.className = "budget-item";
-        div.style.flexDirection = "column";
-        div.style.alignItems = "stretch";
-        div.style.animation = "pw-slide-up var(--transition-slow) both";
-        div.style.animationDelay = (index * 60) + "ms";
-        div.style.borderLeftColor = over ? "var(--color-error)" : "var(--color-primary)";
+        div.className = "budget-item" + (over ? " is-over" : "");
         div.innerHTML = `
-          <div style="display:flex;align-items:center;gap:var(--space-4);">
-            <div class="pw-ring" style="--pw-ring-value:${pct}; --pw-ring-color:${ringColor};">
-              <span class="pw-ring-label">${realPct}%</span>
-            </div>
-            <div class="budget-item-main">
-              <div class="budget-item-head">
-                <h4 class="budget-item-name">${PW.escapeHtml(b.category)}</h4>
-                <span class="budget-item-amounts">
-                  <strong>${PW.formatINR(spent, 0)}</strong> / ${PW.formatINR(amount, 0)}
-                </span>
-              </div>
-              <div class="pw-progress" style="margin-bottom:var(--space-2);">
-                <div class="pw-progress-bar ${over ? 'is-danger' : (pct >= 80 ? 'is-warning' : 'is-success')}"
-                     style="width:${pct}%"></div>
-              </div>
-              <div class="budget-item-meta">
-                ${badge}
-                <span class="budget-item-status">${statusText}</span>
-              </div>
-            </div>
+          <div class="budget-item-head">
+            <h3 class="budget-item-name">${name} ${badge}</h3>
+            <span class="budget-item-amounts num"><strong>${PW.formatINR(spent, 0)}</strong> of ${PW.formatINR(amount, 0)}</span>
           </div>
-          <div class="budget-item-edit">
-            <div>
-              <label>${PW.escapeHtml(b.category)} Budget (₹)</label>
-              <input type="number" value="${amount}" min="0" step="0.01"
-                class="budget-edit-budget" aria-label="${PW.escapeHtml(b.category)} budget amount">
-            </div>
-            <div>
-              <label>${PW.escapeHtml(b.category)} Spent (₹)</label>
-              <input type="number" value="${spent}" min="0" step="0.01"
-                class="budget-edit-spend" aria-label="${PW.escapeHtml(b.category)} amount spent">
-            </div>
+          <div class="pw-progress">
+            <div class="pw-progress-bar ${over ? 'is-danger' : (full || near ? 'is-warning' : '')}" style="width:${pct}%"></div>
           </div>
+          <div class="budget-item-meta">
+            <span class="budget-item-status">${statusText}</span>
+            <span class="num">${realPct}% used</span>
+          </div>
+          <details class="budget-item-edit">
+            <summary>Edit amounts</summary>
+            <div class="form-grid two">
+              <div class="pw-field">
+                <label>Budget</label>
+                <div class="money"><input type="number" value="${amount}" min="0" step="0.01" inputmode="decimal"
+                  class="budget-edit-budget" aria-label="${name} budget amount"></div>
+              </div>
+              <div class="pw-field">
+                <label>Spent</label>
+                <div class="money"><input type="number" value="${spent}" min="0" step="0.01" inputmode="decimal"
+                  class="budget-edit-spend" aria-label="${name} amount spent"></div>
+              </div>
+            </div>
+            <p class="pw-help-text">Saved when you leave the field.</p>
+          </details>
         `;
         div.querySelector('.budget-edit-budget').addEventListener('change', function () { updateBudget(b.id, this.value); });
         div.querySelector('.budget-edit-spend').addEventListener('change', function () { updateSpent(b.id, this.value); });
@@ -1058,9 +499,8 @@
                 label: "Budgeted",
                 data: budgeted,
                 backgroundColor: CHART_COLORS.budgeted,
-                borderColor: '#1a1a1a',
-                borderWidth: 1,
-                borderRadius: 6,
+                borderWidth: 0,
+                borderRadius: 4,
                 barPercentage: 0.75,
                 categoryPercentage: 0.75
                 },
@@ -1068,9 +508,8 @@
                 label: "Spent",
                 data: spent,
                 backgroundColor: CHART_COLORS.spent,
-                borderColor: '#1a1a1a',
-                borderWidth: 1,
-                borderRadius: 6,
+                borderWidth: 0,
+                borderRadius: 4,
                 barPercentage: 0.75,
                 categoryPercentage: 0.75
                 }
@@ -1086,9 +525,9 @@
                     position: 'top',
                     align: 'end',
                     labels: {
-                        color: "#e2e6ea",
+                        color: "#c9cdd2",
                         font: {
-                        family: "'Poppins', sans-serif",
+                        family: "'Familjen Grotesk', sans-serif",
                         size: 13,
                         weight: '500'
                         },
@@ -1099,8 +538,8 @@
                     }
                 },
                 tooltip: {
-                    backgroundColor: 'rgba(18,18,18,0.95)',
-                    borderColor: '#b3003c',
+                    backgroundColor: '#1c1c1c',
+                    borderColor: 'rgba(255,255,255,0.14)',
                     borderWidth: 1,
                     titleColor: '#ffffff',
                     bodyColor: '#e2e6ea',
@@ -1109,12 +548,12 @@
                     displayColors: true,
                     usePointStyle: true,
                     titleFont: {
-                        family: "'Poppins', sans-serif",
+                        family: "'Familjen Grotesk', sans-serif",
                         size: 14,
                         weight: '600'
                     },
                     bodyFont: {
-                        family: "'Poppins', sans-serif",
+                        family: "'Familjen Grotesk', sans-serif",
                         size: 13
                     },
                     callbacks: {
@@ -1134,7 +573,7 @@
                 ticks: {
                     color: CHART_COLORS.tick,
                     font: {
-                    family: "'Poppins', sans-serif",
+                    family: "'Familjen Grotesk', sans-serif",
                     size: 12,
                     weight: '500'
                     },
@@ -1153,7 +592,7 @@
                 ticks: {
                     color: CHART_COLORS.tick,
                     font: {
-                    family: "'Poppins', sans-serif",
+                    family: "'Familjen Grotesk', sans-serif",
                     size: 12,
                     weight: '500'
                     },
@@ -1176,6 +615,9 @@
             }
             }
         });
+        // One bar pair per category: size the chart to the number of categories.
+        document.getElementById("chartContainer").style.height = Math.max(220, categories.length * 56 + 70) + "px";
+        chart.resize();
         if (document.fonts && document.fonts.status !== 'loaded') {
             document.fonts.ready.then(function () { if (chart) chart.update('none'); });
         }
@@ -1189,14 +631,14 @@
         margin: 10,
         filename: `pennywise-budget-summary-${stamp}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, backgroundColor: '#1e1e1e' },
+        html2canvas: { scale: 2, backgroundColor: '#0d0d0d' },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      showAlert("Generating PDF...", "info");
+      showAlert("Making your PDF...", "info");
 
       html2pdf().set(opt).from(element).save().then(() => {
-        showAlert("PDF downloaded successfully!", "success");
+        showAlert("PDF downloaded.", "success");
       }).catch(() => {
         showAlert("Could not generate the PDF. Please try again.", "error");
       });
@@ -1243,6 +685,12 @@
 
     function checkOverBudget() {
       document.querySelectorAll('.over-budget-notification').forEach(el => el.remove());
+      let region = document.querySelector('.budget-alerts');
+      if (!region) {
+        region = document.createElement('div');
+        region.className = 'budget-alerts';
+        document.body.appendChild(region);
+      }
 
       budgetData.forEach(b => {
         if (b.spent > b.amount) {
@@ -1254,8 +702,8 @@
           notification.innerHTML = `
             <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
             <div>
-              <strong>Budget Alert!</strong>
-              You've exceeded your ${PW.escapeHtml(b.category)} budget by ${PW.formatINR(overAmount, 0)}
+              <strong>${PW.escapeHtml(b.category)} is over budget</strong>
+              by ${PW.formatINR(overAmount, 0)} this month.
             </div>
             <button class="close-btn" aria-label="Dismiss alert">&times;</button>
           `;
@@ -1264,7 +712,7 @@
             notification.remove();
           });
 
-          document.body.appendChild(notification);
+          region.appendChild(notification);
 
           setTimeout(() => {
             if (notification.parentNode) {

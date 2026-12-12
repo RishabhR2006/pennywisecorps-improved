@@ -3,554 +3,153 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Learn about PennyWise — our mission, how the platform works, and our vision for making personal finance effortless.">
-  <title>About Us | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/components.css">
-
+  <title>About | PennyWise</title>
+  <meta name="description" content="What PennyWise does: plan your salary, track spending and bills, and save toward wishes and long-term goals.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
   <style>
-    /* ==========================================================================
-       ABOUT US — page-specific styles.
-       Shared navbar / footer / button / card primitives live in components.css.
-       ========================================================================== */
-    body {
-      background:
-        radial-gradient(circle at 0% 0%, rgba(255, 51, 102, 0.14) 0%, transparent 55%),
-        radial-gradient(circle at 100% 20%, rgba(33, 150, 243, 0.10) 0%, transparent 50%),
-        var(--surface-base);
-      background-color: var(--surface-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      margin: 0;
-      padding: 0;
-      line-height: var(--leading-relaxed);
-    }
-
-    .container {
-      max-width: 900px;
-      margin: var(--space-10) auto;
-      padding: 0 var(--space-5);
-    }
-
-    /* ---------- Typography ---------- */
-    h1 {
-      font-size: clamp(2rem, 5vw, 2.8rem);
-      color: var(--color-primary);
-      text-align: center;
-      margin-bottom: var(--space-8);
-      position: relative;
-      display: block;
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
-      overflow-wrap: anywhere;
-      animation: pw-slide-up var(--transition-slow) both;
-    }
-
-    h1::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 96px;
-      height: 3px;
-      background: linear-gradient(to right, var(--color-primary), transparent);
-      border-radius: 3px;
-    }
-
-    h2 {
-      font-size: clamp(1.4rem, 3vw, 1.9rem);
-      color: var(--color-primary);
-      margin-top: var(--space-10);
-      position: relative;
-      padding-bottom: var(--space-3);
-      font-weight: var(--font-semibold);
-    }
-
-    h2::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 60px;
-      height: 2px;
-      background: var(--color-primary);
-    }
-
-    p {
-      font-size: var(--text-base);
-      color: var(--text-muted);
-      margin-bottom: var(--space-4);
-      max-width: 70ch;
-    }
-
-    strong {
-      color: var(--color-primary-hover);
-    }
-
-    /* ---------- Slideshow ---------- */
-    .slideshow-container {
-      max-width: 700px;
-      position: relative;
-      margin: var(--space-5) auto var(--space-4);
-      overflow: hidden;
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-xl);
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .slide {
-      display: none;
-      width: 100%;
-      height: 400px;
-      position: relative;
-    }
-
-    .slide.active {
-      display: block;
-      animation: pw-fade-in var(--transition-slow) both;
-    }
-
-    .slide img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: var(--space-5);
-      box-sizing: border-box;
-    }
-
-    .slideshow-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-3);
-      margin-top: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .dot {
-      cursor: pointer;
-      height: 12px;
-      width: 12px;
-      padding: 0;
-      border: 1px solid var(--border-medium);
-      background-color: var(--surface-hover);
-      border-radius: 50%;
-      display: inline-block;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .dot:hover {
-      background-color: var(--color-primary-hover);
-      transform: scale(1.15);
-    }
-
-    .dot.active {
-      background-color: var(--color-primary);
-      border-color: var(--color-primary);
-    }
-
-    .slideshow-btn {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      background: var(--surface-card);
-      border: 1px solid var(--border-primary);
-      color: var(--color-primary);
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      font-size: var(--text-base);
-    }
-
-    .slideshow-btn:hover {
-      background: var(--color-primary);
-      color: #ffffff;
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-primary-sm);
-    }
-
-    .slideshow-btn:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 3px var(--color-primary-focus);
-    }
-
-    /* ---------- Feature cards ---------- */
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: var(--space-5);
-      margin: var(--space-6) 0;
-    }
-
-    .feature-card {
-      background: linear-gradient(145deg, var(--surface-card) 0%, #222222 100%);
-      border: none;
-      border-radius: var(--radius-lg);
-      padding: var(--space-5);
-      box-shadow: var(--shadow-md);
-      transition: transform var(--transition-base), box-shadow var(--transition-base);
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .feature-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
-      background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-darker));
-    }
-
-    .feature-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .feature-card h3 {
-      color: var(--color-primary);
-      font-size: var(--text-lg);
-      margin: 0 0 var(--space-2);
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-weight: var(--font-semibold);
-    }
-
-    .feature-card h3 i {
-      color: var(--color-primary-hover);
-    }
-
-    .feature-card p {
-      margin-bottom: 0;
-      font-size: var(--text-sm);
-    }
-
-    /* ---------- CTA ---------- */
-    .about-cta {
-      margin: var(--space-10) 0;
-      padding: var(--space-8);
-      background: linear-gradient(135deg, var(--color-primary-soft) 0%, transparent 100%);
-      border: 1px solid var(--border-primary);
-      border-radius: var(--radius-xl);
-      text-align: center;
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    .about-cta h2 {
-      margin-top: 0;
-      display: inline-block;
-    }
-
-    .about-cta p {
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .about-cta .btn {
-      margin-top: var(--space-4);
-    }
-
-    /* ==========================================================================
-       RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .container {
-        margin: var(--space-6) auto;
-        padding: 0 var(--space-4);
-      }
-
-      .slide {
-        height: 300px;
-      }
-    }
-
-    @media (max-width: 576px) {
-      .slide {
-        height: 200px;
-      }
-    }
+    .feature-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 1100px) { .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .feature-grid { grid-template-columns: minmax(0, 1fr); } }
+    .feature { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: inherit; }
+    .feature img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-bottom: 1px solid var(--line); background: #0a0a0a; transition: transform 300ms var(--ease); }
+    a.feature:hover img { transform: scale(1.025); }
+    .feature-body { padding: 18px 20px 20px; }
+    .feature-body h3 { font-size: 16.5px; font-weight: 500; margin-bottom: 6px; }
+    .feature-body p { color: var(--muted); font-size: 14.5px; }
+    .feature-plain { justify-content: flex-end; background: var(--accent-soft); border-color: var(--accent-line); }
+    .feature-plain .pw-empty-icon { margin: 20px 20px auto; }
+    .about-text { margin-top: 10px; color: var(--ink-2); font-size: 15.5px; max-width: 52ch; }
+    .about-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+    .about-cta h2 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" aria-label="Primary">
-    <div>
-      <a href="dashboard.html" aria-label="PennyWise home">
-        <img src="logo.png" alt="PennyWise logo">
-      </a>
-    </div>
-    <div class="navbar-links">
-      <div class="plus-button" title="Add a goal">
-        +
-        <div class="dropdown-menu">
-          <a href="wish.html">My Wish</a>
-          <a href="aspiration.html">My Aspiration</a>
-        </div>
-      </div>
-      <a href="dashboard.html">Home</a>
-      <a href="BudgetTrack.html">Track</a>
-      <a href="recharge.html">Recharge</a>
-      <a href="About.html">About Us</a>
-      <div class="profile-dropdown">
-        <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
-        </div>
-        <div class="profile-menu">
-          <a href="pf.html">Profile</a>
-          <a href="Login.html" id="logoutLink">Logout</a>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container" id="main-content">
-    <h1>About PennyWise</h1>
-
-    <!-- Slideshow -->
-    <div class="slideshow-container" id="slideshow" role="region" aria-roledescription="carousel" aria-label="PennyWise feature preview">
-      <div class="slide active" role="group" aria-roledescription="slide" aria-label="1 of 6: PennyWise logo">
-        <img src="img/about-logo.webp" width="1536" height="1024" decoding="async" alt="PennyWise logo">
-      </div>
-      <div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 6: Budget tracking">
-        <img src="img/about-budget-track.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Budget tracking screen">
-      </div>
-      <div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 6: My Wish feature">
-        <img src="img/about-my-wish.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="My Wish feature screen">
-      </div>
-      <div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 6: Aspiration feature">
-        <img src="img/about-aspiration.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Aspiration feature screen">
-      </div>
-      <div class="slide" role="group" aria-roledescription="slide" aria-label="5 of 6: Recharge feature">
-        <img src="img/about-recharge.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Recharge feature screen">
-      </div>
-      <div class="slide" role="group" aria-roledescription="slide" aria-label="6 of 6: Live tracking">
-        <img src="img/about-live-tracking.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Live tracking screen">
-      </div>
-    </div>
-
-    <div class="slideshow-controls" role="group" aria-label="Slide navigation">
-      <button type="button" class="slideshow-btn" id="prev-slide" aria-label="Previous slide">
-        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
       </button>
-      <button type="button" class="dot active" data-slide="0" aria-label="Go to slide 1" aria-current="true"></button>
-      <button type="button" class="dot" data-slide="1" aria-label="Go to slide 2"></button>
-      <button type="button" class="dot" data-slide="2" aria-label="Go to slide 3"></button>
-      <button type="button" class="dot" data-slide="3" aria-label="Go to slide 4"></button>
-      <button type="button" class="dot" data-slide="4" aria-label="Go to slide 5"></button>
-      <button type="button" class="dot" data-slide="5" aria-label="Go to slide 6"></button>
-      <button type="button" class="slideshow-btn" id="next-slide" aria-label="Next slide">
-        <i class="fas fa-chevron-right" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="slideshow-btn" id="toggle-slideshow" aria-label="Pause slideshow" aria-pressed="false">
-        <i class="fas fa-pause" aria-hidden="true"></i>
-      </button>
-    </div>
-
-    <h2>About Us</h2>
-    <p>At PennyWise, we believe in empowering individuals with the tools they need to take control of their finances.
-    PennyWise helps you plan your salary, record what you spend, and save toward the things you want,
-    all in one place.</p>
-
-    <h2>Our Mission</h2>
-    <p>We aim to provide a secure, efficient, and intelligent financial management solution that enhances budgeting
-    efficiency, prevents overspending, and promotes smarter financial decision-making.</p>
-
-    <h2>How PennyWise Works</h2>
-    <div class="feature-grid">
-      <div class="feature-card">
-        <h3><i class="fas fa-sliders-h" aria-hidden="true"></i> Plan Your Salary</h3>
-        <p>Split your monthly salary into budget categories and see what is left at a glance.</p>
-      </div>
-      <div class="feature-card">
-        <h3><i class="fas fa-receipt" aria-hidden="true"></i> Track Spending and Bills</h3>
-        <p>Record what you spend and get a warning when a category goes over budget. Keep bills and due dates in one list.</p>
-      </div>
-      <div class="feature-card">
-        <h3><i class="fas fa-bullseye" aria-hidden="true"></i> Save for Goals</h3>
-        <p>Turn a wish or a long-term goal into a monthly saving amount, and see each month's recap.</p>
-      </div>
-      <div class="feature-card">
-        <h3><i class="fas fa-shield-alt" aria-hidden="true"></i> Private by Design</h3>
-        <p>Every account can only see its own data. The database itself enforces this, not just the website.</p>
-      </div>
-    </div>
-
-    <h2>Our Vision</h2>
-    <p>Next, we want to connect bank accounts so spending is tracked automatically, add smarter budget suggestions
-    and investment guidance, and bring PennyWise to mobile with real-time notifications.</p>
-
-    <div class="about-cta">
-      <h2>Ready to take control?</h2>
-      <p>Set your first budget, build your wishlist, and watch your goals come to life.</p>
-      <a href="dashboard.html" class="btn btn-primary btn-lg">
-        <i class="fas fa-rocket" aria-hidden="true"></i> Go to Dashboard
-      </a>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <h3>About PennyWise</h3>
-        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
-        <div class="footer-social">
-          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
         </div>
       </div>
-      <div>
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="dashboard.html">Home</a></li>
-          <li><a href="BudgetTrack.html">Track Budget</a></li>
-          <li><a href="recharge.html">Recharge</a></li>
-          <li><a href="About.html">About Us</a></li>
-          <li><a href="Login.html">Login/Signup</a></li>
-        </ul>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">About</p>
+          <h1>About PennyWise</h1>
+          <p class="lede">PennyWise helps you plan your salary, record what you spend, and save toward the things you want, all in one place.</p>
+        </div>
+      </header>
+
+      <div class="enter">
+        <section class="section" aria-labelledby="featuresTitle">
+          <div class="section-head"><h2 id="featuresTitle">What you can do</h2></div>
+          <div class="feature-grid">
+          <a class="card feature" href="BudgetTrack.html">
+            <img src="img/about-budget-track.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+            <div class="feature-body">
+              <h3>Plan and track your budget</h3>
+              <p>Split your salary into categories, record what you spend, and get a warning when a category goes over.</p>
+            </div>
+          </a>
+          <a class="card feature" href="wish.html">
+            <img src="img/about-my-wish.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+            <div class="feature-body">
+              <h3>Save for wishes</h3>
+              <p>Turn something you want in the next few months into a monthly saving amount.</p>
+            </div>
+          </a>
+          <a class="card feature" href="aspiration.html">
+            <img src="img/about-aspiration.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+            <div class="feature-body">
+              <h3>Plan long-term goals</h3>
+              <p>Spread a car, a home or a course over the years it takes, and see the monthly cost.</p>
+            </div>
+          </a>
+          <a class="card feature" href="recharge.html">
+            <img src="img/about-recharge.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+            <div class="feature-body">
+              <h3>Keep bills in one list</h3>
+              <p>Every bill with its due date. Mark one as paid and it counts as spending.</p>
+            </div>
+          </a>
+          <a class="card feature" href="dashboard.html">
+            <img src="img/about-live-tracking.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
+            <div class="feature-body">
+              <h3>See the month at a glance</h3>
+              <p>The overview shows budget used, what is left, and a recap of each month.</p>
+            </div>
+          </a>
+            <div class="card feature feature-plain">
+              <div class="pw-empty-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+              <div class="feature-body">
+                <h3>Private by design</h3>
+                <p>Every account can only see its own data. The database enforces this, not just the website.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section grid-2" aria-label="Mission and plans">
+          <div class="card">
+            <h2 class="card-title">Our mission</h2>
+            <p class="about-text">A secure, simple way to budget that helps you avoid overspending and make better decisions with your money.</p>
+          </div>
+          <div class="card">
+            <h2 class="card-title">What comes next</h2>
+            <p class="about-text">Connecting bank accounts so spending is tracked on its own, smarter budget suggestions and investment guidance, and a mobile app with live notifications.</p>
+          </div>
+        </section>
+
+        <section class="section card about-cta" aria-labelledby="ctaTitle">
+          <div>
+            <h2 id="ctaTitle">Start with this month's budget</h2>
+            <p class="muted">Split your salary first; everything else in PennyWise builds on it.</p>
+          </div>
+          <div class="row">
+            <a href="dashboard.html" class="btn btn-outline">Go to overview</a>
+            <a href="detail.html" class="btn btn-primary">Plan your budget <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        </section>
       </div>
-      <div>
-        <h3>Contact Us</h3>
-        <ul>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Feedback</h3>
-        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
-        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
-    </div>
-  </footer>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
 
   <script src="js/pw-ui.js"></script>
-
-  <script>
-    // --- SLIDESHOW FUNCTIONS (CUSTOM LOGIC FOR ABOUT.HTML) ---
-    let slideIndex = 0;
-    let slideTimer = null;
-    let isPlaying = true;
-
-    const slides = Array.from(document.querySelectorAll('.slide'));
-    const dots = Array.from(document.querySelectorAll('.dot'));
-    const slideshow = document.getElementById('slideshow');
-    const toggleBtn = document.getElementById('toggle-slideshow');
-
-    const prefersReducedMotion = window.matchMedia
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
-
-    function showSlide(n) {
-      slides.forEach(function (slide, i) {
-        const active = i === n;
-        slide.classList.toggle('active', active);
-        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
-      });
-
-      dots.forEach(function (dot, i) {
-        const active = i === n;
-        dot.classList.toggle('active', active);
-        if (active) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
-
-      slideIndex = n;
-    }
-
-    function nextSlide() {
-      showSlide((slideIndex + 1) % slides.length);
-    }
-
-    function prevSlide() {
-      showSlide((slideIndex - 1 + slides.length) % slides.length);
-    }
-
-    function startSlideshow() {
-      if (prefersReducedMotion || isPlaying === false) return;
-      stopSlideshow();
-      slideTimer = window.setTimeout(function tick() {
-        nextSlide();
-        slideTimer = window.setTimeout(tick, 5000);
-      }, 5000);
-    }
-
-    function stopSlideshow() {
-      if (slideTimer) {
-        window.clearTimeout(slideTimer);
-        slideTimer = null;
-      }
-    }
-
-    function setPlaying(playing) {
-      isPlaying = playing;
-      toggleBtn.setAttribute('aria-pressed', playing ? 'false' : 'true');
-      toggleBtn.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
-      toggleBtn.innerHTML = playing
-        ? '<i class="fas fa-pause" aria-hidden="true"></i>'
-        : '<i class="fas fa-play" aria-hidden="true"></i>';
-      if (playing) startSlideshow();
-      else stopSlideshow();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      showSlide(0);
-
-      document.getElementById('next-slide').addEventListener('click', function () {
-        nextSlide();
-        if (isPlaying) startSlideshow();
-      });
-      document.getElementById('prev-slide').addEventListener('click', function () {
-        prevSlide();
-        if (isPlaying) startSlideshow();
-      });
-
-      dots.forEach(function (dot) {
-        dot.addEventListener('click', function () {
-          showSlide(Number(this.dataset.slide));
-          if (isPlaying) startSlideshow();
-        });
-      });
-
-      toggleBtn.addEventListener('click', function () {
-        setPlaying(!isPlaying);
-      });
-
-      // Pause while the user is interacting with the slideshow
-      slideshow.addEventListener('mouseenter', function () {
-        if (isPlaying) stopSlideshow();
-      });
-      slideshow.addEventListener('mouseleave', function () {
-        if (isPlaying) startSlideshow();
-      });
-
-      // Keyboard navigation
-      slideshow.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { e.preventDefault(); nextSlide(); if (isPlaying) startSlideshow(); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); if (isPlaying) startSlideshow(); }
-      });
-      slideshow.setAttribute('tabindex', '0');
-
-      // Respect reduced-motion: start paused.
-      if (prefersReducedMotion) setPlaying(false);
-      else startSlideshow();
-    });
-  </script>
-
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script>

@@ -3,589 +3,188 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Turn big dreams into reality — set a goal, a timeline, and let PennyWise work out the monthly savings.">
-  <title>My Aspiration | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/components.css">
-
+  <title>Long-term goals | PennyWise</title>
+  <meta name="description" content="Plan big goals like a car or a home over years and see what to save each month.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
   <style>
-    /* ==========================================================================
-       MY ASPIRATION — page-specific styles.
-       Shared navbar / footer / button / card / form primitives live in
-       components.css.
-       ========================================================================== */
-    body {
-      margin: 0;
-      background-color: var(--surface-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: var(--space-10) auto;
-      padding: var(--space-8);
-      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-lg);
-      border: 1px solid var(--border-subtle);
-    }
-
-    /* ---------- Hero ---------- */
-    .hero-text {
-      text-align: center;
-      margin-bottom: var(--space-8);
-    }
-
-    .hero-text h1 {
-      color: var(--color-primary);
-      font-size: clamp(2rem, 5vw, 2.75rem);
-      margin-bottom: var(--space-3);
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
-      animation: pw-slide-up var(--transition-slow) both;
-    }
-
-    .hero-text .kicker {
-      color: var(--color-gold);
-      font-size: var(--text-lg);
-      font-weight: var(--font-semibold);
-      font-style: italic;
-      margin-bottom: var(--space-4);
-      animation: pw-slide-up var(--transition-slow) 60ms both;
-    }
-
-    .hero-text p {
-      color: var(--text-muted);
-      font-size: var(--text-base);
-      line-height: var(--leading-relaxed);
-      margin-bottom: var(--space-2);
-      animation: pw-slide-up var(--transition-slow) 120ms both;
-    }
-
-    .hero-text p .highlight {
-      color: var(--color-primary);
-      font-weight: var(--font-semibold);
-    }
-
-    .plan-btn {
-      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-      color: #ffffff;
-      padding: var(--space-3) var(--space-8);
-      font-size: var(--text-md);
-      font-weight: var(--font-semibold);
-      border: none;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-        background var(--transition-fast);
-      margin: var(--space-6) auto 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      box-shadow: var(--shadow-primary-sm);
-      min-height: var(--touch-target);
-      animation: pw-slide-up var(--transition-slow) 180ms both;
-    }
-
-    .plan-btn:hover {
-      background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-primary-md);
-    }
-
-    .plan-btn:active {
-      transform: translateY(0) scale(0.99);
-    }
-
-    /* ---------- Form ---------- */
-    .aspiration-form {
-      display: none;
-      background: var(--surface-sunken);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: var(--space-6);
-      margin-bottom: var(--space-8);
-      animation: pw-slide-down var(--transition-base) both;
-    }
-
-    .aspiration-form.is-visible {
-      display: block;
-    }
-
-    .input-group {
-      margin-bottom: var(--space-5);
-    }
-
-    .input-group label {
-      display: block;
-      margin-bottom: var(--space-2);
-      font-weight: var(--font-medium);
-      color: var(--text-secondary);
-      font-size: var(--text-base);
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: var(--space-3) var(--space-4);
-      font-size: var(--text-base);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--surface-input);
-      color: var(--text-primary);
-      transition: border-color var(--transition-fast), background-color var(--transition-fast),
-        box-shadow var(--transition-fast);
-      min-height: 46px;
-    }
-
-    .input-group input:focus {
-      outline: none;
-      border-color: var(--color-primary);
-      background-color: var(--surface-input-focus);
-      box-shadow: 0 0 0 3px var(--color-primary-focus);
-    }
-
-    .preview {
-      margin-top: var(--space-2);
-      font-size: var(--text-sm);
-      color: var(--text-faint);
-      font-style: italic;
-    }
-
-    .preview strong {
-      color: var(--color-success-text);
-      font-style: normal;
-      font-weight: var(--font-semibold);
-    }
-
-    .button-group {
-      display: none;
-      gap: var(--space-4);
-      margin-top: var(--space-6);
-      flex-wrap: wrap;
-    }
-
-    .button-group.is-visible {
-      display: flex;
-    }
-
-    .button-group button {
-      flex: 1;
-      min-width: 180px;
-      padding: var(--space-3) var(--space-5);
-      font-size: var(--text-md);
-      font-weight: var(--font-semibold);
-      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-      color: #ffffff;
-      border: none;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-        background var(--transition-fast);
-      box-shadow: var(--shadow-primary-sm);
-      min-height: var(--touch-target);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-    }
-
-    .button-group button:hover {
-      background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-primary-md);
-    }
-
-    .redirect-btn {
-      background: linear-gradient(135deg, var(--color-info), #0b7dda) !important;
-      box-shadow: 0 4px 14px rgba(33, 150, 243, 0.28) !important;
-    }
-
-    .redirect-btn:hover {
-      background: #0b7dda !important;
-    }
-
-    /* ---------- Table ---------- */
-    table {
-      display: none;
-      width: 100%;
-      margin-top: var(--space-8);
-      border-collapse: collapse;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      border: 1px solid var(--border-subtle);
-    }
-
-    table.is-visible {
-      display: table;
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    th, td {
-      padding: var(--space-3) var(--space-4);
-      text-align: left;
-      border-bottom: 1px solid var(--border-subtle);
-      font-size: var(--text-base);
-    }
-
-    th {
-      background: var(--color-primary);
-      color: #ffffff;
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-wide);
-      white-space: nowrap;
-    }
-
-    tbody tr {
-      background: var(--surface-card);
-      transition: background var(--transition-fast);
-    }
-
-    tbody tr:nth-child(even) {
-      background: var(--surface-card-2);
-    }
-
-    tbody tr:hover {
-      background: var(--color-primary-soft);
-    }
-
-    .monthly-savings {
-      font-weight: var(--font-bold);
-      color: var(--color-success-text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .action-btn {
-      padding: var(--space-1) var(--space-3);
-      margin: 0 var(--space-1);
-      border-radius: var(--radius-sm);
-      font-size: var(--text-sm);
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all var(--transition-fast);
-      min-height: 32px;
-    }
-
-    .edit-btn {
-      background: var(--color-info);
-      color: #ffffff;
-    }
-
-    .edit-btn:hover {
-      background: #0b7dda;
-      transform: translateY(-1px);
-    }
-
-    .delete-btn {
-      background: var(--color-error);
-      color: #ffffff;
-    }
-
-    .delete-btn:hover {
-      background: #cc0000;
-      transform: translateY(-1px);
-    }
-
-    /* ---------- Empty state ---------- */
-    .aspiration-empty {
-      display: none;
-      text-align: center;
-      padding: var(--space-10) var(--space-6);
-      background: var(--surface-sunken);
-      border: 1px dashed var(--border-medium);
-      border-radius: var(--radius-lg);
-      animation: pw-scale-in var(--transition-base) both;
-    }
-
-    .aspiration-empty.is-visible {
-      display: block;
-    }
-
-    .aspiration-empty i {
-      font-size: 2.5rem;
-      color: var(--color-primary);
-      opacity: 0.65;
-      margin-bottom: var(--space-3);
-      display: block;
-    }
-
-    .aspiration-empty h3 {
-      color: var(--text-primary);
-      font-size: var(--text-xl);
-      margin-bottom: var(--space-2);
-    }
-
-    .aspiration-empty p {
-      color: var(--text-muted);
-      font-size: var(--text-base);
-      margin-bottom: var(--space-5);
-    }
-
-    /* ---------- Summary strip ---------- */
-    .aspiration-summary {
-      display: none;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--space-4);
-      margin-top: var(--space-6);
-    }
-
-    .aspiration-summary.is-visible {
-      display: grid;
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    .summary-item {
-      background: var(--surface-sunken);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: var(--space-4) var(--space-5);
-      text-align: center;
-    }
-
-    .summary-item .summary-value {
-      font-size: var(--text-xl);
-      font-weight: var(--font-bold);
-      color: var(--color-primary);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-
-    .summary-item .summary-label {
-      font-size: var(--text-xs);
-      color: var(--text-faint);
-      text-transform: uppercase;
-      letter-spacing: var(--tracking-wide);
-      margin-top: var(--space-1);
-    }
-
-    /* ---------- Loading ---------- */
-    .pw-row-loader {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-3);
-      padding: var(--space-8);
-      color: var(--text-muted);
-      font-size: var(--text-base);
-    }
-
-    .pw-row-loader .spinner {
-      border: 3px solid var(--border-medium);
-      border-radius: 50%;
-      border-top-color: var(--color-primary);
-      width: 22px;
-      height: 22px;
-      animation: pw-spin 0.75s linear infinite;
-    }
-
-    /* ==========================================================================
-       RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .container {
-        margin: var(--space-6) auto;
-        padding: var(--space-5) var(--space-4);
-      }
-
-      .aspiration-form {
-        padding: var(--space-5);
-      }
-
-      .button-group {
-        flex-direction: column;
-      }
-
-      .button-group button {
-        width: 100%;
-      }
-
-      table {
-        display: none;
-      }
-
-      table.is-visible {
-        display: block;
-        overflow-x: auto;
-      }
-
-      th, td {
-        white-space: nowrap;
-      }
+    .goal-summary { display: none; margin-bottom: var(--gap); }
+    .goal-summary.is-visible { display: grid; }
+    .goals { display: grid; gap: var(--gap); grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; }
+    @media (max-width: 1100px) { .goals { grid-template-columns: minmax(0, 1fr); } }
+    .goal-form { margin-top: 18px; }
+    .preview { font-size: 14px; color: var(--ink-2); min-height: 0; }
+    .preview:empty { display: none; }
+    .preview { padding: 12px 14px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid var(--accent-line); }
+    .preview strong { color: var(--ink); font-weight: 600; }
+    .form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .form-actions .btn-primary { flex: 1; }
+    .goal-list-card .card-title { margin-bottom: 16px; }
+    .goal-empty { display: none; }
+    .goal-empty.is-visible { display: block; }
+    .goal-table { display: none; border: 0; border-radius: 0; background: transparent; margin: 0 -22px -22px; }
+    .goal-table:has(table.is-visible) { display: block; }
+    .goal-table .data th:first-child, .goal-table .data td:first-child { padding-left: 22px; }
+    .goal-table .data th:last-child, .goal-table .data td:last-child { padding-right: 22px; }
+    .item-name { font-weight: 500; overflow-wrap: anywhere; }
+    .monthly-savings { color: var(--accent-text); font-weight: 500; }
+    @media (max-width: 640px) {
+      .goal-table .data thead { display: none; }
+      .goal-table .data tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+      .goal-table .data td { padding: 0; border: 0; }
+      .goal-table .data td.item-name { grid-column: 1 / -1; font-size: 15.5px; }
+      .goal-table .data td.editable-cost::before { content: "Cost "; color: var(--muted); }
+      .goal-table .data td.editable-timeline { text-align: left; color: var(--muted); }
+      .goal-table .data td.editable-timeline::after { content: " years"; }
+      .goal-table .data td.editable-cost { text-align: left; }
+      .goal-table .data td.monthly-savings::after { content: " a month"; color: var(--muted); font-weight: 400; }
+      .goal-table .data td.actions-cell { grid-column: 1 / -1; text-align: left; padding-top: 8px; }
     }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" aria-label="Primary">
-    <div>
-      <a href="dashboard.html" aria-label="PennyWise home">
-        <img src="logo.png" alt="PennyWise logo">
-      </a>
-    </div>
-    <div class="navbar-links">
-      <div class="plus-button" title="Add a goal">
-        +
-        <div class="dropdown-menu">
-          <a href="wish.html">My Wish</a>
-          <a href="aspiration.html">My Aspiration</a>
-        </div>
-      </div>
-      <a href="dashboard.html">Home</a>
-      <a href="BudgetTrack.html">Track</a>
-      <a href="recharge.html">Recharge</a>
-      <a href="About.html">About Us</a>
-      <div class="profile-dropdown">
-        <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
-        </div>
-        <div class="profile-menu">
-          <a href="pf.html">Profile</a>
-          <a href="Login.html" id="logoutLink">Logout</a>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container" id="main-content">
-    <div class="hero-text">
-      <h1>My Aspiration</h1>
-      <div class="kicker">Turn Big Dreams Into Reality!</div>
-      <p>Planning for a <span class="highlight">new car</span>, your <span class="highlight">first home</span>, or a
-      <span class="highlight">once-in-a-lifetime vacation</span>? Simply set your
-      <span class="highlight">goal</span> and <span class="highlight">timeline</span> &mdash;
-      PennyWise will handle the math, helping you <span class="highlight">save smartly</span> every month,
-      <span class="highlight">no spreadsheets needed</span>.</p>
-      <button class="plan-btn" id="plan-btn" type="button">
-        <i class="fas fa-flag" aria-hidden="true"></i> Invest in tomorrow, today
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
       </button>
-    </div>
-
-    <form class="aspiration-form" id="aspirationForm" novalidate>
-      <div class="input-group pw-field">
-        <label for="aspiration">Aspiration</label>
-        <input type="text" id="aspiration" placeholder="e.g., Car, Land"
-               data-pw-required="true" data-pw-message="Enter the aspiration you are saving for.">
-        <span class="pw-error-text" id="aspiration-error"></span>
-      </div>
-      <div class="input-group pw-field">
-        <label for="totalCost">Estimated Total Cost (₹)</label>
-        <input type="number" id="totalCost" placeholder="Enter amount" min="1" step="0.01"
-               data-pw-required="true" data-pw-type="number" data-pw-min="1"
-               data-pw-message="Enter a total cost greater than zero.">
-        <span class="pw-error-text" id="totalCost-error"></span>
-        <div id="costPreview" class="preview"></div>
-      </div>
-      <div class="input-group pw-field">
-        <label for="timeline">Timeline (Years)</label>
-        <input type="number" id="timeline" placeholder="Years" min="1" step="1"
-               data-pw-required="true" data-pw-type="number" data-pw-min="1"
-               data-pw-message="Enter a timeline of at least 1 year.">
-        <span class="pw-error-text" id="timeline-error"></span>
-      </div>
-      <div class="button-group" id="buttonGroup">
-        <button type="submit" id="addBtn">
-          <i class="fas fa-check" aria-hidden="true"></i> Add Aspiration
-        </button>
-        <button type="button" class="redirect-btn" id="cancelEditBtn" hidden>
-          <i class="fas fa-xmark" aria-hidden="true"></i> Cancel edit
-        </button>
-        <button type="button" class="redirect-btn" id="exploreBtn">
-          <i class="fas fa-compass" aria-hidden="true"></i> Go to the Explore Page
-        </button>
-      </div>
-    </form>
-
-    <div class="pw-row-loader" id="rowLoader" hidden>
-      <div class="spinner"></div>
-      <span>Loading your aspirations...</span>
-    </div>
-
-    <div class="aspiration-empty" id="aspirationEmpty">
-      <i class="fas fa-flag" aria-hidden="true"></i>
-      <h3>No aspirations yet</h3>
-      <p>Set your first goal and we'll calculate the monthly savings needed to get there.</p>
-      <button class="btn btn-primary" id="emptyCta" type="button">
-        <i class="fas fa-plus" aria-hidden="true"></i> Set Your First Goal
-      </button>
-    </div>
-
-    <div class="aspiration-summary" id="aspirationSummary">
-      <div class="summary-item">
-        <div class="summary-value" id="sumCount">0</div>
-        <div class="summary-label">Goals</div>
-      </div>
-      <div class="summary-item">
-        <div class="summary-value" id="sumTotal">₹0</div>
-        <div class="summary-label">Total Target</div>
-      </div>
-      <div class="summary-item">
-        <div class="summary-value" id="sumMonthly">₹0</div>
-        <div class="summary-label">Monthly Savings</div>
-      </div>
-    </div>
-
-    <table id="aspirationTable">
-      <caption class="sr-only">Your saved aspirations and their monthly savings plans</caption>
-      <thead>
-        <tr>
-          <th scope="col">Aspiration</th>
-          <th scope="col">Total Cost (₹)</th>
-          <th scope="col">Timeline (Years)</th>
-          <th scope="col">Monthly Savings (₹)</th>
-          <th scope="col">Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <h3>About PennyWise</h3>
-        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
-        <div class="footer-social">
-          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
         </div>
       </div>
-      <div>
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="dashboard.html">Home</a></li>
-          <li><a href="BudgetTrack.html">Track Budget</a></li>
-          <li><a href="recharge.html">Recharge</a></li>
-          <li><a href="About.html">About Us</a></li>
-          <li><a href="Login.html">Login/Signup</a></li>
-        </ul>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Save up</p>
+          <h1>Long-term goals</h1>
+          <p class="lede">Big things that take years: a car, a home, a business. Set the cost and the years; PennyWise works out the monthly saving and adds it to Goal Savings.</p>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-outline" id="exploreBtn"><i class="fas fa-compass" aria-hidden="true"></i>Find ideas</button>
+        </div>
+      </header>
+
+      <div class="enter">
+        <section class="stats three goal-summary" id="aspirationSummary" aria-label="Your goals in numbers">
+          <div class="stat">
+            <p class="stat-label">Goals</p>
+            <p class="stat-value" id="sumCount">0</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label">Total cost</p>
+            <p class="stat-value" id="sumTotal">₹0</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label">To save each month</p>
+            <p class="stat-value" id="sumMonthly">₹0</p>
+          </div>
+        </section>
+
+        <div class="goals">
+          <section class="card goal-form-card" aria-labelledby="formTitle">
+            <h2 class="card-title" id="formTitle">Plan a goal</h2>
+            <form class="form-grid goal-form" id="aspirationForm" novalidate>
+              <div class="pw-field">
+                <label for="aspiration">What are you saving for?</label>
+                <input type="text" id="aspiration" placeholder="For example: a car" maxlength="80"
+                       data-pw-required="true" data-pw-message="Enter the goal you are saving for.">
+                <span class="pw-error-text" id="aspiration-error"></span>
+              </div>
+              <div class="form-grid two">
+                <div class="pw-field">
+                  <label for="totalCost">Total cost</label>
+                  <div class="money">
+                    <input type="number" id="totalCost" placeholder="0" min="1" step="0.01" inputmode="decimal"
+                           data-pw-required="true" data-pw-type="number" data-pw-min="1"
+                           data-pw-message="Enter a total cost greater than zero.">
+                  </div>
+                  <span class="pw-error-text" id="totalCost-error"></span>
+                </div>
+                <div class="pw-field">
+                  <label for="timeline">Years to save</label>
+                  <input type="number" id="timeline" placeholder="5" min="1" step="1" inputmode="numeric"
+                         data-pw-required="true" data-pw-type="number" data-pw-min="1"
+                         data-pw-message="Enter a timeline of at least 1 year.">
+                  <span class="pw-error-text" id="timeline-error"></span>
+                </div>
+              </div>
+              <p id="costPreview" class="preview" aria-live="polite"></p>
+              <div class="form-actions" id="buttonGroup">
+                <button type="submit" class="btn btn-primary" id="addBtn">
+                  <i class="fas fa-plus" aria-hidden="true"></i> Add goal
+                </button>
+                <button type="button" class="btn btn-ghost" id="cancelEditBtn" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card goal-list-card" aria-labelledby="listTitle">
+            <h2 class="card-title" id="listTitle">Your goals</h2>
+            <div class="pw-row-loader" id="rowLoader" hidden>
+              <span class="pw-spinner" aria-hidden="true"></span><span>Loading your goals...</span>
+            </div>
+            <div class="pw-empty goal-empty" id="aspirationEmpty">
+              <div class="pw-empty-icon"><i class="fas fa-mountain-sun" aria-hidden="true"></i></div>
+              <h3>No long-term goals yet</h3>
+              <p>Add something big, like a car or a deposit on a home, and spread it over the years it takes.</p>
+              <button class="btn btn-outline" id="emptyCta" type="button">Start with the form</button>
+            </div>
+            <div class="pw-table-wrap goal-table">
+              <table class="data" id="aspirationTable">
+                <caption class="sr-only">Your saved goals and what to save each month</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Goal</th>
+                    <th scope="col" class="num">Cost</th>
+                    <th scope="col" class="num">Years</th>
+                    <th scope="col" class="num">Per month</th>
+                    <th scope="col" class="num"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </div>
-      <div>
-        <h3>Contact Us</h3>
-        <ul>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Feedback</h3>
-        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
-        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
-    </div>
-  </footer>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
-
   <script>
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
     const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -596,12 +195,12 @@
     const wishTable = document.getElementById('aspirationTable');
     const aspirationForm = document.getElementById('aspirationForm');
     const buttonGroup = document.getElementById('buttonGroup');
-    const planBtn = document.getElementById('plan-btn');
+    const planBtn = document.getElementById('plan-btn') || document.createElement('button');
     const emptyState = document.getElementById('aspirationEmpty');
     const summary = document.getElementById('aspirationSummary');
     const rowLoader = document.getElementById('rowLoader');
 
-    function formatINR(v){ return '₹' + Number(v).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+    function formatINR(v){ const n = Number(v) || 0; return PW.formatINR(n, Math.abs(n - Math.round(n)) < 0.005 ? 0 : 2); }
 
     // Insert a row in the table and attach raw values as data-attrs for easy edit/delete
     function insertRow({ id, name, total_cost, timeline_years, monthly_savings }) {
@@ -612,13 +211,13 @@
       row.dataset.monthly = monthly_savings;
 
       row.innerHTML = `
-        <td>${PW.escapeHtml(name)}</td>
-        <td class="editable-cost">${formatINR(total_cost)}</td>
-        <td class="editable-timeline">${timeline_years}</td>
-        <td class="monthly-savings editable-savings">${formatINR(monthly_savings)}</td>
+        <td class="item-name">${PW.escapeHtml(name)}</td>
+        <td class="num editable-cost">${formatINR(total_cost)}</td>
+        <td class="num editable-timeline">${timeline_years}</td>
+        <td class="num monthly-savings editable-savings">${formatINR(monthly_savings)}</td>
         <td class="actions-cell">
-          <button type="button" class="action-btn edit-btn" data-action="edit">Edit</button>
-          <button type="button" class="action-btn delete-btn" data-action="delete">Delete</button>
+          <button type="button" class="btn btn-outline btn-sm action-btn edit-btn" data-action="edit">Edit</button>
+          <button type="button" class="btn btn-danger btn-sm action-btn delete-btn" data-action="delete">Delete</button>
         </td>
       `;
     }
@@ -630,7 +229,7 @@
 
       document.getElementById('sumCount').textContent = rows.length;
       document.getElementById('sumTotal').textContent = PW.formatINR(total, 0);
-      document.getElementById('sumMonthly').textContent = PW.formatINR(monthly, 2);
+      document.getElementById('sumMonthly').textContent = formatINR(monthly);
 
       summary.classList.toggle('is-visible', rows.length > 0);
     }
@@ -662,7 +261,7 @@
         document.getElementById('totalCost').value = numeric;
       }
       document.getElementById('costPreview').textContent =
-        'Entered: ' + PW.formatINR(isFinite(numeric) ? numeric : 0, 0);
+        '';
 
       try { localStorage.removeItem('selectedAspiration'); } catch (e) { /* ignore */ }
       showForm();
@@ -768,7 +367,7 @@
 
       const valid = [nameEl, costEl, yearsEl].map(PW.validateControl).every(Boolean);
       if (!valid) {
-        PW.toastWarning('Please fill in valid details.');
+        PW.toastWarning('Check the highlighted fields.');
         return;
       }
 
@@ -777,7 +376,7 @@
       const y  = parseInt(yearsEl.value, 10);
 
       if (!nm || isNaN(c) || isNaN(y) || c <= 0 || y <= 0) {
-        PW.toastWarning('Please fill in valid details.');
+        PW.toastWarning('Check the highlighted fields.');
         return;
       }
 
@@ -823,7 +422,7 @@
         // Update Goal Savings in Supabase
         const success = await updateGoalSavings(monthly); // Add monthly saving
         if (success) {
-          PW.toastSuccess(formatINR(monthly) + ' will be automatically deducted from your "Goal Savings" budget each month.');
+          PW.toastSuccess('Saved. ' + formatINR(monthly) + ' a month now goes to Goal Savings.');
         }
 
         // Show in UI
@@ -836,6 +435,7 @@
         costEl.value = '';
         yearsEl.value = '';
         document.getElementById('costPreview').textContent = '';
+        PW.resetValidation(document.getElementById('aspiration').form);
         nameEl.focus();
       } finally {
         PW.setLoading(addBtn, false);
@@ -855,9 +455,11 @@
       document.getElementById('aspiration').value = row.cells[0].textContent;
       document.getElementById('totalCost').value = row.dataset.price;
       document.getElementById('timeline').value = row.dataset.timeline;
+      PW.resetValidation(document.getElementById('aspiration').form);
       document.getElementById('totalCost').dispatchEvent(new Event('input'));
       const addBtn = document.getElementById('addBtn');
-      addBtn.innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Changes';
+      addBtn.innerHTML = '<i class="fas fa-floppy-disk" aria-hidden="true"></i> Save changes';
+      document.getElementById('formTitle').textContent = 'Edit ' + row.cells[0].textContent;
       document.getElementById('cancelEditBtn').hidden = false;
       showForm();
     }
@@ -865,9 +467,11 @@
     function finishEdit() {
       if (editing && editing.row) editing.row.classList.remove('is-editing');
       editing = null;
-      document.getElementById('addBtn').innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Add Aspiration';
+      document.getElementById('addBtn').innerHTML = '<i class="fas fa-plus" aria-hidden="true"></i> Add goal';
+      document.getElementById('formTitle').textContent = 'Plan a goal';
       document.getElementById('cancelEditBtn').hidden = true;
       ['aspiration', 'totalCost', 'timeline'].forEach(function (id) { document.getElementById(id).value = ''; });
+      PW.resetValidation(document.getElementById('aspiration').form);
       document.getElementById('costPreview').textContent = '';
     }
 
@@ -1018,10 +622,10 @@
         const v = parseFloat(costInput.value);
         const y = parseInt(yearsInput.value, 10);
         if (!v || !y || v <= 0 || y <= 0) {
-          costPreview.textContent = costInput.value ? `Entered: ${PW.formatINR(v, 0)}` : '';
+          costPreview.textContent = '';
           return;
         }
-        costPreview.innerHTML = `Entered: <strong>${PW.formatINR(v, 0)}</strong> &middot; Save <strong>${PW.formatINR(v / (y * 12), 2)}</strong>/month for ${y} year${y === 1 ? '' : 's'}`;
+        costPreview.innerHTML = `Save <strong>${formatINR(v / (y * 12))}</strong> a month for ${y} year${y === 1 ? '' : 's'}`;
       }
       costInput.addEventListener('input', refreshPreview);
       yearsInput.addEventListener('input', refreshPreview);

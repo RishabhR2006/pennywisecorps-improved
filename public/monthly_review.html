@@ -3,460 +3,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Review your monthly spending, compare it with last month, and get personalised saving suggestions.">
-  <title>Monthly Review | PennyWise</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/components.css">
-
+  <title>Monthly review | PennyWise</title>
+  <meta name="description" content="Review a month of spending, compare it with the month before, and see what to change next month.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
   <style>
-    /* ==========================================================================
-       MONTHLY REVIEW — page-specific styles.
-       Shared navbar / footer / button / card primitives live in components.css.
-       ========================================================================== */
-    body {
-      margin: 0;
-      background-color: var(--surface-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      line-height: var(--leading-relaxed);
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: var(--space-10) var(--space-5);
-    }
-
-    h1 {
-      font-size: clamp(2rem, 5vw, 2.8rem);
-      color: var(--color-primary);
-      text-align: center;
-      margin-bottom: var(--space-10);
-      position: relative;
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
-      animation: pw-slide-up var(--transition-slow) both;
-    }
-
-    h1::after {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30%;
-      height: 3px;
-      background: linear-gradient(to right, var(--color-primary), transparent);
-      border-radius: 3px;
-    }
-
-    h2 {
-      font-size: var(--text-xl);
-      color: var(--color-primary);
-      margin-top: 0;
-      position: relative;
-      padding-bottom: var(--space-3);
-      font-weight: var(--font-semibold);
-    }
-
-    h2::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 60px;
-      height: 2px;
-      background: var(--color-primary);
-    }
-
-    /* ---------- Header controls ---------- */
-    .header-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-8);
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .month-selector {
-      display: flex;
-      gap: var(--space-4);
-      align-items: center;
-    }
-
-    .month-selector button {
-      background: var(--color-primary);
-      color: #ffffff;
-      border: none;
-      padding: var(--space-2) var(--space-4);
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: var(--font-medium);
-      font-size: var(--text-sm);
-      transition: all var(--transition-fast);
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      min-height: 40px;
-    }
-
-    .month-selector button:hover:not(:disabled) {
-      background: var(--color-primary-hover);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-primary-sm);
-    }
-
-    .month-selector button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .month-selector h3 {
-      font-size: clamp(1.2rem, 3vw, 1.8rem);
-      color: var(--color-primary);
-      margin: 0;
-      min-width: 150px;
-      text-align: center;
-      font-weight: var(--font-semibold);
-    }
-
-    /* ---------- Comparison teaser ---------- */
-    .comparison-text {
-      font-size: var(--text-base);
-      font-weight: var(--font-medium);
-      padding: var(--space-3) var(--space-5);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .positive { background-color: var(--color-success-soft); color: var(--color-success-text); }
-    .negative { background-color: var(--color-error-soft); color: var(--color-error-text); }
-    .neutral { background-color: var(--surface-sunken); color: var(--text-secondary); }
-
-    .comparison-text .highlight {
-      font-weight: var(--font-bold);
-    }
-
-    /* ---------- Stats ---------- */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: var(--space-5);
-      margin-bottom: var(--space-8);
-    }
-
-    .stat-box {
-      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
-      border-radius: var(--radius-lg);
-      padding: var(--space-5);
-      text-align: center;
-      border: 1px solid var(--border-primary);
-      box-shadow: var(--shadow-md);
-      transition: transform var(--transition-base), box-shadow var(--transition-base);
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    .stat-box:hover {
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .stat-box .value {
-      font-size: clamp(1.6rem, 4vw, 2.2rem);
-      font-weight: var(--font-bold);
-      color: var(--text-primary);
-      margin-bottom: var(--space-1);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-
-    .stat-box:nth-child(1) .value { color: var(--color-error-text); }
-    .stat-box:nth-child(2) .value { color: var(--color-success-text); }
-
-    .stat-box .label {
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-      font-weight: var(--font-light);
-    }
-
-    /* ---------- Insights ---------- */
-    .insights-card {
-      background: linear-gradient(135deg, var(--surface-card) 0%, #17170a 100%);
-      border: 1px solid var(--color-primary);
-      padding: var(--space-8);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-lg);
-      animation: pw-slide-up var(--transition-slow) 120ms both;
-    }
-
-    .insights-card h3 {
-      color: var(--color-primary);
-      font-size: var(--text-xl);
-      margin-top: 0;
-      margin-bottom: var(--space-5);
-      border-bottom: 1px dashed var(--border-medium);
-      padding-bottom: var(--space-3);
-      font-weight: var(--font-semibold);
-    }
-
-    .insights-card .highlight {
-      color: var(--text-strong);
-      font-weight: var(--font-semibold);
-      font-size: var(--text-lg);
-    }
-
-    .insights-card p {
-      color: var(--text-secondary);
-      font-size: var(--text-base);
-      line-height: var(--leading-relaxed);
-    }
-
-    .suggestions-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-6);
-      margin-top: var(--space-6);
-    }
-
-    .suggestion-box {
-      background: var(--surface-card);
-      border-radius: var(--radius-lg);
-      padding: var(--space-5);
-      border-left: 4px solid var(--color-primary);
-      transition: background var(--transition-base), transform var(--transition-base);
-    }
-
-    .suggestion-box:hover {
-      background: var(--surface-elevated);
-      transform: translateY(-3px);
-    }
-
-    .suggestion-box h4 {
-      color: var(--color-primary);
-      font-size: var(--text-lg);
-      margin-top: 0;
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-weight: var(--font-semibold);
-    }
-
-    .suggestion-box p {
-      color: var(--text-muted);
-      font-size: var(--text-base);
-      margin-bottom: 0;
-    }
-
-    .suggestion-box p strong {
-      color: var(--text-secondary);
-      font-weight: var(--font-semibold);
-    }
-
-    /* ---------- No data state ---------- */
-    .no-data-banner {
-      display: none;
-      align-items: center;
-      gap: var(--space-3);
-      padding: var(--space-4) var(--space-5);
-      background: var(--color-warning-soft);
-      border: 1px solid var(--border-gold);
-      border-radius: var(--radius-lg);
-      color: var(--color-gold-text);
-      font-size: var(--text-base);
-      margin-bottom: var(--space-6);
-    }
-
-    .no-data-banner.is-visible {
-      display: flex;
-    }
-
-    .no-data-banner i {
-      font-size: var(--text-lg);
-    }
-
-    /* ==========================================================================
-       RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 992px) {
-      .stats-grid, .suggestions-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .container {
-        padding: var(--space-6) var(--space-4);
-      }
-
-      .header-controls {
-        flex-direction: column;
-        gap: var(--space-4);
-        align-items: flex-start;
-      }
-
-      .month-selector {
-        width: 100%;
-        justify-content: space-between;
-      }
-
-      .month-selector h3 {
-        min-width: 0;
-        font-size: var(--text-lg);
-      }
-
-      .insights-card {
-        padding: var(--space-5);
-      }
-    }
+    .comparison-text { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 30px; padding: 4px 12px; border-radius: 99px; font-size: 13.5px; background: rgba(255,255,255,0.07); color: var(--ink-2); }
+    .comparison-text.positive { background: var(--green-soft); color: var(--green-text); }
+    .comparison-text.negative { background: var(--danger-soft); color: var(--danger-text); }
+    .no-data-banner { display: none; margin-bottom: var(--gap); }
+    .no-data-banner.is-visible { display: flex; }
+    .insights { margin-top: var(--gap); padding: 28px; }
+    .insight-lead { margin-top: 12px; font-size: clamp(20px, 1vw + 14px, 26px); font-weight: 500; letter-spacing: -0.025em; line-height: 1.3; max-width: 38ch; }
+    .insight-lead strong { font-weight: 500; color: var(--danger-text); }
+    .highlight { color: var(--accent-text); }
+    .suggestions { margin-top: 24px; }
+    .suggestion { padding: 18px 20px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2); font-size: 14.5px; }
+    .suggestion strong { color: var(--ink); font-weight: 500; }
+    .suggestion a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .suggestion-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .suggestion-label i { color: var(--accent); }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" aria-label="Primary">
-    <div>
-      <a href="dashboard.html" aria-label="PennyWise home">
-        <img src="logo.png" alt="PennyWise logo">
-      </a>
-    </div>
-    <div class="navbar-links">
-      <div class="plus-button" title="Add a goal">
-        +
-        <div class="dropdown-menu">
-          <a href="wish.html">My Wish</a>
-          <a href="aspiration.html">My Aspiration</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
         </div>
       </div>
-      <a href="dashboard.html">Home</a>
-      <a href="BudgetTrack.html">Track</a>
-      <a href="recharge.html">Recharge</a>
-      <a href="About.html">About Us</a>
-      <div class="profile-dropdown">
-        <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow" id="page-title">Monthly review</p>
+          <h1 id="current-month-display" aria-live="polite">This month</h1>
+          <p id="quick-status" class="comparison-text neutral" role="status" aria-live="polite">
+            <i class="fas fa-rotate" aria-hidden="true"></i> Loading...
+          </p>
         </div>
-        <div class="profile-menu">
-          <a href="pf.html">Profile</a>
-          <a href="Login.html" id="logoutLink">Logout</a>
+        <div class="page-actions">
+          <button class="btn btn-outline" id="prev-month-btn" type="button" aria-label="Show previous month">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>Previous
+          </button>
+          <button class="btn btn-outline" id="next-month-btn" type="button" aria-label="Show next month">
+            Next<i class="fas fa-arrow-right" aria-hidden="true"></i>
+          </button>
         </div>
-      </div>
-    </div>
-  </nav>
+      </header>
 
-  <main class="container" id="main-content">
-    <h1 id="page-title">Your Monthly Financial Review</h1>
+      <div class="enter">
+        <p class="notice no-data-banner" id="no-data-banner"><i class="fas fa-circle-info" aria-hidden="true"></i>
+          <span>No recap saved for this month. Plan a budget and record what you spend on the
+          <a href="BudgetTrack.html">Spending</a> page; the review fills in by itself.</span></p>
 
-    <div class="header-controls">
-      <div class="month-selector">
-        <button id="prev-month-btn" type="button" aria-label="Show previous month">
-          <i class="fas fa-arrow-left" aria-hidden="true"></i> Previous
-        </button>
-        <h3 id="current-month-display" aria-live="polite">Current Month</h3>
-        <button id="next-month-btn" type="button" aria-label="Show next month">
-          Next <i class="fas fa-arrow-right" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div id="quick-status" class="comparison-text neutral" role="status" aria-live="polite">
-        <i class="fas fa-sync-alt" aria-hidden="true"></i> Loading data...
-      </div>
-    </div>
+        <section class="stats" aria-label="The month in numbers">
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-arrow-trend-up" aria-hidden="true"></i>Spent</p>
+            <p class="stat-value" id="total-expense">₹0</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i>Income</p>
+            <p class="stat-value" id="total-income">₹0</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-piggy-bank" aria-hidden="true"></i>Kept (income minus spending)</p>
+            <p class="stat-value" id="net-flow">₹0</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-scale-balanced" aria-hidden="true"></i>Against budget</p>
+            <p class="stat-value" id="budget-variance">₹0</p>
+            <p class="stat-note">Green is under budget, red is over</p>
+          </div>
+        </section>
 
-    <div class="no-data-banner" id="no-data-banner">
-      <i class="fas fa-circle-info" aria-hidden="true"></i>
-      <span>No summary data found for this month. Set up your budget and record expenses on the
-        <a href="BudgetTrack.html">Track</a> page to unlock insights.</span>
-    </div>
+        <section class="card insights" aria-labelledby="insightsTitle">
+          <p class="eyebrow">What stood out in <span id="insight-month-title">this month</span></p>
+          <h2 class="insight-lead" id="insightsTitle"><span id="primary-category-insight">Your largest expense this month was
+            <span class="highlight" id="primary-category-value">...</span>.</span></h2>
+          <div class="grid-2 suggestions">
+            <div class="suggestion">
+              <p class="suggestion-label"><i class="fas fa-chart-line" aria-hidden="true"></i>How the month went</p>
+              <p id="suggestion-1">...</p>
+            </div>
+            <div class="suggestion">
+              <p class="suggestion-label"><i class="fas fa-lightbulb" aria-hidden="true"></i>For next month</p>
+              <p id="suggestion-2">...</p>
+            </div>
+          </div>
+        </section>
+      </div>
 
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div id="total-expense" class="value">₹0.00</div>
-        <div class="label">Total Spent</div>
-      </div>
-      <div class="stat-box">
-        <div id="total-income" class="value">₹0.00</div>
-        <div class="label">Total Income</div>
-      </div>
-      <div class="stat-box">
-        <div id="net-flow" class="value">₹0.00</div>
-        <div class="label">Net Flow (Savings)</div>
-      </div>
-      <div class="stat-box">
-        <div id="budget-variance" class="value">₹0.00</div>
-        <div class="label">Total Variance (Over/Under)</div>
-      </div>
-    </div>
-
-    <div class="insights-card">
-      <h3><i class="fas fa-bullseye" aria-hidden="true"></i> Key Insights for <span id="insight-month-title">This Month</span></h3>
-
-      <p id="primary-category-insight">
-        Your primary area of focus this month was the <span class="highlight" id="primary-category-value">---</span> category.
-      </p>
-
-      <div class="suggestions-grid">
-        <div class="suggestion-box">
-          <h4><i class="fas fa-chart-line" aria-hidden="true"></i> Spending Trend</h4>
-          <p id="suggestion-1">---</p>
-        </div>
-        <div class="suggestion-box">
-          <h4><i class="fas fa-lightbulb" aria-hidden="true"></i> Optimization Tip</h4>
-          <p id="suggestion-2">---</p>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <h3>About PennyWise</h3>
-        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
-        <div class="footer-social">
-          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-        </div>
-      </div>
-      <div>
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="dashboard.html">Home</a></li>
-          <li><a href="BudgetTrack.html">Track Budget</a></li>
-          <li><a href="recharge.html">Recharge</a></li>
-          <li><a href="About.html">About Us</a></li>
-          <li><a href="Login.html">Login/Signup</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Contact Us</h3>
-        <ul>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Feedback</h3>
-        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
-        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
-    </div>
-  </footer>
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
-
   <script>
     // Supabase Configuration
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
@@ -501,8 +177,9 @@
 
     // Helper to format currency
     function formatINR(v) {
-        if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return '₹0.00';
-        return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return '₹0';
+        const whole = Math.abs(v - Math.round(v)) < 0.005;
+        return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
     }
 
     // Builds a local YYYY-MM-01 string without any UTC/timezone shifting.
@@ -519,7 +196,7 @@
       const compEl = document.getElementById('quick-status');
       compEl.classList.remove('positive', 'negative', 'neutral');
       compEl.classList.add('neutral');
-      compEl.innerHTML = '<i class="fas fa-sync-alt" aria-hidden="true"></i> Calculating insights...';
+      compEl.innerHTML = '<i class="fas fa-rotate" aria-hidden="true"></i> Working out your month...';
 
       if (!userId) {
         updateUIWithNoData();
@@ -641,10 +318,10 @@
       document.getElementById('total-income').textContent = formatINR(data.total_income);
 
       netFlowEl.textContent = formatINR(data.net_flow);
-      netFlowEl.style.color = data.net_flow >= 0 ? 'var(--color-success-text)' : 'var(--color-error-text)';
+      netFlowEl.style.color = data.net_flow >= 0 ? 'var(--green-text)' : 'var(--danger-text)';
 
       varianceEl.textContent = formatINR(varianceAbsolute);
-      varianceEl.style.color = data.budget_variance >= 0 ? 'var(--color-success-text)' : 'var(--color-error-text)';
+      varianceEl.style.color = data.budget_variance >= 0 ? 'var(--green-text)' : 'var(--danger-text)';
 
       document.getElementById('no-data-banner').classList.remove('is-visible');
 
@@ -656,61 +333,52 @@
       compEl.classList.remove('positive', 'negative', 'neutral');
       if (!hasComparison) {
         compEl.classList.add('neutral');
-        compEl.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i> No record for the month before, so there is nothing to compare with yet.';
+        compEl.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i> No record for the month before, so nothing to compare with yet.';
       } else if (data.comparison_percent > 0) {
         compEl.classList.add('negative');
-        compEl.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i> Expenses up <span class="highlight">' + percent + '%</span> from last month.';
+        compEl.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i> Expenses up ' + percent + '% on the month before';
       } else if (data.comparison_percent < 0) {
         compEl.classList.add('positive');
-        compEl.innerHTML = '<i class="fas fa-arrow-down" aria-hidden="true"></i> Expenses down <span class="highlight">' + percent + '%</span>! Great Job!';
+        compEl.innerHTML = '<i class="fas fa-arrow-down" aria-hidden="true"></i> Expenses down ' + percent + '% on the month before';
       } else {
         compEl.classList.add('neutral');
-        compEl.innerHTML = 'Expenses remained consistent.';
+        compEl.innerHTML = '<i class="fas fa-equals" aria-hidden="true"></i> Expenses the same as the month before';
       }
 
       // 3. Update Insights and Suggestions (Dynamic Content Generation)
       const category = data.primary_category || 'General Spending';
 
       // Insight 1: Primary Focus
-      document.getElementById('primary-category-value').textContent = category;
-      if (data.max_overspent > 1) {
-          document.getElementById('primary-category-insight').innerHTML =
-              'Your <strong>biggest challenge</strong> this month was the <span class="highlight">' +
-              PW.escapeHtml(category) + '</span> category, where you <strong>overspent by ' +
-              formatINR(data.max_overspent) + '</strong>!';
-      } else {
-          document.getElementById('primary-category-insight').innerHTML =
-              'Your largest expense was in the <span class="highlight">' +
-              PW.escapeHtml(category) + '</span> category. Maintaining control here is key to maximizing savings.';
-      }
+      (document.getElementById('primary-category-value') || {}).textContent = category;
+      const cat = '<span class="highlight">' + PW.escapeHtml(category) + '</span>';
+      document.getElementById('primary-category-insight').innerHTML = data.max_overspent > 1
+          ? 'Your biggest problem this month was ' + cat + ', which went <strong>' + formatINR(data.max_overspent) + '</strong> over its budget.'
+          : 'Your largest expense this month was ' + cat + '.';
 
-      // Suggestion 1: Spending Trend / Budget Alert
+      // Suggestion 1: how the month went against the budget
       if (data.budget_variance < 0) {
           document.getElementById('suggestion-1').innerHTML =
-            '<strong>Budget Breach Alert:</strong> You spent <strong>' + formatINR(varianceAbsolute) +
-            '</strong> more than your total budget this month. This trend is unsustainable!';
+            '<strong>Over budget.</strong> You spent ' + formatINR(varianceAbsolute) + ' more than your total budget this month.';
       } else if (data.net_flow < 0) {
           document.getElementById('suggestion-1').innerHTML =
-            '<strong>Negative Net Flow:</strong> Your income did not cover your total expenses. Look for non-essential spending cuts immediately.';
+            '<strong>Spent more than you earned.</strong> Your expenses were higher than your income this month.';
       } else {
           document.getElementById('suggestion-1').innerHTML =
-            '<strong>Savings Momentum:</strong> You successfully kept total spending <strong>' +
-            formatINR(data.budget_variance) + '</strong> below budget. Excellent discipline!';
+            '<strong>Under budget.</strong> Total spending stayed ' + formatINR(data.budget_variance) + ' below your budget.';
       }
 
-      // Suggestion 2: Optimization Tip
+      // Suggestion 2: one thing to do next month
       if (data.max_overspent > 5) {
         document.getElementById('suggestion-2').innerHTML =
-          '<strong>Optimization Tip:</strong> Target <strong>' + PW.escapeHtml(category) +
-          '</strong> next month. Try to cut spending in this area by 10% to save <strong>' +
-          formatINR(data.max_overspent * 0.1) + '</strong>!';
+          '<strong>Bring ' + PW.escapeHtml(category) + ' back into its budget.</strong> It went ' +
+          formatINR(data.max_overspent) + ' over this month.';
       } else if (data.net_flow > 0) {
         document.getElementById('suggestion-2').innerHTML =
-          '<strong>Savings Target:</strong> Since you saved <strong>' + formatINR(netFlowAbsolute) +
-          "</strong>, consider automating a higher monthly transfer to your 'Goal Savings'.";
+          '<strong>Put the surplus to work.</strong> You kept ' + formatINR(netFlowAbsolute) +
+          '. Moving part of it into Goal Savings brings your <a href="wish.html">wishes</a> closer.';
       } else {
         document.getElementById('suggestion-2').innerHTML =
-          '<strong>Immediate Action:</strong> Set a hard weekly spending cap for the next month to regain control and rebuild your buffer.';
+          '<strong>Set a weekly limit.</strong> A fixed amount each week for flexible spending helps you rebuild a buffer.';
       }
     }
 
@@ -722,26 +390,26 @@
         document.getElementById('total-expense').textContent = formatINR(0);
         document.getElementById('total-income').textContent = formatINR(0);
         netFlowEl.textContent = formatINR(0);
-        netFlowEl.style.color = 'var(--color-gold-text)';
+        netFlowEl.style.color = 'var(--gold-text)';
         varianceEl.textContent = formatINR(0);
-        varianceEl.style.color = 'var(--color-gold-text)';
+        varianceEl.style.color = 'var(--gold-text)';
 
         document.getElementById('no-data-banner').classList.add('is-visible');
 
         const compEl = document.getElementById('quick-status');
         compEl.classList.remove('positive', 'negative');
         compEl.classList.add('neutral');
-        compEl.innerHTML = '<i class="fas fa-frown-open" aria-hidden="true"></i> No summary data found.';
+        compEl.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i> No recap for this month';
 
-        document.getElementById('primary-category-value').textContent = 'N/A';
+        (document.getElementById('primary-category-value') || {}).textContent = 'None';
         document.getElementById('primary-category-insight').textContent = isThisMonth(currentMonth)
             ? 'Nothing to review yet this month. Set up your budget and record some spending, then come back.'
             : 'No recap was saved for ' + document.getElementById('current-month-display').textContent +
               '. A recap is saved each time you open this page during that month.';
         document.getElementById('suggestion-1').innerHTML =
-            '<strong>Action Required:</strong> Visit the <a href="BudgetTrack.html">Track</a> page now to begin recording your income and expenses.';
+            '<strong>Start here.</strong> Record what you spend on the <a href="BudgetTrack.html">Spending</a> page.';
         document.getElementById('suggestion-2').textContent =
-            'Setup: Ensure your profile has your salary information and you have budget targets set up.';
+            'Check that your profile has your salary and your budget has categories.';
     }
 
     // --- Navigation Handlers (Month Switching) ---

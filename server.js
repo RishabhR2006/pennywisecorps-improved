@@ -761,7 +761,13 @@ const MOCK_DATA = {
 
 // Helper function to process search requests
 const processSearchRequest = (req, res) => {
-  const { type, location, ...queryParams } = req.query;
+  const { type: rawType, location, ...queryParams } = req.query;
+  // The explore pages send the category first ("type=car") and, for most categories, a sub-type
+  // filter under the same name ("type=suv"). Express then hands over an array, which used to make
+  // every such search fail with "Invalid category type". First value = category, second = filter.
+  const typeList = [].concat(rawType || []);
+  const type = typeList[0];
+  if (typeList[1]) queryParams.type = typeList[1];
 
   // Validate required parameters
   if (!type) {

@@ -1,391 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Create your PennyWise account to start budgeting smarter today.">
-        <title>Sign Up | PennyWise</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="css/global.css">
-        <link rel="stylesheet" href="css/components.css">
-        <style>
-            body {
-                background-color: var(--surface-deep);
-                color: var(--text-primary);
-                font-family: var(--font-sans);
-                font-size: var(--text-md);
-                font-weight: var(--font-regular);
-                line-height: var(--leading-normal);
-                display: flex;
-                min-height: 100vh;
-                margin: 0;
-                overflow-y: auto;
-            }
-
-            .left-section {
-                width: 50%;
-                padding: var(--space-10);
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                position: relative;
-                background:
-                    radial-gradient(120% 90% at 0% 50%, rgba(230, 57, 70, 0.22) 0%, rgba(230, 57, 70, 0.08) 28%, rgba(0, 0, 0, 0) 62%),
-                    linear-gradient(90deg, rgba(12, 12, 12, 0.98) 0%, rgba(12, 12, 12, 0.92) 45%, rgba(0, 0, 0, 1) 100%);
-                z-index: 1;
-            }
-
-            .left-section::after {
-                content: "";
-                position: absolute;
-                inset: 0 auto 0 0;
-                width: 1px;
-                background: linear-gradient(to bottom, transparent, rgba(255, 51, 102, 0.4), transparent);
-                pointer-events: none;
-            }
-
-            .right-section {
-                width: 50%;
-                position: relative;
-                overflow: hidden;
-            }
-
-            .right-section::after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.05) 40%, rgba(0, 0, 0, 0.35) 100%);
-                pointer-events: none;
-                z-index: 1;
-            }
-
-            #bg-video {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                position: absolute;
-                top: 0;
-                left: 0;
-            }
-
-            .container {
-                width: 100%;
-                max-width: 440px;
-                margin: 0 auto;
-                text-align: left;
-                animation: pw-slide-up var(--transition-slow) both;
-            }
-
-            .logo {
-                width: 55%;
-                max-width: 230px;
-                height: auto;
-                margin-bottom: var(--space-5);
-                filter: drop-shadow(0 0 12px rgba(230, 57, 70, 0.4));
-                transition: transform var(--transition-base), filter var(--transition-base);
-            }
-
-            .logo:hover {
-                transform: scale(1.03);
-                filter: drop-shadow(0 0 18px rgba(230, 57, 70, 0.55));
-            }
-
-            .auth-heading {
-                font-size: var(--text-3xl);
-                font-weight: var(--font-semibold);
-                color: var(--text-strong);
-                letter-spacing: var(--tracking-tight);
-                margin: 0 0 var(--space-2);
-            }
-
-            .auth-sub {
-                color: var(--text-muted);
-                font-size: var(--text-base);
-                margin-bottom: var(--space-6);
-            }
-
-            form {
-                padding: 0;
-            }
-
-            .name-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: var(--space-4);
-            }
-
-            .auth-field {
-                margin-bottom: var(--space-4);
-            }
-
-            .auth-field label {
-                display: block;
-                margin-bottom: var(--space-2);
-                font-weight: var(--font-medium);
-                font-size: var(--text-base);
-                color: var(--text-secondary);
-            }
-
-            .auth-field input {
-                width: 100%;
-                padding: var(--space-3) var(--space-4);
-                min-height: 48px;
-                margin: 0;
-                border: 1px solid var(--border-subtle);
-                border-radius: var(--radius-md);
-                background-color: rgba(255, 255, 255, 0.06);
-                color: var(--text-strong);
-                font-family: inherit;
-                font-size: var(--text-base);
-                transition: border-color var(--transition-fast), background-color var(--transition-fast),
-                    box-shadow var(--transition-fast);
-            }
-
-            .auth-field input::placeholder {
-                color: rgba(255, 255, 255, 0.42);
-                font-weight: var(--font-light);
-            }
-
-            .auth-field input:hover {
-                border-color: var(--border-medium);
-            }
-
-            .auth-field input:focus {
-                outline: none;
-                box-shadow: 0 0 0 3px var(--color-primary-focus);
-                background-color: rgba(255, 255, 255, 0.1);
-                border-color: var(--border-primary-strong);
-            }
-
-            .password-rules {
-                margin: calc(var(--space-2) * -1) 0 var(--space-4);
-                display: flex;
-                flex-wrap: wrap;
-                gap: var(--space-2) var(--space-4);
-                font-size: var(--text-sm);
-                color: var(--text-faint);
-            }
-
-            .password-rules span {
-                display: inline-flex;
-                align-items: center;
-                gap: var(--space-1);
-            }
-
-            .password-rules i {
-                color: var(--text-disabled);
-                transition: color var(--transition-fast);
-            }
-
-            .password-rules .is-met {
-                color: var(--color-success-text);
-            }
-
-            .password-rules .is-met i {
-                color: var(--color-success);
-            }
-
-            .button-container {
-                display: flex;
-                gap: var(--space-4);
-                margin-top: var(--space-6);
-            }
-
-            button {
-                flex: 1;
-                padding: var(--space-3) var(--space-5);
-                min-height: 48px;
-                border: none;
-                border-radius: var(--radius-md);
-                color: #ffffff;
-                cursor: pointer;
-                font-size: var(--text-md);
-                font-weight: var(--font-semibold);
-                font-family: inherit;
-                letter-spacing: var(--tracking-wide);
-                transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-                    background var(--transition-fast);
-            }
-
-            .signup-btn {
-                background: linear-gradient(135deg, var(--color-primary), var(--color-primary-deep));
-                box-shadow: var(--shadow-primary-sm);
-            }
-
-            .signup-btn:hover {
-                background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary));
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-primary-md);
-            }
-
-            .signup-btn:active {
-                transform: translateY(0) scale(0.985);
-            }
-
-            .login-btn {
-                background: linear-gradient(135deg, rgba(30, 30, 30, 0.95), rgba(60, 60, 60, 0.95));
-                border: 1px solid var(--border-medium);
-            }
-
-            .login-btn:hover {
-                background: linear-gradient(135deg, rgba(50, 50, 50, 1), rgba(84, 84, 84, 1));
-                transform: translateY(-2px);
-                box-shadow: var(--shadow-md);
-            }
-
-            .login-btn:active {
-                transform: translateY(0) scale(0.985);
-            }
-
-            #signupMessage {
-                margin-top: var(--space-5);
-                font-size: var(--text-base);
-                font-weight: var(--font-medium);
-                padding: var(--space-3) var(--space-4);
-                border-radius: var(--radius-md);
-                text-align: center;
-                display: none;
-                animation: pw-slide-up var(--transition-base) both;
-            }
-
-            .auth-footer {
-                margin-top: var(--space-6);
-                padding-top: var(--space-5);
-                border-top: 1px solid var(--border-subtle);
-                text-align: center;
-                color: var(--text-faint);
-                font-size: var(--text-sm);
-            }
-
-            @media (max-width: 992px) {
-                body {
-                    overflow-y: auto;
-                }
-
-                .left-section {
-                    width: 100%;
-                    padding: var(--space-8) var(--space-5);
-                    min-height: 100vh;
-                    background:
-                        radial-gradient(120% 70% at 0% 0%, rgba(230, 57, 70, 0.22) 0%, rgba(0, 0, 0, 0) 65%),
-                        linear-gradient(180deg, #0c0c0c 0%, #000000 100%);
-                }
-
-                .left-section::after {
-                    display: none;
-                }
-
-                .right-section {
-                    display: none;
-                }
-            }
-
-            @media (max-width: 768px) {
-                .left-section {
-                    padding: var(--space-6) var(--space-4);
-                }
-
-                .logo {
-                    width: 62%;
-                    margin-bottom: var(--space-4);
-                }
-
-                .auth-heading {
-                    font-size: var(--text-2xl);
-                }
-
-                .name-row {
-                    grid-template-columns: 1fr;
-                    gap: 0;
-                }
-
-                .button-container {
-                    flex-direction: column;
-                    gap: var(--space-3);
-                }
-            }
-        </style>
-      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
-    </head>
-    <body>
-        <div class="left-section">
-            <div class="container">
-                <header>
-                    <img src="logo.png" alt="PennyWise logo" class="logo">
-                </header>
-
-                <h1 class="auth-heading">Create your account</h1>
-                <p class="auth-sub">Start budgeting smarter in less than a minute.</p>
-
-                <form id="signupForm" novalidate>
-                    <div class="name-row">
-                        <div class="auth-field pw-field">
-                            <label for="first">First Name</label>
-                            <input type="text" id="first" name="first" placeholder="First name" required
-                                   autocomplete="given-name"
-                                   data-pw-required="true" data-pw-message="First name is required.">
-                            <span class="pw-error-text" id="first-error"></span>
-                        </div>
-
-                        <div class="auth-field pw-field">
-                            <label for="last">Last Name</label>
-                            <input type="text" id="last" name="last" placeholder="Last name" required
-                                   autocomplete="family-name"
-                                   data-pw-required="true" data-pw-message="Last name is required.">
-                            <span class="pw-error-text" id="last-error"></span>
-                        </div>
-                    </div>
-
-                    <div class="auth-field pw-field">
-                        <label for="username">Username</label>
-                        <input type="text" id="username" name="username" placeholder="Choose a username" required
-                               autocomplete="username" autocapitalize="none" spellcheck="false"
-                               data-pw-required="true" data-pw-message="Username is required."
-                               data-pw-pattern="[A-Za-z0-9._-]{3,30}" maxlength="30"
-                               data-pw-pattern-message="3-30 characters: letters, numbers, dot, dash or underscore.">
-                        <span class="pw-error-text" id="username-error"></span>
-                    </div>
-
-                    <div class="auth-field pw-field">
-                        <label for="password">Password</label>
-                        <div class="pw-password">
-                            <input type="password" id="password" name="password" placeholder="Create a password" required
-                                   autocomplete="new-password"
-                                   data-pw-required="true" data-pw-message="Password is required.">
-                        </div>
-                        <div class="password-rules" id="passwordRules" aria-live="polite">
-                            <span data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i> 8+ characters</span>
-                            <span data-rule="case"><i class="fas fa-circle" aria-hidden="true"></i> Upper & lowercase</span>
-                            <span data-rule="number"><i class="fas fa-circle" aria-hidden="true"></i> A number</span>
-                        </div>
-                        <span class="pw-error-text" id="password-error"></span>
-                    </div>
-
-                    <div class="button-container">
-                        <button type="submit" class="signup-btn" id="signupBtn">Sign Up</button>
-                        <button type="button" class="login-btn" id="loginBtn">Login</button>
-                    </div>
-
-                    <p id="signupMessage" role="status" aria-live="polite"></p>
-                </form>
-
-                <p class="auth-footer">Your data stays private and secure with Supabase authentication.</p>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create an account | PennyWise</title>
+  <meta name="description" content="Create a PennyWise account to plan your monthly budget, bills and savings goals.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .link-btn { border: 0; padding: 0; font: inherit; cursor: pointer; background-color: transparent; }
+    .auth-switch { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+    .auth-form .btn-primary { margin-top: 6px; }
+    .password-rules { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+    .password-rules span { display: inline-flex; align-items: center; gap: 6px; transition: color var(--fast); }
+    .password-rules i { font-size: 8px; }
+    .password-rules .fa-check-circle { font-size: 12px; }
+    .password-rules span.is-met { color: var(--green-text); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="auth">
+    <main class="auth-panel" id="main-content">
+      <a class="brand" href="Login.html" aria-label="PennyWise"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:32px;width:auto"></a>
+      <div class="auth-body enter">
+        <h1>Create your account</h1>
+        <p class="lede">A username and password is all it takes. Your salary and budget come next.</p>
+        <form id="signupForm" class="auth-form" novalidate>
+          <div class="form-grid two">
+            <div class="pw-field">
+              <label for="first">First name</label>
+              <input type="text" id="first" name="first" required autocomplete="given-name" maxlength="40"
+                     data-pw-required="true" data-pw-message="Enter your first name.">
+              <span class="pw-error-text" id="first-error"></span>
             </div>
-        </div>
-
-        <div class="right-section">
-            <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="img/login-poster.jpg">
-                <source src="time.mp4" type="video/mp4">
-                Your browser does not support the video tag.
-            </video>
-        </div>
+            <div class="pw-field">
+              <label for="last">Last name</label>
+              <input type="text" id="last" name="last" required autocomplete="family-name" maxlength="40"
+                     data-pw-required="true" data-pw-message="Enter your last name.">
+              <span class="pw-error-text" id="last-error"></span>
+            </div>
+          </div>
+          <div class="pw-field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="For example: riya.k" required
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   data-pw-required="true" data-pw-message="Choose a username."
+                   data-pw-pattern="[A-Za-z0-9._-]{3,30}" maxlength="30"
+                   data-pw-pattern-message="3 to 30 characters: letters, numbers, dot, dash or underscore.">
+            <span class="pw-error-text" id="username-error"></span>
+          </div>
+          <div class="pw-field">
+            <label for="password">Password</label>
+            <div class="pw-password">
+              <input type="password" id="password" name="password" required autocomplete="new-password"
+                     data-pw-required="true" data-pw-message="Create a password.">
+            </div>
+            <div class="password-rules" id="passwordRules" aria-live="polite">
+              <span data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i>8 or more characters</span>
+              <span data-rule="case"><i class="fas fa-circle" aria-hidden="true"></i>Upper and lower case</span>
+              <span data-rule="number"><i class="fas fa-circle" aria-hidden="true"></i>A number</span>
+            </div>
+            <span class="pw-error-text" id="password-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="signupBtn">Create account</button>
+          <p id="signupMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-switch">Already have an account? <button type="button" class="link link-btn" id="loginBtn">Log in</button></p>
+      </div>
+      <p class="auth-note">Sign-in is handled by Supabase. Each account can only read its own budget data.</p>
+    </main>
+  <div class="auth-media" aria-hidden="true">
+    <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="img/login-poster.jpg">
+      <source src="time.mp4" type="video/mp4">
+    </video>
+  </div>
+  </div>
 
         <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
         <script src="js/config.js"></script>
         <script src="js/pw-ui.js"></script>
-
 <script>
   const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
   const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -435,17 +134,9 @@
   }
 
   function showMessage(text, kind) {
-    signupMessage.innerText = text;
-    signupMessage.style.display = "block";
-    if (kind === "error") {
-      signupMessage.style.color = "#ff8a85";
-      signupMessage.style.background = "rgba(217, 83, 79, 0.12)";
-      signupMessage.style.border = "1px solid rgba(217, 83, 79, 0.32)";
-    } else {
-      signupMessage.style.color = "#7ee787";
-      signupMessage.style.background = "rgba(76, 175, 80, 0.12)";
-      signupMessage.style.border = "1px solid rgba(76, 175, 80, 0.32)";
-    }
+    signupMessage.textContent = text;
+    signupMessage.style.display = "";
+    signupMessage.className = "form-message notice " + (kind === "error" ? "is-danger" : "is-good");
   }
 
   document.getElementById("signupForm").addEventListener("submit", async (event) => {
@@ -533,13 +224,11 @@
     }
 
     PW.setLoading(signupBtn, false);
-    showMessage("Account created! Taking you to your profile...", "success");
-    PW.toastSuccess("Welcome to PennyWise! Setting up your profile...");
-
+    showMessage("Account created. Opening your profile...", "success");
+    
     // 4) Redirect
     setTimeout(function () { window.location.href = "profile.html"; }, 900);
   });
 </script>
-
-    </body>
+</body>
 </html>

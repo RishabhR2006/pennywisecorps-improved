@@ -3,449 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Compare Indian streaming subscriptions and see what your monthly media spend really costs.">
-  <title>Media Bills | PennyWise</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/global.css">
-  <link rel="stylesheet" href="css/components.css">
-
+  <title>Streaming plans | PennyWise</title>
+  <meta name="description" content="Compare Indian streaming subscriptions and see what streaming costs you each month.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" href="img/wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
   <style>
-    /* ==========================================================================
-       MEDIA BILLS (OTT) — page-specific styles.
-       Shared navbar / footer / button / card primitives live in components.css.
-       ========================================================================== */
-    body {
-      margin: 0;
-      background-color: var(--surface-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      padding: 0;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1000px;
-      margin: var(--space-10) auto;
-      padding: var(--space-8);
-      background: linear-gradient(150deg, var(--surface-card) 0%, #141414 100%);
-      border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-lg);
-      border: 1px solid var(--border-subtle);
-    }
-
-    h1 {
-      text-align: center;
-      color: var(--color-primary);
-      font-size: clamp(2rem, 5vw, 2.75rem);
-      margin-bottom: var(--space-2);
-      font-weight: var(--font-semibold);
-      letter-spacing: var(--tracking-tight);
-      animation: pw-slide-up var(--transition-slow) both;
-    }
-
-    .tagline {
-      text-align: center;
-      font-size: clamp(0.95rem, 2vw, 1.2rem);
-      color: var(--text-muted);
-      margin-bottom: var(--space-8);
-      font-style: italic;
-      animation: pw-slide-up var(--transition-slow) 80ms both;
-    }
-
-    /* ---------- Filters ---------- */
-    .filter-container {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: var(--space-6);
-      flex-wrap: wrap;
-      gap: var(--space-4);
-    }
-
-    .filter-container h2 {
-      margin: 0;
-      color: var(--color-primary);
-      font-weight: var(--font-semibold);
-      font-size: var(--text-lg);
-    }
-
-    .sort-group {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-
-    .sort-group label {
-      font-weight: var(--font-medium);
-      color: var(--text-secondary);
-      font-size: var(--text-sm);
-    }
-
-    .sort-group select {
-      padding: var(--space-2) var(--space-3);
-      border-radius: var(--radius-md);
-      background-color: var(--surface-input);
-      color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      font-family: inherit;
-      font-size: var(--text-sm);
-      min-height: 40px;
-      cursor: pointer;
-    }
-
-    .sort-group select:focus {
-      outline: none;
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px var(--color-primary-focus);
-    }
-
-    /* ---------- Media grid ---------- */
-    .media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: var(--space-5);
-      margin-top: var(--space-6);
-    }
-
-    .media-card {
-      background: linear-gradient(160deg, var(--surface-elevated) 0%, #191919 100%);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      transition: transform var(--transition-base), box-shadow var(--transition-base),
-        border-color var(--transition-base);
-      border-left: 4px solid var(--color-primary);
-      border-top: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    .media-card:hover {
-      transform: translateY(-5px);
-      box-shadow: var(--shadow-lg);
-      border-color: var(--border-primary);
-    }
-
-    .media-logo {
-      width: 100%;
-      height: 150px;
-      object-fit: contain;
-      background-color: #000;
-      padding: var(--space-5);
-    }
-
-    .media-logo.is-broken {
-      display: none;
-    }
-
-    .media-details {
-      padding: var(--space-5);
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .media-name {
-      font-size: var(--text-lg);
-      font-weight: var(--font-semibold);
-      margin-bottom: var(--space-2);
-      color: var(--text-primary);
-    }
-
-    .media-price {
-      font-size: var(--text-xl);
-      font-weight: var(--font-bold);
-      color: var(--color-success-text);
-      margin-bottom: var(--space-3);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .media-plan {
-      font-size: var(--text-sm);
-      color: var(--text-muted);
-      margin-bottom: var(--space-5);
-      flex-grow: 1;
-      line-height: var(--leading-relaxed);
-    }
-
-    .media-plan .pw-badge {
-      margin-bottom: var(--space-2);
-    }
-
-    .media-btn-container {
-      margin-top: auto;
-    }
-
-    .media-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-2);
-      width: 100%;
-      padding: var(--space-3);
-      background: var(--color-info);
-      color: #ffffff;
-      text-align: center;
-      text-decoration: none;
-      border-radius: var(--radius-md);
-      font-weight: var(--font-semibold);
-      transition: all var(--transition-fast);
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: var(--text-base);
-      min-height: var(--touch-target);
-    }
-
-    .media-btn:hover {
-      background: #0b7dda;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(33, 150, 243, 0.3);
-    }
-
-    /* ---------- Total section ---------- */
-    .media-plan-label {
-      display: block;
-      font-size: var(--text-xs, 0.75rem);
-      color: var(--text-faint);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .media-plan-select {
-      width: 100%;
-      min-height: 40px;
-      padding: 6px 10px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-      background: var(--surface-sunken, #151515);
-      color: inherit;
-      font: inherit;
-      font-size: var(--text-sm);
-    }
-
-    .total-section {
-      margin-top: var(--space-8);
-      padding: var(--space-6);
-      background: var(--surface-sunken);
-      border: 1px solid var(--border-primary);
-      border-radius: var(--radius-xl);
-      text-align: center;
-      animation: pw-slide-up var(--transition-base) both;
-    }
-
-    .total-section h2 {
-      margin: 0;
-      font-size: var(--text-base);
-      font-weight: var(--font-medium);
-      color: var(--text-secondary);
-      letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
-    }
-
-    .total-amount {
-      font-size: clamp(2rem, 6vw, 2.75rem);
-      color: var(--color-primary);
-      font-weight: var(--font-bold);
-      margin-top: var(--space-2);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .total-note {
-      font-size: var(--text-sm);
-      color: var(--text-faint);
-      margin-top: var(--space-1);
-    }
-
-    /* ---------- Empty state ---------- */
-    .media-empty {
-      display: none;
-      text-align: center;
-      padding: var(--space-10) var(--space-6);
-      background: var(--surface-sunken);
-      border: 1px dashed var(--border-medium);
-      border-radius: var(--radius-lg);
-      animation: pw-scale-in var(--transition-base) both;
-    }
-
+    .sort-group { align-items: center; }
+    .sort-group select { width: auto; min-width: 200px; }
+    .total-section { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: var(--gap); }
+    .total-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 10px; }
+    .total-amount { font-size: clamp(34px, 2vw + 22px, 48px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+    .total-note { color: var(--muted); font-size: 14.5px; }
+    .media-empty { display: none; }
     .media-empty.is-visible { display: block; }
-
-    .media-empty i {
-      font-size: 2.5rem;
-      color: var(--color-primary);
-      opacity: 0.65;
-      margin-bottom: var(--space-3);
-      display: block;
-    }
-
-    .media-empty h3 {
-      color: var(--text-primary);
-      font-size: var(--text-xl);
-      margin-bottom: var(--space-2);
-    }
-
-    .media-empty p {
-      color: var(--text-muted);
-      font-size: var(--text-base);
-    }
-
-    /* ---------- Loading ---------- */
-    .pw-row-loader {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-3);
-      padding: var(--space-10);
-      color: var(--text-muted);
-      font-size: var(--text-base);
-    }
-
-    .pw-row-loader .spinner {
-      border: 3px solid var(--border-medium);
-      border-radius: 50%;
-      border-top-color: var(--color-primary);
-      width: 22px;
-      height: 22px;
-      animation: pw-spin 0.75s linear infinite;
-    }
-
-    /* ==========================================================================
-       RESPONSIVE
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .container {
-        margin: var(--space-6) auto;
-        padding: var(--space-5) var(--space-4);
-      }
-
-      .filter-container {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .media-grid {
-        grid-template-columns: 1fr;
-        gap: var(--space-4);
-      }
-    }
+    .media-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .media-card { display: flex; flex-direction: column; gap: 18px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); transition: border-color var(--fast), transform var(--fast) var(--ease); }
+    .media-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+    .media-card.is-picked { border-color: var(--accent-line); }
+    .media-top { display: flex; align-items: center; gap: 14px; }
+    .media-logo-tile { width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; background: #f8f9fa; }
+    .media-logo-tile.is-initial { background: var(--surface-3); color: var(--ink); font-size: 22px; font-weight: 600; }
+    .media-logo { width: 30px; height: 30px; object-fit: contain; }
+    .media-logo.is-broken { display: none; }
+    .media-name { font-size: 16.5px; font-weight: 500; }
+    .media-price { color: var(--muted); font-size: 13.5px; margin-top: 2px; }
+    .media-btn-container:empty { display: none; }
+    .media-btn-container { margin-top: auto; }
+    .media-btn { padding-left: 0; color: var(--ink-2); }
+    .media-btn:hover { background: transparent; color: var(--accent-text); }
   </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" referrerpolicy="no-referrer">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <!-- Navigation Bar -->
-  <nav class="navbar" aria-label="Primary">
-    <div>
-      <a href="dashboard.html" aria-label="PennyWise home">
-        <img src="logo.png" alt="PennyWise logo">
-      </a>
-    </div>
-    <div class="navbar-links">
-      <div class="plus-button" title="Add a goal">
-        +
-        <div class="dropdown-menu">
-          <a href="wish.html">My Wish</a>
-          <a href="aspiration.html">My Aspiration</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96" style="height:28px;width:auto"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
         </div>
       </div>
-      <a href="dashboard.html">Home</a>
-      <a href="BudgetTrack.html">Track</a>
-      <a href="recharge.html">Recharge</a>
-      <a href="About.html">About Us</a>
-      <div class="profile-dropdown">
-        <div class="profile-pic-container">
-          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="Your profile">
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Pay</p>
+          <h1>Streaming plans</h1>
+          <p class="lede">Compare Indian streaming services and choose the plan you pay for. The total shows what streaming costs you each month.</p>
         </div>
-        <div class="profile-menu">
-          <a href="pf.html">Profile</a>
-          <a href="Login.html" id="logoutLink">Logout</a>
+        <div class="page-actions sort-group">
+          <label for="sort-by" class="muted">Sort</label>
+          <select id="sort-by">
+            <option value="price-asc">Cheapest first</option>
+            <option value="price-desc">Most expensive first</option>
+            <option value="name-asc">Name, A to Z</option>
+            <option value="name-desc">Name, Z to A</option>
+          </select>
         </div>
-      </div>
-    </div>
-  </nav>
+      </header>
 
-  <main class="container" id="main-content">
-    <h1>Media Bills</h1>
-    <div class="tagline">Manage your entertainment subscriptions in one place</div>
+      <div class="enter">
+        <section class="card total-section" aria-labelledby="totalTitle">
+          <div>
+            <h2 class="eyebrow" id="totalTitle">You pay for streaming</h2>
+            <p class="total-line"><span class="total-amount num" id="total-amount">₹0</span>
+              <span class="total-note" id="total-note">Choose the plan you pay for on each service below.</span></p>
+          </div>
+          <a class="btn btn-outline" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Add as a bill</a>
+        </section>
 
-    <div class="filter-container">
-      <h2>Indian Streaming Services</h2>
-      <div class="sort-group">
-        <label for="sort-by">Sort by:</label>
-        <select id="sort-by">
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="name-asc">Name: A to Z</option>
-          <option value="name-desc">Name: Z to A</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="pw-row-loader" id="rowLoader" hidden>
-      <div class="spinner"></div>
-      <span>Loading streaming services...</span>
-    </div>
-
-    <div class="media-empty" id="mediaEmpty">
-      <i class="fas fa-tv" aria-hidden="true"></i>
-      <h3>No subscriptions available</h3>
-      <p>We couldn't load any streaming services right now. Please try again shortly.</p>
-    </div>
-
-    <div class="media-grid" id="media-grid"></div>
-
-    <div class="total-section">
-      <h2>Your Monthly Media Expenses</h2>
-      <div class="total-amount" id="total-amount">₹0</div>
-      <div class="total-note" id="total-note">Pick the plan you pay for on each service to add it up.</div>
-    </div>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-grid">
-      <div>
-        <h3>About PennyWise</h3>
-        <p>Your personal financial companion helping you track expenses, manage budgets, and achieve your financial goals.</p>
-        <div class="footer-social">
-          <a href="https://x.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-          <a href="https://www.instagram.com/pennywisecorps" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+        <div class="pw-row-loader" id="rowLoader" hidden>
+          <span class="pw-spinner" aria-hidden="true"></span><span>Loading streaming services...</span>
         </div>
+        <div class="pw-empty media-empty card" id="mediaEmpty">
+          <div class="pw-empty-icon"><i class="fas fa-tv" aria-hidden="true"></i></div>
+          <h3>No services to show</h3>
+          <p>Streaming services could not be loaded right now. Try again in a minute.</p>
+        </div>
+        <div class="media-grid" id="media-grid"></div>
       </div>
-      <div>
-        <h3>Quick Links</h3>
-        <ul>
-          <li><a href="dashboard.html">Home</a></li>
-          <li><a href="BudgetTrack.html">Track Budget</a></li>
-          <li><a href="recharge.html">Recharge</a></li>
-          <li><a href="About.html">About Us</a></li>
-          <li><a href="Login.html">Login/Signup</a></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Contact Us</h3>
-        <ul>
-          <li><span class="footer-contact"><i class="fas fa-envelope" aria-hidden="true"></i><a href="mailto:pennywisecorps@gmail.com">pennywisecorps@<wbr>gmail.com</a></span></li>
-        </ul>
-      </div>
-      <div>
-        <h3>Feedback</h3>
-        <p>Spotted a bug or have an idea for PennyWise? Send us a note.</p>
-        <a class="btn btn-primary footer-mail-btn" href="mailto:pennywisecorps@gmail.com?subject=PennyWise%20feedback"><i class="fas fa-envelope" aria-hidden="true"></i> Email us</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; <span data-pw-year>2026</span> PennyWise. All Rights Reserved.</p>
-    </div>
-  </footer>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
 
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
-
   <script>
     // Supabase Configuration (Centralized)
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
@@ -462,6 +135,14 @@
     // Format number to Indian place value system
     function formatINR(value) {
       return '₹' + Number(value).toLocaleString('en-IN');
+    }
+
+    // Real logos for services the database has no logo for (SVG Logos, CC0). Others get their initial.
+    const BRAND_ICONS = { 'netflix': 'img/brands/netflix.svg', 'youtube': 'img/brands/youtube.svg' };
+    function brandIcon(name) {
+      const key = String(name || '').toLowerCase();
+      const hit = Object.keys(BRAND_ICONS).find(function (k) { return key.indexOf(k) === 0; });
+      return hit ? BRAND_ICONS[hit] : '';
     }
 
     // Plans are stored as a JSONB array; guard against missing/empty values.
@@ -539,8 +220,8 @@
         });
         document.getElementById('total-amount').textContent = formatINR(total);
         document.getElementById('total-note').textContent = count
-            ? 'Across ' + count + ' service' + (count === 1 ? '' : 's') + ' you pay for.'
-            : 'Pick the plan you pay for on each service to add it up.';
+            ? 'a month, across ' + count + ' service' + (count === 1 ? '' : 's')
+            : 'Choose the plan you pay for on each service below.';
     }
 
     // Display media cards
@@ -564,11 +245,10 @@
 
             const card = document.createElement('div');
             card.className = 'media-card';
-            card.style.animationDelay = (index * 60) + 'ms';
-
-            const logoHtml = logoUrl
-              ? `<img src="${PW.escapeHtml(logoUrl)}" alt="${PW.escapeHtml(service.name)} logo" class="media-logo" loading="lazy" onerror="this.classList.add('is-broken')">`
-              : '';
+            const iconSrc = logoUrl || brandIcon(service.name);
+            const logoHtml = iconSrc
+              ? `<span class="media-logo-tile"><img src="${PW.escapeHtml(iconSrc)}" alt="" class="media-logo" loading="lazy" onerror="this.classList.add('is-broken')"></span>`
+              : `<span class="media-logo-tile is-initial" aria-hidden="true">${PW.escapeHtml(String(service.name || '?').charAt(0))}</span>`;
 
             const plans = plansOf(service);
             const selectId = 'plan-' + index;
@@ -583,27 +263,32 @@
                  </select>`
               : '<span class="pw-badge pw-badge-neutral">No plans listed</span>';
 
+            card.classList.toggle('is-picked', !!picks[service.name]);
             card.innerHTML = `
-                ${logoHtml}
-                <div class="media-details">
-                    <div class="media-name">${PW.escapeHtml(service.name || '')}</div>
-                    <div class="media-price">${price !== null ? 'from ' + formatINR(price) + '/mo' : '—'}</div>
-                    <div class="media-plan">${planHtml}</div>
-                    <div class="media-btn-container">
-                        ${linkUrl
-                          ? `<a href="${PW.escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="media-btn">
-                                <i class="fas fa-external-link-alt" aria-hidden="true"></i> View Plans
-                             </a>`
-                          : '<button type="button" class="media-btn" disabled>Plans unavailable</button>'}
+                <div class="media-top">
+                    ${logoHtml}
+                    <div class="media-details">
+                        <h3 class="media-name">${PW.escapeHtml(service.name || '')}</h3>
+                        <p class="media-price">${price !== null ? 'From ' + formatINR(price) + ' a month' : 'No price listed'}</p>
                     </div>
                 </div>
+                <div class="media-plan pw-field">${planHtml}</div>
+                <div class="media-btn-container">
+                    ${linkUrl
+                      ? `<a href="${PW.escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm media-btn">
+                            See all plans <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                         </a>`
+                      : ''}
+                </div>
             `;
+
             const select = card.querySelector('.media-plan-select');
             if (select) {
                 select.addEventListener('change', function () {
                     const current = loadPicks();
                     if (select.value) current[service.name] = select.value; else delete current[service.name];
                     savePicks(current);
+                    card.classList.toggle('is-picked', !!select.value);
                     updateTotal();
                 });
             }

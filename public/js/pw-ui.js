@@ -253,7 +253,9 @@
      Mark the current page in the navigation
      ------------------------------------------------------------------ */
   PW.markCurrentNav = function () {
-    var path = window.location.pathname.split("/").pop() || "dashboard.html";
+    // A page can name the menu item it belongs to (the Explore pages belong to Wishes and Goals).
+    var path = (document.body && document.body.getAttribute("data-nav")) ||
+      window.location.pathname.split("/").pop() || "dashboard.html";
     PW.qsa(".navbar a[href]").forEach(function (a) {
       var href = a.getAttribute("href");
       if (!href) return;
@@ -316,6 +318,8 @@
       });
 
       controls.forEach(function (control) {
+        // Tick boxes and radio buttons sit in their own rows; they get no field wrapper or error line.
+        if (control.type === "checkbox" || control.type === "radio") return;
         if (!control.dataset.pwMessage && control.hasAttribute("required")) {
           control.dataset.pwMessage = control.getAttribute("data-pw-label")
             ? control.getAttribute("data-pw-label") + " is required."
@@ -339,7 +343,12 @@
       form.addEventListener(
         "blur",
         function (e) {
-          if (e.target.matches("input, select, textarea")) PW.validateControl(e.target);
+          if (!e.target.matches("input, select, textarea")) return;
+          // Leaving an empty, untouched field is not an error yet (submit still checks it). Without this,
+          // a form cleared after saving showed "required" errors as soon as you clicked anywhere else,
+          // and the error vanishing on the next click made the buttons below jump away from the pointer.
+          var t = e.target.closest(".pw-field");
+          if ((e.target.value || "").trim() || (t && t.classList.contains("has-error"))) PW.validateControl(e.target);
         },
         true
       );
@@ -414,6 +423,20 @@
     if (errEl) errEl.textContent = message;
 
     return !message;
+  };
+
+  /* Clear error and success marks from every field inside root (after a form is reset or refilled). */
+  PW.resetValidation = function (root) {
+    PW.qsa("input, select, textarea", root || document).forEach(function (control) {
+      var wrap = control.closest(".pw-field");
+      if (wrap) {
+        wrap.classList.remove("has-error", "has-success");
+        var errEl = wrap.querySelector(".pw-error-text");
+        if (errEl) errEl.textContent = "";
+      }
+      control.classList.remove("is-invalid", "is-valid");
+      control.removeAttribute("aria-invalid");
+    });
   };
 
   /* ------------------------------------------------------------------
@@ -707,9 +730,11 @@
      Scroll-reveal for cards (subtle, respects reduced motion)
      ------------------------------------------------------------------ */
   PW.observeReveal = function (selector) {
+    // Content no longer fades in on scroll: everything is shown at once.
+    PW.qsa(selector || ".pw-reveal").forEach(function (el) { el.classList.add("pw-revealed"); });
+    return;
     var elements = PW.qsa(selector || ".pw-reveal");
     if (!elements.length) return;
-
     var reduced = window.matchMedia
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false;
@@ -740,8 +765,45 @@
   /* ------------------------------------------------------------------
      Bootstrap — run all safe enhancements
      ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------
+     App shell: the phone menu (the sidebar becomes a full-screen menu)
+     and signing out from any page
+     ------------------------------------------------------------------ */
+  PW.initShell = function () {
+    var app = document.querySelector(".app");
+    var btn = document.querySelector(".menu-btn");
+    if (app && btn) {
+      var setOpen = function (open) {
+        app.classList.toggle("nav-open", open);
+        document.body.classList.toggle("nav-locked", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      btn.addEventListener("click", function () { setOpen(!app.classList.contains("nav-open")); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && app.classList.contains("nav-open")) { setOpen(false); btn.focus(); }
+      });
+      PW.qsa(".app-nav a").forEach(function (a) { a.addEventListener("click", function () { setOpen(false); }); });
+      window.addEventListener("resize", function () { if (window.innerWidth >= 1024) setOpen(false); });
+    }
+  };
+
+  /* Chart.js: the app's type and quiet grid lines (charts load before this file) */
+  PW.chartTheme = {
+    font: "'Familjen Grotesk', system-ui, sans-serif",
+    ink: "#f8f9fa", ink2: "#c9cdd2", muted: "#8f949a", grid: "rgba(255,255,255,0.06)",
+    accent: "#ff3366", accentSoft: "rgba(255,51,102,0.35)", gold: "#ffd700", green: "#4caf50",
+    cyan: "#4cc9f0", orange: "#ff8a3d", slate: "#6b7280", surface: "#161616",
+    series: ["#ff3366", "#ffd700", "#4cc9f0", "#4caf50", "#ff8a3d", "#f8f9fa", "#9aa0a6", "#c2185b"]
+  };
+  if (window.Chart && window.Chart.defaults) {
+    window.Chart.defaults.font.family = PW.chartTheme.font;
+    window.Chart.defaults.color = PW.chartTheme.muted;
+    window.Chart.defaults.borderColor = PW.chartTheme.grid;
+  }
+
   PW.ready(function () {
     PW.qsa("[data-pw-year]").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
+    PW.initShell();
     PW.enhanceNavbar();
     PW.markCurrentNav();
     PW.enhancePasswordFields();
