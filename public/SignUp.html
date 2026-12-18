@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create an account | PennyWise</title>
+  <title>Sign up | PennyWise</title>
   <meta name="description" content="Create a PennyWise account to plan your monthly budget, bills and savings goals.">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" href="img/wordmark.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <style>
@@ -68,7 +70,7 @@
             </div>
             <span class="pw-error-text" id="password-error"></span>
           </div>
-          <button type="submit" class="btn btn-primary btn-lg btn-block" id="signupBtn">Create account</button>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="signupBtn" data-magnetic>Create account</button>
           <p id="signupMessage" class="form-message" role="status" aria-live="polite"></p>
         </form>
         <p class="auth-switch">Already have an account? <button type="button" class="link link-btn" id="loginBtn">Log in</button></p>
@@ -76,15 +78,19 @@
       <p class="auth-note">Sign-in is handled by Supabase. Each account can only read its own budget data.</p>
     </main>
   <div class="auth-media" aria-hidden="true">
-    <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="img/login-poster.jpg">
-      <source src="time.mp4" type="video/mp4">
-    </video>
+    <img src="img/login-poster.jpg" alt="" width="960" height="540" decoding="async">
+    <div class="auth-media-copy">
+      <p>Start with your salary. <em>We do the maths.</em></p>
+      <p>Move your mouse through the wordmark. Click to scatter it.</p>
+    </div>
   </div>
   </div>
 
         <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
         <script src="js/config.js"></script>
         <script src="js/pw-ui.js"></script>
+        <script src="js/pw-craft.js"></script>
+        <script src="js/pw-signature.js" defer></script>
 <script>
   const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
   const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -223,7 +229,7 @@
       return;
     }
 
-    PW.setLoading(signupBtn, false);
+    PW.setDone(signupBtn, "Account created", 3000);
     showMessage("Account created. Opening your profile...", "success");
     
     // 4) Redirect

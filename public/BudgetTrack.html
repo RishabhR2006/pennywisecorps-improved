@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Track spending | PennyWise</title>
+  <title>Spending | PennyWise</title>
   <meta name="description" content="Record what you spend and see how much each budget category has left this month.">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" href="img/wordmark.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
@@ -149,6 +151,7 @@
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
 <script>
     // Supabase Configuration
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
@@ -171,7 +174,7 @@
       spent: '#ff3366',
       spentHover: '#ff5c85',
       grid: 'rgba(255,255,255,0.06)',
-      tick: '#8f949a'
+      tick: '#9a918e'
     };
 
     // Helper functions for UI
@@ -238,7 +241,7 @@
     async function init() {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
-            window.location.href = "Login.html";
+            PW.toLogin();
             return;
         }
         userId = user.id;
@@ -527,7 +530,7 @@
                     labels: {
                         color: "#c9cdd2",
                         font: {
-                        family: "'Familjen Grotesk', sans-serif",
+                        family: "'Geist', sans-serif",
                         size: 13,
                         weight: '500'
                         },
@@ -548,12 +551,12 @@
                     displayColors: true,
                     usePointStyle: true,
                     titleFont: {
-                        family: "'Familjen Grotesk', sans-serif",
+                        family: "'Geist', sans-serif",
                         size: 14,
                         weight: '600'
                     },
                     bodyFont: {
-                        family: "'Familjen Grotesk', sans-serif",
+                        family: "'Geist', sans-serif",
                         size: 13
                     },
                     callbacks: {
@@ -573,7 +576,7 @@
                 ticks: {
                     color: CHART_COLORS.tick,
                     font: {
-                    family: "'Familjen Grotesk', sans-serif",
+                    family: "'Geist', sans-serif",
                     size: 12,
                     weight: '500'
                     },
@@ -592,7 +595,7 @@
                 ticks: {
                     color: CHART_COLORS.tick,
                     font: {
-                    family: "'Familjen Grotesk', sans-serif",
+                    family: "'Geist', sans-serif",
                     size: 12,
                     weight: '500'
                     },
@@ -631,7 +634,7 @@
         margin: 10,
         filename: `pennywise-budget-summary-${stamp}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, backgroundColor: '#0d0d0d' },
+        html2canvas: { scale: 2, backgroundColor: '#0b0a0c' },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
@@ -783,7 +786,7 @@
         logoutLink.addEventListener('click', async (e) => {
           e.preventDefault();
           await supabase.auth.signOut();
-          window.location.href = "Login.html";
+          PW.toLogin();
         });
       }
 

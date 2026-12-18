@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plan your budget | PennyWise</title>
+  <title>Budget plan | PennyWise</title>
   <meta name="description" content="Split your monthly salary into budget categories and see what is left to plan.">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" href="img/wordmark.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
@@ -138,6 +140,7 @@
     <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
     <script src="js/config.js"></script>
     <script src="js/pw-ui.js"></script>
+    <script src="js/pw-craft.js"></script>
 <script>
   const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
   const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -153,8 +156,8 @@
 
   // Semantic, accessible palette for the allocation chart.
   const CHART_COLORS = [
-    "#ff3366", "#ffd700", "#4cc9f0", "#4caf50", "#ff8a3d",
-    "#f8f9fa", "#8ecae6", "#c2185b", "#e9c46a", "#2a9d8f",
+    "#ff3366", "#ffcf4a", "#4cc9f0", "#4caf50", "#ff8a3d",
+    "#f7f2ee", "#8ecae6", "#c2185b", "#e9c46a", "#2a9d8f",
     "#ffb3c6", "#9aa0a6"
   ];
   const UNPLANNED_COLOR = "#33363b";
@@ -188,7 +191,7 @@
         <span class="budget-dot" style="background:${CHART_COLORS[index % CHART_COLORS.length]}" aria-hidden="true"></span>
         <span class="budget-item-label">${PW.escapeHtml(item.category)}</span>
         <span class="budget-item-amount num">${money(item.amount)}</span>
-        <button type="button" class="btn btn-ghost btn-icon" data-id="${PW.escapeHtml(item.id)}" data-amount="${Number(item.amount)}"
+        <button type="button" class="btn btn-ghost btn-icon delete-btn" data-id="${PW.escapeHtml(item.id)}" data-amount="${Number(item.amount)}"
                 aria-label="Delete ${PW.escapeHtml(item.category)} budget"><i class="fas fa-trash-can" aria-hidden="true"></i></button>`;
       div.querySelector('button').addEventListener('click', function () {
         deleteBudget(this.dataset.id, Number(this.dataset.amount));
@@ -246,7 +249,7 @@
                 legend: { display: false },
                 tooltip: {
                     backgroundColor: "#1c1c1c",
-                    titleColor: "#f8f9fa",
+                    titleColor: "#f7f2ee",
                     bodyColor: "#c9cdd2",
                     borderColor: "rgba(255,255,255,0.14)",
                     borderWidth: 1,
@@ -272,7 +275,7 @@
   async function initialize() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-        window.location.href = "Login.html";
+        PW.toLogin();
         return;
     }
     userId = user.id;

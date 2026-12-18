@@ -33,7 +33,33 @@ To set up a new project:
 
 ## What changed in this copy
 
-**Redesign (all 15 pages)**
+**Second remake: motion, small interactions and real-life handling (December 2026)**
+
+- New look on the same colours: near-black `#0b0a0c`, warm off-white text, pink `#ff3366` and gold `#ffcf4a`.
+  Headings in Bricolage Grotesque, text in Geist. Spacing and motion come from shared CSS variables in `app.css`,
+  and every animation turns off when the device asks for reduced motion.
+- Small interactions (`public/js/pw-craft.js`, loaded on every page):
+  - Delete buttons are "hold to delete": hold for about a second (mouse, touch, or Enter/Space). This replaces the
+    "Are you sure?" pop-up for deletes. "Mark as paid" still asks first.
+  - Tick boxes are sliding switches; a single highlight glides between the bills sort buttons and the sidebar links.
+  - Save buttons show their progress in place ("Adding…", then a tick with "Added") instead of greying out.
+  - Search with Ctrl+K (or the search box in the sidebar), a + quick-add menu, a drag slider with a tilting value
+    bubble on Wishes (months) and Goals (years), grey placeholder rows while lists load, and sections that fade in
+    as you scroll.
+- Log-in and sign-up pages: the PennyWise wordmark is drawn as particles that fly in, scatter away from the mouse and
+  burst on click (`public/js/pw-signature.js`). It pauses when off-screen, and shows a still image when motion is
+  reduced or the browser cannot draw it. `time.mp4` is no longer used there (the file is kept).
+- Real-life handling:
+  - Half-typed new wishes, goals, bills, budget categories and sign-ups are kept in the browser and come back after
+    a reload. Passwords are never saved.
+  - Offline: a banner appears and saving waits until you are back online. A double click saves only once.
+  - An expired login opens a "Log in again" box on the same page, so nothing typed is lost. Coming back later goes
+    to log in and then straight back to the page you were on (`Login.html?next=...`).
+  - Videos pause while the tab is hidden; phones get safe-area padding and 44 px tap targets.
+- Checked in a test browser at 375, 768 and 1440 px wide, with and without reduced motion, with sample data and an
+  empty account: no script errors, no broken links or images, no sideways scrolling.
+
+**First redesign (all 15 pages)**
 
 - Same colours (near-black, PennyWise pink `#ff3366`, gold and green), new layout. One stylesheet,
   `public/css/app.css`, replaces `global.css` and `components.css`. Type is Familjen Grotesk with IBM Plex Mono for
@@ -47,6 +73,16 @@ To set up a new project:
   shows the six feature pictures as a grid instead of a carousel.
 - Pink accents: the larger logo, small capital labels, page titles ending on a pink full stop (like the dot in the
   logo), number-card icons, text links, table headings, the current page in the sidebar, and pink borders on hover.
+- Tab icon: the "i" from the wordmark (white serif i with the logo's red dot, #EC1D22) on a black rounded square,
+  as `img/favicon.svg`, plus `img/favicon-32.png`, `img/apple-touch-icon.png` and `favicon.ico`. It replaces the
+  squashed wordmark. Tab titles are short "Page | PennyWise" names (Dashboard, Spending, Wishes, Goals, Bills...).
+- About page pictures redrawn as real pixel art with the same layout, colours and glow. The old AI-made images had
+  garbled words ("Assign" and "optimize" scrambled, "cducation", "mobIle", "UCCOMING", "ENTERT", "VIL", "ALMOST
+  MANAGED"). Every word is now typed, drawn on the font's pixel grid so it stays sharp, and the example numbers add
+  up (₹24,000 over 6 months = ₹4,000 a month; ₹6,00,000 over 5 years = ₹10,000 a month). Wording that promised
+  things the app does not do ("pay ... just like a UPI app", "every second counts") now matches the app (pay links,
+  due dates). The generator is in `tools/about-art/` (see its README) so wording can be changed later. Font: Press
+  Start 2P (SIL OFL); icons: Font Awesome Free (CC BY 4.0).
 - Bills are one list with due-date badges, sort chips and a cleaner Add a bill pop-up. Streaming services show their
   real logos where a free-licence file exists (Netflix, YouTube) and the monthly total at the top.
 - Copy is shorter and plainer throughout; buttons say what they do.

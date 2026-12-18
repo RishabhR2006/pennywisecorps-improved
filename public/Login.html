@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log in | PennyWise</title>
   <meta name="description" content="Log in to PennyWise to see your budget, bills and savings goals.">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" href="img/wordmark.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <style>
@@ -53,12 +55,12 @@
           </div>
           <div class="auth-row">
             <label class="check" for="remember">
-              <input type="checkbox" id="remember" name="remember" checked>
+              <input type="checkbox" class="switch" role="switch" id="remember" name="remember" checked>
               <span>Keep me logged in</span>
             </label>
             <a href="#" class="link small" id="forgotLink">Forgot password?</a>
           </div>
-          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn">Log in</button>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn" data-magnetic>Log in</button>
           <p id="loginMessage" class="form-message" role="status" aria-live="polite"></p>
         </form>
         <p class="auth-switch">New to PennyWise? <button type="button" class="link link-btn" id="signupBtn">Create an account</button></p>
@@ -66,15 +68,19 @@
       <p class="auth-note">Sign-in is handled by Supabase. Each account can only read its own budget data.</p>
     </main>
   <div class="auth-media" aria-hidden="true">
-    <video id="bg-video" autoplay muted playsinline loop preload="metadata" poster="img/login-poster.jpg">
-      <source src="time.mp4" type="video/mp4">
-    </video>
+    <img src="img/login-poster.jpg" alt="" width="960" height="540" decoding="async">
+    <div class="auth-media-copy">
+      <p>Every rupee, <em>accounted for.</em></p>
+      <p>Move your mouse through the wordmark. Click to scatter it.</p>
+    </div>
   </div>
   </div>
 
         <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
         <script src="js/config.js"></script>
         <script src="js/pw-ui.js"></script>
+        <script src="js/pw-craft.js"></script>
+        <script src="js/pw-signature.js" defer></script>
 <script>
   const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
   const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -102,8 +108,17 @@
     }
     return supabase.auth.getSession();
   }).then(({ data }) => {
-    if (data && data.session) window.location.replace("dashboard.html");
+    if (data && data.session) window.location.replace(PW.returnTarget());
   });
+
+  if (!loggingOut && new URLSearchParams(window.location.search).get("next")) {
+    showReturnNotice("Your login ran out. Log in and you go straight back to the page you were on.");
+  }
+  function showReturnNotice(text) {
+    const m = document.getElementById("loginMessage");
+    m.textContent = text;
+    m.className = "form-message notice is-accent";
+  }
 
   const loginForm = document.getElementById("loginForm");
   const loginBtn = document.getElementById("loginBtn");
@@ -168,10 +183,11 @@
       }
     } catch (e) { /* storage blocked: default behaviour (stay logged in) */ }
 
-    PW.setLoading(loginBtn, false);
-    showMessage("Logged in. Opening your overview...", "success");
-    
-    setTimeout(() => { window.location.href = "dashboard.html"; }, 900);
+    const target = PW.returnTarget();
+    PW.setDone(loginBtn, "Logged in", 3000);
+    showMessage(target === "dashboard.html" ? "Logged in. Opening your overview..." : "Logged in. Taking you back to where you were...", "success");
+
+    setTimeout(() => { window.location.href = target; }, 900);
   });
 </script>
 </body>

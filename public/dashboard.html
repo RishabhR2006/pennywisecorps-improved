@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Overview | PennyWise</title>
+  <title>Dashboard | PennyWise</title>
   <meta name="description" content="Your month at a glance: salary, spending, what is left and what you have saved for goals.">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" href="img/wordmark.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
@@ -131,7 +133,7 @@
         </div>
         <div class="page-actions">
           <a class="btn btn-outline" href="detail.html"><i class="fas fa-sliders" aria-hidden="true"></i>Plan budget</a>
-          <a class="btn btn-primary" href="BudgetTrack.html"><i class="fas fa-plus" aria-hidden="true"></i>Record spending</a>
+          <a class="btn btn-primary" href="BudgetTrack.html" data-magnetic><i class="fas fa-plus" aria-hidden="true"></i>Record spending</a>
         </div>
       </header>
 
@@ -290,6 +292,7 @@
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
   <script>
     // Supabase Configuration
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
@@ -308,7 +311,7 @@
     const CHART_COLORS = {
       spent: '#ff3366',
       spentHover: '#ff5c85',
-      savings: '#ffd700',
+      savings: '#ffcf4a',
       savingsHover: '#ffe033',
       remaining: '#3a3d42',
       remainingHover: '#4a4e54',
@@ -336,12 +339,12 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        ctx.fillStyle = '#f8f9fa';
-        ctx.font = "500 24px 'Familjen Grotesk', sans-serif";
+        ctx.fillStyle = '#f7f2ee';
+        ctx.font = "500 24px 'Geist', sans-serif";
         ctx.fillText(opts.currencyPrefix + Number(value).toLocaleString('en-IN'), x, y - 8);
 
-        ctx.fillStyle = '#8f949a';
-        ctx.font = "400 12.5px 'Familjen Grotesk', sans-serif";
+        ctx.fillStyle = '#9a918e';
+        ctx.font = "400 12.5px 'Geist', sans-serif";
         ctx.fillText(opts.label || 'Monthly Salary', x, y + 16);
         ctx.restore();
       }
@@ -362,7 +365,7 @@
         if (!opts || !opts.enabled || chart.width < 520) return; // too tight on narrow screens
         const { ctx } = chart;
         ctx.save();
-        ctx.font = "500 11.5px 'Familjen Grotesk', sans-serif";
+        ctx.font = "500 11.5px 'Geist', sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
 
@@ -372,7 +375,7 @@
           meta.data.forEach((bar, i) => {
             const raw = dataset.data[i];
             if (!raw) return;
-            ctx.fillStyle = di === 0 ? '#8f949a' : '#f8f9fa';
+            ctx.fillStyle = di === 0 ? '#9a918e' : '#f7f2ee';
             ctx.fillText(compactINR(raw), bar.x, bar.y - 4);
           });
         });
@@ -382,8 +385,8 @@
 
     if (window.Chart) {
       Chart.register(doughnutCenterText, barValueLabels);
-      Chart.defaults.font.family = "'Familjen Grotesk', sans-serif";
-      Chart.defaults.color = '#8f949a';
+      Chart.defaults.font.family = "'Geist', sans-serif";
+      Chart.defaults.color = '#9a918e';
     }
 
     // --- Core Dashboard Functions (Custom Logic for Charts) ---
@@ -548,7 +551,7 @@
                         position: 'bottom',
                         labels: {
                             color: '#c9cdd2',
-                            font: { family: 'Familjen Grotesk', size: 13, weight: '500' },
+                            font: { family: 'Geist', size: 13, weight: '500' },
                             padding: 18,
                             usePointStyle: true,
                             pointStyle: 'circle',
@@ -565,8 +568,8 @@
                         cornerRadius: 10,
                         displayColors: true,
                         usePointStyle: true,
-                        bodyFont: { family: 'Familjen Grotesk', size: 13 },
-                        titleFont: { family: 'Familjen Grotesk', size: 14, weight: '600' },
+                        bodyFont: { family: 'Geist', size: 13 },
+                        titleFont: { family: 'Geist', size: 14, weight: '600' },
                         callbacks: {
                             label: function(context) {
                                 const label = context.label || '';
@@ -625,8 +628,8 @@
                         grid: { display: false },
                         border: { display: false },
                         ticks: {
-                            color: '#8f949a',
-                            font: { family: 'Familjen Grotesk', size: 12 },
+                            color: '#9a918e',
+                            font: { family: 'Geist', size: 12 },
                             maxRotation: 40,
                             autoSkip: false
                         }
@@ -635,8 +638,8 @@
                         grid: { color: 'rgba(255,255,255,0.06)' },
                         border: { display: false },
                         ticks: {
-                            color: '#8f949a',
-                            font: { family: 'Familjen Grotesk', size: 12 },
+                            color: '#9a918e',
+                            font: { family: 'Geist', size: 12 },
                             maxTicksLimit: 6,
                             callback: function(value) { return compactINR(value); }
                         },
@@ -650,7 +653,7 @@
                         align: 'end',
                         labels: {
                             color: '#c9cdd2',
-                            font: { family: 'Familjen Grotesk', size: 13, weight: '500' },
+                            font: { family: 'Geist', size: 13, weight: '500' },
                             usePointStyle: true,
                             pointStyle: 'circle',
                             boxWidth: 9,
@@ -667,8 +670,8 @@
                         cornerRadius: 10,
                         displayColors: true,
                         usePointStyle: true,
-                        bodyFont: { family: 'Familjen Grotesk', size: 13 },
-                        titleFont: { family: 'Familjen Grotesk', size: 14, weight: '600' },
+                        bodyFont: { family: 'Geist', size: 13 },
+                        titleFont: { family: 'Geist', size: 14, weight: '600' },
                         callbacks: {
                             label: function(context) {
                                 const label = context.dataset.label || '';
@@ -766,7 +769,7 @@
         if (!user) {
             const path = window.location.pathname;
             if (path.includes('dashboard') || path.includes('pf') || path.includes('BudgetTrack') || path.includes('recharge') || path.includes('wish') || path.includes('aspiration')) {
-                window.location.href = "Login.html";
+                PW.toLogin();
             }
             return;
         }
@@ -819,7 +822,7 @@
             logoutLink.addEventListener('click', async (e) => {
                 e.preventDefault();
                 await supabase.auth.signOut();
-                window.location.href = "Login.html";
+                PW.toLogin();
             });
         }
     };

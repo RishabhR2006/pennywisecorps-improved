@@ -146,6 +146,7 @@
       window.setTimeout(dismiss, duration);
     }
 
+    if (typeof noteToast === "function") noteToast(type);
     return dismiss;
   };
 
@@ -442,21 +443,107 @@
   /* ------------------------------------------------------------------
      Button loading state
      ------------------------------------------------------------------ */
+  /* Button to progress: the button keeps its size and becomes the progress bar
+     ("Saving..."), then PW.setDone turns it into a tick. A success toast that
+     arrives while (or just after) a button is busy marks that button done, so
+     pages that already call PW.toastSuccess get the tick without extra code;
+     an error toast shakes it instead. */
+  var BUSY_WORDS = [
+    [/^log ?in/i, "Logging in"], [/^create/i, "Creating"], [/^sign ?up/i, "Creating"],
+    [/^add/i, "Adding"], [/^save/i, "Saving"], [/^continue/i, "Saving"], [/^update/i, "Saving"],
+    [/^delete|^remove/i, "Removing"], [/^search/i, "Searching"], [/^mark/i, "Recording"]
+  ];
+  function busyLabel(button) {
+    if (button.dataset.busyLabel) return button.dataset.busyLabel;
+    var text = (button.textContent || "").replace(/\s+/g, " ").trim();
+    for (var i = 0; i < BUSY_WORDS.length; i++) if (BUSY_WORDS[i][0].test(text)) return BUSY_WORDS[i][1] + "\u2026";
+    return "Working\u2026";
+  }
+  var busyButton = null, lastFreed = null, lastFreedAt = 0, pendingDone = null;
+
   PW.setLoading = function (button, loading, labelWhenDone) {
     if (!button) return;
     if (loading) {
-      button.dataset.pwOriginalText = button.dataset.pwOriginalText || button.innerHTML;
+      if (button.classList.contains("is-loading")) return;
+      var wasDone = button.classList.contains("is-done");
+      clearTimeout(button._pwDoneTimer);
+      button.classList.remove("is-done", "is-error");
+      if (!wasDone || button.dataset.pwOriginalText == null) button.dataset.pwOriginalText = button.innerHTML;
+      // keep the footprint: the label changes, the button does not resize
+      var r = button.getBoundingClientRect();
+      if (r.width) button.style.minWidth = Math.ceil(r.width) + "px";
+      button.innerHTML = '<span class="btn-busy"><span class="btn-busy-dot" aria-hidden="true"></span>' + PW.escapeHtml(busyLabel(button)) + "</span>";
       button.classList.add("is-loading");
       button.setAttribute("aria-busy", "true");
       button.disabled = true;
+      busyButton = button;
     } else {
       button.classList.remove("is-loading");
       button.removeAttribute("aria-busy");
       button.disabled = false;
-      if (labelWhenDone && button.dataset.pwOriginalText) {
-        button.innerHTML = labelWhenDone;
+      if (busyButton === button) busyButton = null;
+      if (labelWhenDone) {
+        button.dataset.pwOriginalText = labelWhenDone;
       }
+      if (button.dataset.pwOriginalText != null && !button.classList.contains("is-done")) button.innerHTML = button.dataset.pwOriginalText;
+      button.style.minWidth = "";
+      lastFreed = button; lastFreedAt = Date.now();
+      if (pendingDone === button) { pendingDone = null; PW.setDone(button); }
     }
+  };
+
+  /* Show a tick in the button for a moment, then put its label back. */
+  PW.setDone = function (button, text, ms) {
+    if (!button) return;
+    if (button.classList.contains("is-loading")) PW.setLoading(button, false);
+    if (button.dataset.pwOriginalText == null) button.dataset.pwOriginalText = button.innerHTML;
+    var r = button.getBoundingClientRect();
+    if (r.width) button.style.minWidth = Math.ceil(r.width) + "px";
+    button.classList.remove("is-error");
+    button.classList.add("is-done");
+    button.innerHTML = '<span class="btn-done"><i class="fas fa-check" aria-hidden="true"></i>' + PW.escapeHtml(text || doneWord(button)) + "</span>";
+    clearTimeout(button._pwDoneTimer);
+    button._pwDoneTimer = setTimeout(function () {
+      button.classList.remove("is-done");
+      button.innerHTML = button.dataset.pwOriginalText;
+      button.style.minWidth = "";
+    }, ms || 1400);
+  };
+
+  var DONE_WORDS = [[/^log ?in/i, "Logged in"], [/^create|^sign ?up/i, "Created"], [/^add/i, "Added"], [/^save|^continue|^update/i, "Saved"], [/^delete|^remove/i, "Removed"]];
+  function doneWord(button) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = button.dataset.pwOriginalText || button.innerHTML;
+    var text = (tmp.textContent || "").replace(/\s+/g, " ").trim();
+    for (var i = 0; i < DONE_WORDS.length; i++) if (DONE_WORDS[i][0].test(text)) return DONE_WORDS[i][1];
+    return "Done";
+  }
+
+  function noteToast(type) {
+    var recent = lastFreed && Date.now() - lastFreedAt < 900 ? lastFreed : null;
+    if (type === "success") {
+      if (busyButton) pendingDone = busyButton;
+      else if (recent && document.contains(recent)) { PW.setDone(recent); lastFreed = null; }
+    } else if (type === "error") {
+      var b = busyButton || recent;
+      if (b) { pendingDone = null; b.classList.remove("is-error"); void b.offsetWidth; b.classList.add("is-error"); setTimeout(function () { b.classList.remove("is-error"); }, 400); }
+    }
+  }
+
+  /* Send the visitor to log in and bring them back to this exact page afterwards. */
+  PW.toLogin = function () {
+    var here = window.location.pathname.split("/").pop() + window.location.search + window.location.hash;
+    if (/^(Login|SignUp)\.html/i.test(here) || !here) { window.location.href = "Login.html"; return; }
+    try { sessionStorage.setItem("pw_return_to", here); } catch (e) { /* storage blocked */ }
+    window.location.href = "Login.html?next=" + encodeURIComponent(here);
+  };
+  /* Where to go after logging in: a page of this app only (never another site). */
+  PW.returnTarget = function (fallback) {
+    var next = new URLSearchParams(window.location.search).get("next");
+    if (!next) { try { next = sessionStorage.getItem("pw_return_to"); } catch (e) { next = null; } }
+    try { sessionStorage.removeItem("pw_return_to"); } catch (e) { /* ignore */ }
+    if (next && /^[A-Za-z_]+\.html([?#][^\s]*)?$/.test(next) && !/^(Login|SignUp)\.html/i.test(next)) return next;
+    return fallback || "dashboard.html";
   };
 
   /* ------------------------------------------------------------------
@@ -789,11 +876,11 @@
 
   /* Chart.js: the app's type and quiet grid lines (charts load before this file) */
   PW.chartTheme = {
-    font: "'Familjen Grotesk', system-ui, sans-serif",
-    ink: "#f8f9fa", ink2: "#c9cdd2", muted: "#8f949a", grid: "rgba(255,255,255,0.06)",
-    accent: "#ff3366", accentSoft: "rgba(255,51,102,0.35)", gold: "#ffd700", green: "#4caf50",
-    cyan: "#4cc9f0", orange: "#ff8a3d", slate: "#6b7280", surface: "#161616",
-    series: ["#ff3366", "#ffd700", "#4cc9f0", "#4caf50", "#ff8a3d", "#f8f9fa", "#9aa0a6", "#c2185b"]
+    font: "'Geist', system-ui, sans-serif",
+    ink: "#f7f2ee", ink2: "#cfc8c4", muted: "#9a918e", grid: "rgba(255,240,235,0.06)",
+    accent: "#ff3366", accentSoft: "rgba(255,51,102,0.35)", gold: "#ffcf4a", green: "#4caf50",
+    cyan: "#4cc9f0", orange: "#ff8a3d", slate: "#6b7280", surface: "#141216",
+    series: ["#ff3366", "#ffcf4a", "#4cc9f0", "#4caf50", "#ff8a3d", "#f7f2ee", "#9a918e", "#c2185b"]
   };
   if (window.Chart && window.Chart.defaults) {
     window.Chart.defaults.font.family = PW.chartTheme.font;

@@ -3,13 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Long-term goals | PennyWise</title>
+  <title>Goals | PennyWise</title>
   <meta name="description" content="Plan big goals like a car or a home over years and see what to save each month.">
-  <meta name="theme-color" content="#0d0d0d">
-  <link rel="icon" href="img/wordmark.png">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <style>
@@ -129,7 +131,7 @@
                 </div>
                 <div class="pw-field">
                   <label for="timeline">Years to save</label>
-                  <input type="number" id="timeline" placeholder="5" min="1" step="1" inputmode="numeric"
+                  <input type="number" id="timeline" placeholder="5" min="1" step="1" inputmode="numeric" data-slider-max="30" data-slider-unit="year"
                          data-pw-required="true" data-pw-type="number" data-pw-min="1"
                          data-pw-message="Enter a timeline of at least 1 year.">
                   <span class="pw-error-text" id="timeline-error"></span>
@@ -185,6 +187,7 @@
   <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
   <script>
     const SUPABASE_URL = window.PW_CONFIG.SUPABASE_URL;
     const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
@@ -275,7 +278,7 @@
       emptyState.classList.remove('is-visible');
 
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { rowLoader.hidden = true; window.location.href = "Login.html"; return; }
+      if (!user) { rowLoader.hidden = true; PW.toLogin(); return; }
 
       const { data, error } = await supabase
         .from('aspirations')
@@ -386,7 +389,7 @@
       try {
         const monthly = c / (y * 12); // Years to Months conversion
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) { window.location.href = "Login.html"; return; }
+        if (!user) { PW.toLogin(); return; }
 
         if (editing) {
           const { error: updateError } = await supabase
@@ -523,7 +526,7 @@
       if (!user) {
         const path = window.location.pathname;
         if (path.includes('dashboard') || path.includes('pf') || path.includes('BudgetTrack') || path.includes('recharge') || path.includes('wish') || path.includes('aspiration')) {
-          window.location.href = "Login.html";
+          PW.toLogin();
         }
         return;
       }
@@ -576,7 +579,7 @@
         logoutLink.addEventListener('click', async (e) => {
           e.preventDefault();
           await supabase.auth.signOut();
-          window.location.href = "Login.html";
+          PW.toLogin();
         });
       }
 
