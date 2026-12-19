@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 
@@ -9,35 +10,92 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(express.json());
+app.disable('x-powered-by');                 // do not advertise "Express" to scanners
+app.set('trust proxy', 'loopback, linklocal, uniquelocal'); // so req.secure is right behind a hosting proxy
+app.use(express.json({ limit: '10kb' }));    // the API takes no large bodies
 
-// Basic security headers for every response.
-// Registered BEFORE express.static so static assets are covered too.
+// The one Supabase project the pages may talk to, read from public/js/config.js so it is written down once.
+const SUPABASE_ORIGIN = (() => {
+  try {
+    const src = fs.readFileSync(path.join(__dirname, 'public', 'js', 'config.js'), 'utf8');
+    const m = src.match(/SUPABASE_URL:\s*['"](https:\/\/[a-z0-9-]+\.supabase\.co)['"]/i);
+    if (m) return m[1];
+  } catch (e) { /* fall through */ }
+  console.warn('Could not read SUPABASE_URL from public/js/config.js; allowing any *.supabase.co project.');
+  return 'https://*.supabase.co';
+})();
+
+// Content-Security-Policy: what each page may load and talk to. Anything not listed is blocked, so injected
+// scripts, unknown trackers and data sent to strange hosts are refused by the browser.
+// - No inline scripts: every page script lives in public/js (public/js/pages for page scripts).
+// - Third-party script hosts: supabase-js (unpkg), Chart.js (jsDelivr), html2pdf + Font Awesome (cdnjs).
+// - Images only from this site (plus data:/blob: for avatars). A logo_url on another host falls back to the initial;
+//   add that host to img-src if you start using one.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
+  "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_ORIGIN.replace('https://', 'wss://')}`,
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+
+// Browser features the app never uses are switched off.
+const PERMISSIONS = [
+  'accelerometer=()', 'autoplay=(self)', 'bluetooth=()', 'camera=()', 'display-capture=()',
+  'geolocation=()', 'gyroscope=()', 'hid=()', 'magnetometer=()', 'microphone=()', 'midi=()', 'payment=()',
+  'serial=()', 'usb=()'
+].join(', ');
+
+// Security and privacy headers for every response. Registered BEFORE express.static so static files get them too.
 app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy', CSP + (req.secure ? '; upgrade-insecure-requests' : ''));
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
-  res.setHeader(
-    'Content-Security-Policy',
-    [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
-      "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
-      "img-src 'self' data: blob: https:",
-      "media-src 'self' blob: data:",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-      "object-src 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "frame-ancestors 'self'"
-    ].join('; ')
-  );
+  res.setHeader('X-Frame-Options', 'DENY');                       // no page can be framed (clickjacking)
+  res.setHeader('Referrer-Policy', 'no-referrer');                // page addresses are never sent to other sites
+  res.setHeader('Permissions-Policy', PERMISSIONS);
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');     // other tabs cannot reach into this one
+  res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');   // other sites cannot embed these files
+  res.setHeader('Origin-Agent-Cluster', '?1');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');  // a private app stays out of search engines
+  if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+// Pages and API answers are never stored in the browser cache or by proxies, so the Back button after logging
+// out, or the next person on a shared computer, cannot bring up someone's money pages from the cache.
+app.use((req, res, next) => {
+  const p = req.path.toLowerCase();
+  if (p === '/' || p.endsWith('.html') || p.startsWith('/api/') || !path.extname(p)) {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+  next();
+});
+
+// A light rate limit on the API: at most 120 requests a minute from one address.
+const API_WINDOW_MS = 60 * 1000, API_MAX = 120;
+const apiHits = new Map();
+setInterval(() => apiHits.clear(), API_WINDOW_MS).unref();
+app.use('/api', (req, res, next) => {
+  const key = req.ip || 'unknown';
+  const n = (apiHits.get(key) || 0) + 1;
+  apiHits.set(key, n);
+  if (n > API_MAX) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'Too many requests. Try again in a minute.' });
+  }
+  next();
+});
+
+app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'deny', index: false }));
 
 // Comprehensive mock data for all categories with at least 4 items each
 const MOCK_DATA = {

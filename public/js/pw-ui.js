@@ -43,6 +43,60 @@
   };
   PW.applyRememberMe();
 
+  /* Everything PennyWise keeps in this browser about the person: unsent form drafts, chosen streaming plans,
+     the goal or wish picked on Ideas, recent searches, the login itself. Logging out (or being signed out for
+     being idle) removes all of it, so the next person on a shared computer finds nothing. */
+  PW.clearPrivateData = function () {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (/^pw(_|[A-Z])/.test(k) || k === "selectedWish" || k === "selectedAspiration" || /^sb-.*-auth-token$/.test(k)) {
+          localStorage.removeItem(k);
+        }
+      });
+      sessionStorage.removeItem("pw_return_to");
+    } catch (e) { /* storage blocked */ }
+  };
+
+  /* Idle lock: when "Keep me logged in" was NOT ticked, 15 minutes without a click, key press, scroll or touch
+     in any PennyWise tab signs the person out and clears their data from this browser. Logging back in returns
+     to the same page (Login.html?next=...). */
+  PW.IDLE_LIMIT_MS = 15 * 60 * 1000;
+  PW.startIdleLock = function () {
+    var forget;
+    try { forget = localStorage.getItem("pw_forget_on_close") === "1"; } catch (e) { forget = false; }
+    if (!forget || !document.getElementById("logoutLink")) return;   // remembered login, or not an app page
+    var KEY = "pw_last_active";
+    var lastWrite = 0;
+    function touch() {
+      var now = Date.now();
+      if (now - lastWrite < 15000) return;                             // at most one write every 15 s
+      lastWrite = now;
+      try { localStorage.setItem(KEY, String(now)); } catch (e) { /* ignore */ }
+    }
+    function lastActive() {
+      var v;
+      try { v = Number(localStorage.getItem(KEY)); } catch (e) { v = 0; }
+      return v || lastWrite;
+    }
+    function lock() {
+      var here = (window.location.pathname.split("/").pop() || "dashboard.html") + window.location.search;
+      var client = window.supabase && window.supabase.auth ? window.supabase : null;
+      var done = function () {
+        PW.clearPrivateData();
+        try { localStorage.removeItem(KEY); localStorage.removeItem("pw_forget_on_close"); } catch (e) { /* ignore */ }
+        window.location.replace("Login.html?next=" + encodeURIComponent(here));
+      };
+      if (client) client.auth.signOut().catch(function () {}).then(done); else done();
+    }
+    lastWrite = 0; touch();
+    ["pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(function (t) {
+      window.addEventListener(t, touch, { passive: true, capture: true });
+    });
+    var timer = setInterval(function () {
+      if (Date.now() - lastActive() > PW.IDLE_LIMIT_MS) { clearInterval(timer); lock(); }
+    }, 30000);
+  };
+
   PW.escapeHtml = function (value) {
     var entities = {
       "&": "&amp;",
@@ -73,6 +127,25 @@
       minimumFractionDigits: decimals || 0,
       maximumFractionDigits: decimals == null ? 0 : decimals,
     });
+  };
+
+  /* Streaming logos, matched by name ("Netflix", "Amazon Prime Video", "YouTube Premium" ...).
+     Netflix and YouTube: SVG Logos by Gil Barbara (CC0). Prime Video: Wikimedia Commons,
+     "Amazon Prime Video logo (2024).svg" (public domain; the marks stay their owners' trademarks).
+     fill: the logo has its own square background, so it fills the whole tile. */
+  var BRAND_LOGOS = [
+    { test: /netflix/, src: "img/brands/netflix.svg", fill: false },
+    { test: /prime ?video|amazon ?prime|^prime\b/, src: "img/brands/prime-video.svg", fill: true },
+    { test: /youtube/, src: "img/brands/youtube.svg", fill: false },
+  ];
+
+  PW.brandLogo = function (name) {
+    var key = String(name == null ? "" : name).toLowerCase().replace(/\s+/g, " ").trim();
+    if (!key) return null;
+    for (var i = 0; i < BRAND_LOGOS.length; i++) {
+      if (BRAND_LOGOS[i].test.test(key)) return { src: BRAND_LOGOS[i].src, fill: BRAND_LOGOS[i].fill };
+    }
+    return null;
   };
 
   var ICONS = {
@@ -896,5 +969,6 @@
     PW.enhancePasswordFields();
     PW.enhanceForms();
     PW.enhanceModals();
+    PW.startIdleLock();
   });
 })(window);

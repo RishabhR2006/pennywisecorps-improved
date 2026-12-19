@@ -33,6 +33,29 @@ To set up a new project:
 
 ## What changed in this copy
 
+**Security, privacy, streaming logos and an opening animation (December 2026)**
+
+- Security headers (`server.js`): a strict Content-Security-Policy (scripts only from this site, unpkg, jsDelivr and
+  cdnjs; no inline scripts; data only to this Supabase project, read from `public/js/config.js`; images only from this
+  site), no referrer sent to other sites, no framing, browser features the app never uses switched off, pages and API
+  answers never cached, search engines told to stay out (`X-Robots-Tag` and `public/robots.txt`), HTTPS-only rules when
+  served over HTTPS, a small request-size limit and a rate limit of 120 API requests a minute per address.
+  If you start storing service logos on another host in `media_services.logo_url`, add that host to `img-src`.
+- Every page script moved out of the HTML into `public/js/pages/<page>.js` (needed for the policy above, and for a
+  browser extension later). The four inline `onclick` buttons are wired with listeners instead.
+- Privacy: logging out now removes everything PennyWise kept in the browser (form drafts, chosen streaming plans, the
+  goal or wish picked on Ideas, recent searches, the login). If "Keep me logged in" was not ticked, 15 minutes with
+  no activity signs you out the same way, and logging back in returns to the page you were on.
+- Streaming logos: Netflix, Prime Video and YouTube show their logos on Streaming plans and on matching bills
+  (`PW.brandLogo` in `pw-ui.js`). Prime Video's comes from Wikimedia Commons ("Amazon Prime Video logo (2024).svg",
+  public domain; the logos stay their owners' trademarks). A logo that fails to load falls back to the letter or emoji.
+- Opening animation (`public/js/pw-intro.js`, styles at the end of `app.css`, `img/intro-mark.svg`): once per visit the
+  "i" tile appears on black, its red dot settles onto the i of the wordmark as the word opens out, then the logo
+  flies to its usual place. About 2.8 s; any click or key skips it; skipped when the device asks for reduced motion;
+  it always clears itself within a few seconds.
+- Known and not fixed here: "Export PDF" stalls in the headless test browser (it did before these changes too), and
+  accounts still use made-up `username@gmail.com` addresses (moving them needs a database migration).
+
 **Second remake: motion, small interactions and real-life handling (December 2026)**
 
 - New look on the same colours: near-black `#0b0a0c`, warm off-white text, pink `#ff3366` and gold `#ffcf4a`.

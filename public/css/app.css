@@ -1087,3 +1087,28 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
   body { background: #fff; color: #000; }
   body::before { display: none; }
 }
+
+/* ---------------------------------------------------------------- opening animation (js/pw-intro.js) */
+html.pw-intro-cover::before { content: ""; position: fixed; inset: 0; z-index: 2147483646; background: #000; }
+/* the "i" tile, drawn before the page body exists; js/pw-intro.js takes over in the same spot, same size */
+html.pw-intro-cover::after {
+  content: ""; position: fixed; left: 50%; top: 50%; z-index: 2147483647;
+  width: clamp(72px, 24vw, 112px); height: clamp(72px, 24vw, 112px);
+  transform: translate(-50%, -50%);
+  background: url("../img/intro-mark.svg") center / 100% 100% no-repeat;
+  animation: pwi-appear 560ms cubic-bezier(.34, 1.56, .64, 1) both;
+}
+@keyframes pwi-appear {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+html.pw-intro-hide-brand .brand img { visibility: hidden; }
+#pw-intro { position: fixed; inset: 0; z-index: 2147483647; overflow: hidden; contain: strict; cursor: default; }
+#pw-intro .pwi-bg { position: absolute; inset: 0; background: #000; }
+#pw-intro .pwi-mark, #pw-intro .pwi-word { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; }
+#pw-intro .pwi-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#pw-intro .pwi-tile { fill: #0d0d0d; stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; }
+#pw-intro .pwi-stem { fill: #f8f9fa; }
+#pw-intro .pwi-dot { fill: #ec1d22; transform-box: fill-box; transform-origin: center; }
+#pw-intro .pwi-word { max-width: none; user-select: none; }
+@media print { html.pw-intro-cover::before, html.pw-intro-cover::after, #pw-intro { display: none !important; } html.pw-intro-hide-brand .brand img { visibility: visible; } }
