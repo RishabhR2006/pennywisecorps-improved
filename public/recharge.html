@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bills | PennyWise</title>
   <meta name="description" content="Keep every bill in one list sorted by due date, and record payments against your budget.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Bills | PennyWise">
+  <meta property="og:description" content="Keep every bill in one list sorted by due date, and record payments against your budget.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/recharge">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -28,7 +39,7 @@
     .services-grid { display: flex; flex-direction: column; }
     .service-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--line); transition: background-color var(--fast); }
     .service-card:first-child { border-top: 0; }
-    .service-card:hover { background: rgba(255,255,255,0.02); }
+    .service-card:hover { background: rgba(var(--tint), 0.025); }
     .service-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; background: var(--surface-3); overflow: hidden; }
     .service-icon.has-logo { background: #f7f2ee; }
     .service-logo { width: 26px; height: 26px; object-fit: contain; }
@@ -53,7 +64,7 @@
     .emoji-select { display: none; }
     .emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
     .emoji-option { min-height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--field); font-size: 20px; cursor: pointer; transition: border-color var(--fast), background-color var(--fast), transform var(--fast) var(--ease); }
-    .emoji-option:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-1px); }
+    .emoji-option:hover { border-color: rgba(var(--tint), 0.3); transform: translateY(-1px); }
     .emoji-option.is-selected { border-color: var(--accent); background: var(--accent-soft); }
     #bill-modal .pw-modal-content { max-width: 560px; }
   </style>
@@ -153,7 +164,7 @@
             <div class="pw-empty-icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></div>
             <h3>No bills yet</h3>
             <p>Add electricity, mobile, rent or any other bill with its due date, and it shows up here.</p>
-            <button class="btn btn-primary" id="emptyCta" type="button"><i class="fas fa-plus" aria-hidden="true"></i>Add a bill</button>
+            <button class="btn btn-primary" id="emptyCta" type="button"><i class="fas fa-plus" aria-hidden="true"></i>Add your first bill</button>
           </div>
           <div class="services-grid" id="services-grid"></div>
         </section>

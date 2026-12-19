@@ -141,11 +141,14 @@
   /* Streaming logos, matched by name ("Netflix", "Amazon Prime Video", "YouTube Premium" ...).
      Netflix and YouTube: SVG Logos by Gil Barbara (CC0). Prime Video: Wikimedia Commons,
      "Amazon Prime Video logo (2024).svg" (public domain; the marks stay their owners' trademarks).
+     JioHotstar: the star from Wikimedia Commons, "JioHotstar 2025.png" (public domain), on a dark square.
+     JioCinema bills get it too (JioCinema became JioHotstar in 2025); a plain "Jio" recharge does not.
      fill: the logo has its own square background, so it fills the whole tile. */
   var BRAND_LOGOS = [
     { test: /netflix/, src: "img/brands/netflix.svg", fill: false },
     { test: /prime ?video|amazon ?prime|^prime\b/, src: "img/brands/prime-video.svg", fill: true },
     { test: /youtube/, src: "img/brands/youtube.svg", fill: false },
+    { test: /hotstar|jio ?cinema/, src: "img/brands/jiohotstar.png", fill: true },
   ];
 
   PW.brandLogo = function (name) {
@@ -967,8 +970,9 @@
   };
   if (window.Chart && window.Chart.defaults) {
     window.Chart.defaults.font.family = PW.chartTheme.font;
-    window.Chart.defaults.color = PW.chartTheme.muted;
-    window.Chart.defaults.borderColor = PW.chartTheme.grid;
+    var tc = window.PWTheme ? window.PWTheme.c : function (x) { return x; };
+    window.Chart.defaults.color = tc(PW.chartTheme.muted);
+    window.Chart.defaults.borderColor = tc(PW.chartTheme.grid);
   }
 
   PW.ready(function () {

@@ -5,6 +5,8 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
   // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
   var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  const PWT = window.PWTheme || { c: function (x) { return x; }, chart: function (x) { return x; } };   // light/dark colours (js/pw-theme.js)
+
   // Global State
   let userId = null;
   let totalSalary = 0;
@@ -340,7 +342,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       const budgeted = budgetData.map(b => b.amount);
       const spent = budgetData.map(b => b.spent || 0);
 
-      chart = new Chart(ctx, {
+      chart = new Chart(ctx, PWT.chart({
           type: "bar",
           data: {
           labels: categories,
@@ -464,7 +466,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
               easing: 'easeOutQuart'
           }
           }
-      });
+      }));
       // One bar pair per category: size the chart to the number of categories.
       document.getElementById("chartContainer").style.height = Math.max(220, categories.length * 56 + 70) + "px";
       chart.resize();
@@ -481,7 +483,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       margin: 10,
       filename: `pennywise-budget-summary-${stamp}.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, backgroundColor: '#0b0a0c' },
+      html2canvas: { scale: 2, backgroundColor: PWT.c('#0b0a0c') },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
 

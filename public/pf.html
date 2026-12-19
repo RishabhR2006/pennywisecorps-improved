@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profile | PennyWise</title>
   <meta name="description" content="Your PennyWise photo and monthly salary.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Profile | PennyWise">
+  <meta property="og:description" content="Your PennyWise photo and monthly salary.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/pf">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -24,6 +35,10 @@
     .account-form { margin-top: 14px; gap: 12px; }
     .account-notice { margin-top: 14px; }
     .account-data { grid-column: 1 / -1; }
+    .appearance-card { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .appearance-card .segmented { flex: 1 1 380px; max-width: 460px; }
+    .appearance-card .segmented label { display: flex; align-items: center; justify-content: center; gap: 7px; text-align: center; line-height: 1.2; padding: 4px 6px; }
+    .appearance-card .segmented label i { font-size: 12px; }
     .account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
     .account-danger { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; justify-items: start; }
     .account-danger h4 { font-size: 16px; font-weight: 600; color: var(--danger-text); }
@@ -151,6 +166,18 @@
             <div><button type="submit" class="btn btn-outline" id="passwordBtn">Change password</button></div>
             <p class="form-message" id="passwordMessage" role="status" aria-live="polite"></p>
           </form>
+        </section>
+
+        <section class="card appearance-card" aria-labelledby="appearanceTitle">
+          <div>
+            <h3 class="card-title" id="appearanceTitle">Appearance</h3>
+            <p class="card-sub">Dark, light, or whatever your device uses. Kept on this browser.</p>
+          </div>
+          <div class="segmented" role="radiogroup" aria-labelledby="appearanceTitle">
+            <input type="radio" id="theme-device" name="pw-theme" value="device"><label for="theme-device"><i class="fas fa-circle-half-stroke" aria-hidden="true"></i>Match my device</label>
+            <input type="radio" id="theme-dark" name="pw-theme" value="dark"><label for="theme-dark"><i class="fas fa-moon" aria-hidden="true"></i>Dark</label>
+            <input type="radio" id="theme-light" name="pw-theme" value="light"><label for="theme-light"><i class="fas fa-sun" aria-hidden="true"></i>Light</label>
+          </div>
         </section>
 
         <section class="card account-data" aria-labelledby="dataTitle">

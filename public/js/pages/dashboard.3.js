@@ -12,6 +12,8 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
   let totalGoalSavings = 0;
   let categoryData = [];
 
+  const T = window.PWTheme || { c: function (x) { return x; }, chart: function (x) { return x; } };   // light/dark colours (js/pw-theme.js)
+
   // Semantic chart palette — reuses the existing PennyWise brand colours.
   const CHART_COLORS = {
     spent: '#ff3366',
@@ -44,11 +46,11 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      ctx.fillStyle = '#f7f2ee';
+      ctx.fillStyle = T.c('#f7f2ee');
       ctx.font = "500 24px 'Geist', sans-serif";
       ctx.fillText(opts.currencyPrefix + Number(value).toLocaleString('en-IN'), x, y - 8);
 
-      ctx.fillStyle = '#9a918e';
+      ctx.fillStyle = T.c('#9a918e');
       ctx.font = "400 12.5px 'Geist', sans-serif";
       ctx.fillText(opts.label || 'Monthly Salary', x, y + 16);
       ctx.restore();
@@ -80,7 +82,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
         meta.data.forEach((bar, i) => {
           const raw = dataset.data[i];
           if (!raw) return;
-          ctx.fillStyle = di === 0 ? '#9a918e' : '#f7f2ee';
+          ctx.fillStyle = T.c(di === 0 ? '#9a918e' : '#f7f2ee');
           ctx.fillText(compactINR(raw), bar.x, bar.y - 4);
         });
       });
@@ -91,7 +93,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
   if (window.Chart) {
     Chart.register(doughnutCenterText, barValueLabels);
     Chart.defaults.font.family = "'Geist', sans-serif";
-    Chart.defaults.color = '#9a918e';
+    Chart.defaults.color = T.c('#9a918e');
   }
 
   // --- Core Dashboard Functions (Custom Logic for Charts) ---
@@ -224,7 +226,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       // Pie Chart - Showing Income Allocation
       const pieCtx = document.getElementById('pieChart').getContext('2d');
-      pieChartInstance = new Chart(pieCtx, {
+      pieChartInstance = new Chart(pieCtx, T.chart({
           type: 'doughnut',
           data: {
               labels: ['Spent', 'Goal savings', 'Budgeted, not yet spent', 'Not budgeted'],
@@ -292,11 +294,11 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                   }
               }
           }
-      });
+      }));
 
       // Bar Chart - Showing Budget vs Actual Spending by Category
       const barCtx = document.getElementById('barChart').getContext('2d');
-      barChartInstance = new Chart(barCtx, {
+      barChartInstance = new Chart(barCtx, T.chart({
           type: 'bar',
           data: {
               labels: categoryData.map(c => c.category),
@@ -387,7 +389,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                   barValueLabels: { enabled: true }
               }
           }
-      });
+      }));
 
       // Labels are measured with whatever font is ready; measure again once the web font has loaded.
       if (document.fonts && document.fonts.status !== 'loaded') {

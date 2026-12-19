@@ -99,8 +99,23 @@
     PW.setLoading(btn, false);
     if (res.error) {
       var t = res.error.message || "";
+      // Supabase's "Secure password change": a log-in older than a day must be repeated first.
+      if (res.error.code === "reauthentication_needed" || /reauthenticat/i.test(t)) {
+        var box = $("passwordMessage");
+        show(box, "For your safety, log in again before changing the password. You come straight back here.", "error");
+        var again = document.createElement("button");
+        again.type = "button"; again.className = "btn btn-outline btn-sm"; again.style.marginTop = "10px"; again.style.display = "flex";
+        again.innerHTML = '<i class="fas fa-right-to-bracket" aria-hidden="true"></i>Log in again';
+        again.addEventListener("click", async function () {
+          PW.setLoading(again, true);
+          try { await supabase.auth.signOut({ scope: "local" }); } catch (e2) { /* go to log-in anyway */ }
+          window.location.hash = "passwordTitle";
+          PW.toLogin();
+        });
+        box.appendChild(again);
+        return;
+      }
       var msg = /different from the old/i.test(t) ? "That is your current password. Pick a new one."
-        : /reauthenticat/i.test(t) ? "For safety, log out and in again, then change the password."
         : (t || "Could not change the password. Try again.");
       show($("passwordMessage"), msg, "error");
       PW.toastError(msg);

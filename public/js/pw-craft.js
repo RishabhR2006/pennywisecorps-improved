@@ -839,6 +839,72 @@
   window.addEventListener("hashchange", initHashActions);
 
   /* ------------------------------------------------------------------
+     Count-up numbers: when a page fills in a big figure (a stat card, the
+     overview's percentage), it rolls up to its value instead of appearing.
+     The pages just set textContent ("₹34,300", "82%"); this watches for it.
+     First value: from 0, if the figure is on screen when it arrives (one
+     further down simply appears). Later changes: from the old value, quicker.
+     Skipped for reduced motion; text with no number ("Not set") is left
+     alone. The final text is always exactly what the page wrote.
+     ------------------------------------------------------------------ */
+  var COUNT_SEL = ".stat-value, .glance-pct, [data-count-up]";
+  function initCountUp() {
+    if (reduce || !window.MutationObserver || !window.requestAnimationFrame) return;
+    var NUM = /-?\d[\d,]*(?:\.\d+)?/;
+    var state = new WeakMap();   // el -> { value, seen, wrote, frame }
+    var mo;
+    function parse(text) {
+      var m = NUM.exec(text || "");
+      if (!m) return null;
+      var raw = m[0], dec = (raw.split(".")[1] || "").length;
+      return { pre: text.slice(0, m.index), post: text.slice(m.index + raw.length), value: parseFloat(raw.replace(/,/g, "")), dec: dec, group: raw.indexOf(",") >= 0 || /₹/.test(text) };
+    }
+    function fmt(p, v) {
+      var n = p.group ? v.toLocaleString("en-IN", { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }) : v.toFixed(p.dec);
+      return p.pre + n + p.post;
+    }
+    function run(el, finalText) {
+      var p = parse(finalText), st = state.get(el) || {};
+      if (!p || !isFinite(p.value)) { cancelAnimationFrame(st.frame); st.value = null; st.wrote = null; state.set(el, st); return; }
+      var from = st.value == null ? 0 : st.value;
+      st.value = p.value; state.set(el, st);
+      if (from === p.value) return;
+      var dur = st.seen ? 420 : 900, t0 = 0;
+      st.seen = true;
+      cancelAnimationFrame(st.frame);
+      function step(now) {
+        if (!t0) t0 = now;
+        var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        st.wrote = k < 1 ? fmt(p, from + (p.value - from) * e) : finalText;
+        el.textContent = st.wrote;
+        mo.takeRecords();   // our own write: not a new value from the page
+        if (k < 1) st.frame = requestAnimationFrame(step);
+      }
+      st.frame = requestAnimationFrame(step);
+    }
+    function onScreen(el) {
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < (window.innerHeight || document.documentElement.clientHeight);
+    }
+    function changed(el) {
+      var st = state.get(el);
+      var text = el.textContent, p = parse(text);
+      if (st && st.wrote != null && text === st.wrote) return;
+      if (st && st.seen) { run(el, text); return; }
+      if (!p) return;
+      if (onScreen(el) && !document.hidden) run(el, text);
+      else state.set(el, { value: p.value, seen: true });   // appears as is; later changes still roll
+    }
+    mo = new MutationObserver(function (records) {
+      records.forEach(function (r) {
+        var el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+        if (el && el.closest) { var host = el.closest(COUNT_SEL); if (host) changed(host); }
+      });
+    });
+    $$(COUNT_SEL).forEach(function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+  }
+
+  /* ------------------------------------------------------------------
      Start
      ------------------------------------------------------------------ */
   ready(function () {
@@ -854,6 +920,7 @@
     initGuards();
     initMediaPause();
     initHashActions();
+    initCountUp();
     // Rows, cards and delete buttons are drawn later by the page scripts
     if (window.MutationObserver) {
       var t = 0;

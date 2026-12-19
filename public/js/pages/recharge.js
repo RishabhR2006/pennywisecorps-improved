@@ -319,7 +319,7 @@ function createBillCard(bill) {
         ? `<div class="service-payment-link">Pay at: <a href="${PW.escapeHtml(gatewayLink)}" target="_blank" rel="noopener noreferrer">${PW.escapeHtml(gw.url)}</a></div>`
         : '');
 
-  // Netflix, Prime Video and YouTube bills show the service's logo; every other bill keeps its emoji.
+  // Netflix, Prime Video, YouTube and JioHotstar bills show the service's logo; every other bill keeps its emoji.
   const emoji = PW.escapeHtml(bill.icon_emoji || '💰');
   const brand = PW.brandLogo(bill.bill_name);
   const iconHtml = brand

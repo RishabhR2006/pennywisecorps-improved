@@ -11,6 +11,8 @@ let chart;
 let userId;
 let salaryMissing = false;
 
+const PWT = window.PWTheme || { c: function (x) { return x; }, chart: function (x) { return x; } };   // light/dark colours (js/pw-theme.js)
+
 // Semantic, accessible palette for the allocation chart.
 const CHART_COLORS = [
   "#ff3366", "#ffcf4a", "#4cc9f0", "#4caf50", "#ff8a3d",
@@ -87,7 +89,7 @@ function updateChart() {
     chartLabels.push('Not planned yet');
   }
 
-  chart = new Chart(ctx, {
+  chart = new Chart(ctx, PWT.chart({
       type: "doughnut",
       data: {
           labels: chartLabels,
@@ -124,7 +126,7 @@ function updateChart() {
           cutout: '72%',
           animation: { animateScale: true, animateRotate: true }
       }
-  });
+  }));
 }
 
 // === Supabase CRUD Operations and Initialization ===
