@@ -42,7 +42,7 @@
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
-/time.mp4
+/money.mp4
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 

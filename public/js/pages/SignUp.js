@@ -4,12 +4,6 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
   var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Respect reduced-motion preference by pausing the decorative background video.
-if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const bg = document.getElementById('bg-video');
-  if (bg) bg.pause();
-}
-
 const signupBtn = document.getElementById("signupBtn");
 const loginBtn = document.getElementById("loginBtn");
 const signupMessage = document.getElementById("signupMessage");

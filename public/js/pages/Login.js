@@ -10,12 +10,6 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 const legacyEmail = (u) => `${u.toLowerCase()}@gmail.com`;
 const emailFromInput = (v) => (v.includes("@") ? v : legacyEmail(v));
 
-// Respect reduced-motion preference by pausing the decorative background video.
-if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const bg = document.getElementById('bg-video');
-  if (bg) bg.pause();
-}
-
 // Already logged in on this browser? Skip the form.
 // "Log out" links in the app point here with ?logout=1: end the session first, then stay on this page.
 const loggingOut = new URLSearchParams(window.location.search).has("logout");

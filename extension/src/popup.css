@@ -88,6 +88,12 @@ input, select {
 }
 input:focus, select:focus { outline: none; border-color: var(--accent); }
 input::placeholder { color: #6f6764; }
+/* Saved logins filled in by the browser: keep the dark field instead of the browser's pale blue or yellow */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink); caret-color: var(--ink); filter: none;
+  -webkit-box-shadow: inset 0 0 0 1000px var(--field); box-shadow: inset 0 0 0 1000px var(--field);
+  transition: background-color 600000s 0s;
+}
 .add { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; }
 
 .btn {

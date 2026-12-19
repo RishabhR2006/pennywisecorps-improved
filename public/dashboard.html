@@ -49,7 +49,7 @@
       border: 1px solid var(--line); border-radius: var(--radius-lg);
       background: #000;
     }
-    .dash-hero > :not(.dash-hero-video):not(.dash-hero-toggle) { position: relative; z-index: 1; }
+    .dash-hero > :not(.dash-hero-video) { position: relative; z-index: 1; }
     .dash-hero > .dash-hero-video {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;
       pointer-events: none; opacity: 0.95;
@@ -62,16 +62,6 @@
       background: radial-gradient(120% 90% at 100% 0%, rgba(255, 51, 102, 0.16), transparent 60%);
     }
     .dash-hero .btn-outline { background: rgba(13, 13, 13, 0.72); backdrop-filter: blur(6px); }
-    .dash-hero-toggle {
-      position: absolute; top: 14px; right: 14px; z-index: 2;
-      width: 36px; height: 36px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 12px;
-      background: rgba(13, 13, 13, 0.6); color: var(--ink-2);
-      border: 1px solid var(--line-strong); cursor: pointer;
-      transition: color var(--fast), border-color var(--fast), transform var(--fast) var(--ease);
-    }
-    .dash-hero-toggle:hover { color: var(--ink); border-color: var(--accent-line); }
-    .dash-hero-toggle:active { transform: scale(0.94); }
     @media (max-width: 767.98px) {
       /* phones: the diamonds get their own strip on top, the greeting sits below on plain black */
       .dash-hero { min-height: 0; padding: 124px 20px 20px; }
@@ -80,7 +70,6 @@
         -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 100%);
                 mask-image: linear-gradient(180deg, #000 50%, transparent 100%);
       }
-      .dash-hero-toggle { width: 44px; height: 44px; top: 10px; right: 10px; }
     }
   </style>
 </head>
@@ -122,9 +111,6 @@
                poster="img/dash-poster.jpg" aria-hidden="true" tabindex="-1">
           <source src="dash.mp4" type="video/mp4">
         </video>
-        <button type="button" class="dash-hero-toggle" id="heroToggle" aria-label="Pause the diamonds animation" aria-pressed="false">
-          <i class="fas fa-pause" aria-hidden="true"></i>
-        </button>
         <div>
           <p class="eyebrow" id="todayLabel">This month</p>
           <h1>Hi, <span id="First">there</span></h1>

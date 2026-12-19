@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
 
 // ---- Read public/_headers (Cloudflare Pages format) -------------------------------------------------------
-// A rule is a path pattern line ("/*", "/vendor/*", "/time.mp4") followed by indented "Name: value" lines.
+// A rule is a path pattern line ("/*", "/vendor/*", "/money.mp4") followed by indented "Name: value" lines.
 // "! Name" removes a header that an earlier rule set. When two matching rules set the same header, the values
 // are joined with ", " (that is what Pages does too).
 function readHeaderRules() {
