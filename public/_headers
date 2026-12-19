@@ -1,0 +1,63 @@
+# Security and privacy headers for every file of the site.
+# Cloudflare Pages reads this file when the site is published; server.js reads the same file for local runs,
+# so both always send the same headers. Rules apply top to bottom; "! Name" removes a header an earlier rule set.
+#
+# Content-Security-Policy: everything comes from this site itself (libraries and fonts are in /vendor and /css),
+# and the pages may only talk to this site and the one Supabase project in js/config.js. No inline scripts.
+# If the Supabase project ever changes, change it here too (both the https:// and the wss:// address).
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://xgznsqrywhpslkxumdxe.supabase.co wss://xgznsqrywhpslkxumdxe.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Origin-Agent-Cluster: ?1
+  X-DNS-Prefetch-Control: off
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cache-Control: no-store
+
+# Pages are never kept in the browser cache (so Back after logging out cannot bring one up), but scripts,
+# styles, fonts, pictures and videos may be cached and are checked for changes on each visit.
+/css/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/data/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/time.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/dash.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/PFP.png
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/logo.png
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/favicon.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

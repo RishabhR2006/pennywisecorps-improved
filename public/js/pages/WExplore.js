@@ -1,7 +1,4 @@
 /* WExplore.html: page script (moved out of the HTML so the site can forbid inline scripts). */
-// Base URL of the Node.js API server - change to your deployed server URL
-// The pages and /api/search are served by the same server (server.js), so use relative URLs.
-const API_BASE_URL = '';
 
 const TYPE_LABELS = {
   mobile: 'Mobile Phone',
@@ -427,14 +424,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const location = locationInput.value.trim();
       const locationParam = location ? `&location=${encodeURIComponent(location)}` : '';
 
-      // Call the API
-      const response = await fetch(`${API_BASE_URL}/api/search?type=${type}${queryParams ? '&' + queryParams : ''}${locationParam}`);
-
-      if (!response.ok) {
-        throw new Error(`Server returned ${response.status}: ${response.statusText}`);
-      }
-
-      const results = await response.json();
+      // Search the sample listings in this browser (js/pw-search.js): no server, nothing typed leaves the device.
+      const results = await PWSearch.search(`type=${type}${queryParams ? '&' + queryParams : ''}${locationParam}`);
 
       saveRecentSearch(type, searchLabel, location);
 

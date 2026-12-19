@@ -34,7 +34,8 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var page = (window.location.pathname.split("/").pop() || "dashboard.html");
-  var isAuthPage = /^(Login|SignUp)\.html$/i.test(page);
+  if (!/\.[A-Za-z0-9]+$/.test(page)) page += ".html";   // hosts with "pretty" addresses serve dashboard.html at /dashboard
+  var isAuthPage = /^(Login|SignUp|reset|privacy)\.html$/i.test(page);
   var isMac = /Mac|iPhone|iPad/i.test(navigator.platform || "");
 
   // A listing picked on an Ideas page is waiting to fill the form: do not restore an old draft over it.

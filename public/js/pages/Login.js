@@ -4,8 +4,11 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 // "var", not "const": supabase-js 2.x declares a global "var supabase" (the library); we replace it with the client.
   var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// MUST match SignUp helper exactly (same domain, same casing rule)
-const devEmailFromUsername = (u) => `${u.toLowerCase()}@gmail.com`;
+// Accounts made before December 2026 signed in with a username, which was stored as "<username>@gmail.com".
+// A name without "@" still finds such an account, so its owner can log in and add a real email on the Profile page.
+// Everything else is a real email address.
+const legacyEmail = (u) => `${u.toLowerCase()}@gmail.com`;
+const emailFromInput = (v) => (v.includes("@") ? v : legacyEmail(v));
 
 // Respect reduced-motion preference by pausing the decorative background video.
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -31,6 +34,21 @@ const loggingOut = new URLSearchParams(window.location.search).has("logout");
 if (!loggingOut && new URLSearchParams(window.location.search).get("next")) {
   showReturnNotice("Your login ran out. Log in and you go straight back to the page you were on.");
 }
+
+// Arrivals from elsewhere: a deleted account, or a link from one of our emails that did not work.
+(function () {
+  const q = new URLSearchParams(window.location.search);
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  if (q.has("deleted")) {
+    history.replaceState(null, "", "Login.html");
+    showReturnNotice("Your account and everything in it has been deleted from PennyWise.");
+  } else if (hash.get("error") || hash.get("error_code")) {
+    history.replaceState(null, "", "Login.html");
+    showReturnNotice(/expired/i.test(hash.get("error_code") + " " + hash.get("error_description"))
+      ? "That link has expired or was already used. Log in, or ask for a new link."
+      : "That link did not work. Log in, or ask for a new link.");
+  }
+})();
 function showReturnNotice(text) {
   const m = document.getElementById("loginMessage");
   m.textContent = text;
@@ -44,11 +62,6 @@ const loginMessage = document.getElementById("loginMessage");
 
 signupBtn.addEventListener("click", function () {
   window.location.href = 'SignUp.html';
-});
-
-document.getElementById("forgotLink").addEventListener("click", function (e) {
-  e.preventDefault();
-  PW.toastInfo("Password reset is not available yet, because PennyWise accounts do not use real email addresses. Write to pennywisecorps@gmail.com and we will help.", 7000);
 });
 
 function showMessage(text, kind) {
@@ -66,10 +79,10 @@ loginForm.addEventListener("submit", async (event) => {
     return;
   }
 
-  const enteredUsername = document.getElementById("username").value.trim().toLowerCase();
+  const entered = document.getElementById("username").value.trim().toLowerCase();
   const enteredPassword = document.getElementById("password").value;
 
-  const email = devEmailFromUsername(enteredUsername);
+  const email = emailFromInput(entered);
 
   PW.setLoading(loginBtn, true);
   loginMessage.style.display = "none";
@@ -82,9 +95,14 @@ loginForm.addEventListener("submit", async (event) => {
 
   if (error) {
     PW.setLoading(loginBtn, false);
-    const msg = /invalid login credentials/i.test(error.message || "")
-      ? "Wrong username or password."
-      : (error.message || "Could not log in. Try again.");
+    const text = error.message || "";
+    const msg = /invalid login credentials/i.test(text)
+      ? "Wrong email or password."
+      : /email not confirmed/i.test(text)
+        ? "Confirm your email first: open the link we sent when you signed up (check spam too)."
+        : /rate limit|too many/i.test(text)
+          ? "Too many tries. Wait a few minutes and try again."
+          : (text || "Could not log in. Try again.");
     showMessage(msg, "error");
     PW.toastError(msg);
     return;

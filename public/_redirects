@@ -1,0 +1,2 @@
+# Cloudflare Pages: the site's front door is the log-in page (it moves on to the overview when already logged in).
+/  /Login  302

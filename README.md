@@ -6,15 +6,23 @@ plan wishes and long-term goals as monthly savings, keep a list of bills, and ge
 This repository is a copy of [nakuldm/pennywisecorps](https://github.com/nakuldm/pennywisecorps) with bugs fixed,
 a new database setup, and a full visual redesign. The original repository is unchanged.
 
-## Run it locally
+## How it runs
+
+The website is plain files in `public/`: no server of its own. It is published on **Cloudflare Pages** (see
+"Publishing the website" below), and all data lives in Supabase. The sample listings on the Ideas pages are in
+`public/data/explore.json` and are searched in the browser (`public/js/pw-search.js`). Every library and font is in
+`public/vendor/` (unchanged copies from npm, checked against npm's published checksums), so pages load nothing from
+other companies' servers.
+
+Security headers are written once, in `public/_headers` (the file Cloudflare Pages reads). `public/_redirects` sends
+`/` to the log-in page.
+
+### Try it on your own computer
 
 ```bash
 npm install
-npm start            # serves the site and the product-search API on http://localhost:3000
+npm start            # preview on http://localhost:3000, sending exactly the headers in public/_headers
 ```
-
-Open http://localhost:3000. Pages are plain HTML in `public/`; `server.js` serves them and the sample product search
-used by the Explore pages (`/api/search`).
 
 ## Database (Supabase)
 
@@ -26,17 +34,75 @@ To set up a new project:
 2. In the project, open **SQL Editor**, paste all of `supabase/schema.sql`, and click **Run**. It creates the seven
    tables, turns on Row Level Security (each account can read and change only its own rows), adds a trigger that
    creates a profile row at sign-up, and adds three starter streaming services. It is safe to run more than once.
-3. Open **Authentication → Sign In / Providers** and switch **Confirm email** off. Usernames are turned into
-   addresses like `username@gmail.com` that nobody can receive mail at, so confirmation emails can never arrive.
+3. Accounts use real email addresses. Supabase's built-in email service only delivers to the project's own team
+   (2 emails an hour), so for the public you need your own email sender: see "Emails for everyone" below. Until that
+   is set up, keep **Authentication → Sign In / Providers → Confirm email** off, so people can sign up and log in
+   straight away.
 4. Open **Settings → API Keys → Legacy** and copy the project URL and the **anon public** key into
-   `public/js/config.js`. Never put the `service_role` / secret key in the site.
+   `public/js/config.js`. Never put the `service_role` / secret key in the site. If you change project, also change
+   the two Supabase addresses in `public/_headers` (connect-src).
+5. Open **Authentication → URL Configuration**: set **Site URL** to the website's address and add
+   `https://<your-site>/**` under **Redirect URLs**, so the links in confirmation and reset emails come back to the site.
+
+### Emails for everyone (password reset, email confirmation)
+
+1. Buy a domain (for example at Cloudflare Registrar, about US$10 a year).
+2. Make a free account at an email-sending service such as Resend, add the domain there, and add the DNS records it
+   shows (in Cloudflare, they can be added for you).
+3. In Supabase, **Authentication → Emails → SMTP Settings**: switch on custom SMTP and paste the service's SMTP details
+   (the password is an API key from the service: paste it yourself, never into this repository).
+4. Then switch **Confirm email** on.
+
+Before step 3, every account must have a real email. Accounts made before December 2026 used made-up
+`username@gmail.com` addresses, which are real people's inboxes: once emails can be sent, a reset link for such an
+account would go to a stranger. Their owners log in with the username and add their email on the Profile page
+("Log-in email"). The only such account in PennyWiseProj on 19 Dec 2026 was the owner's.
+
+## Publishing the website (Cloudflare Pages)
+
+1. Make a free account at [dash.cloudflare.com](https://dash.cloudflare.com).
+2. **Workers & Pages → Create → Pages → Connect to Git**, allow Cloudflare to see only this repository, pick it.
+3. Build settings: framework preset **None**, build command empty, build output directory **`public`**. Deploy.
+4. The site is then at `https://<project-name>.pages.dev`, and every push to `main` publishes the new version.
+5. Put that address into Supabase (step 5 of the database setup) and build the extension with it (below).
+
+## Browser extension
+
+`extension/src` is the extension: a toolbar popup that shows what is left to spend this month, bills due in the next
+7 days, and a quick "note spending" form. It asks for no browser permissions at all, never reads the pages you visit,
+and talks only to the PennyWise database. Build it with the website's address:
+
+```bash
+node tools/build-extension.js https://<project-name>.pages.dev
+```
+
+This writes `extension/dist/pennywise-chromium-<version>.zip` (Chrome Web Store, Microsoft Edge Add-ons, Opera
+add-ons) and `extension/dist/pennywise-firefox-<version>.zip` (Firefox Add-ons). Store texts, privacy answers and
+pictures are in `extension/store/`. To try it unpacked: open the browser's extensions page, turn on developer mode
+and load the folder `extension/dist/chromium`.
 
 ## What changed in this copy
 
+**Off the laptop, real accounts and a browser extension (December 2026)**
+
+- No server needed: the Ideas search runs in the browser on `data/explore.json` (checked on 22 searches: identical
+  results to the old `/api/search`); `server.js` is now only a local preview that applies `public/_headers`.
+- Libraries and fonts are served from the site (`public/vendor/`, `css/fonts.css`): supabase-js 2.120.0,
+  Chart.js 4.6.3, html2pdf.js 0.10.1, flatpickr 4.6.13, Font Awesome Free 6.5.2, Bricolage Grotesque and Geist
+  (licences next to each). The Content-Security-Policy now allows scripts, styles and fonts from this site only.
+- Real email accounts: sign-up asks for an email and agreement to the privacy notice; log-in takes the email (an old
+  username still works); "Forgot password?" opens `reset.html` (ask for a link, then choose a new password).
+- Profile page, "Account and privacy": change log-in email or password, download all your data as a file, and delete
+  the account (hold the button; needs `delete_my_account` from `supabase/schema.sql`, also in
+  `supabase/migrations/2026-12-19-delete-my-account.sql`).
+- `privacy.html`: plain-language privacy notice, linked from every page footer and the sign-up form.
+- Page names work with and without `.html` (Cloudflare serves `dashboard.html` at `/dashboard`).
+- The browser extension (`extension/`, built by `tools/build-extension.js`).
+
 **Security, privacy, streaming logos and an opening animation (December 2026)**
 
-- Security headers (`server.js`): a strict Content-Security-Policy (scripts only from this site, unpkg, jsDelivr and
-  cdnjs; no inline scripts; data only to this Supabase project, read from `public/js/config.js`; images only from this
+- Security headers (then in `server.js`, now in `public/_headers`): a strict Content-Security-Policy (scripts then only
+  from this site, unpkg, jsDelivr and cdnjs; no inline scripts; data only to this Supabase project, read from `public/js/config.js`; images only from this
   site), no referrer sent to other sites, no framing, browser features the app never uses switched off, pages and API
   answers never cached, search engines told to stay out (`X-Robots-Tag` and `public/robots.txt`), HTTPS-only rules when
   served over HTTPS, a small request-size limit and a rate limit of 120 API requests a minute per address.
@@ -53,8 +119,7 @@ To set up a new project:
   "i" tile appears on black, its red dot settles onto the i of the wordmark as the word opens out, then the logo
   flies to its usual place. About 2.8 s; any click or key skips it; skipped when the device asks for reduced motion;
   it always clears itself within a few seconds.
-- Known and not fixed here: "Export PDF" stalls in the headless test browser (it did before these changes too), and
-  accounts still use made-up `username@gmail.com` addresses (moving them needs a database migration).
+- Known and not fixed here: "Export PDF" stalls in the headless test browser (it did before these changes too).
 
 **Second remake: motion, small interactions and real-life handling (December 2026)**
 

@@ -79,7 +79,7 @@
       return v || lastWrite;
     }
     function lock() {
-      var here = (window.location.pathname.split("/").pop() || "dashboard.html") + window.location.search;
+      var here = (PW.pageFile() || "dashboard.html") + window.location.search;
       var client = window.supabase && window.supabase.auth ? window.supabase : null;
       var done = function () {
         PW.clearPrivateData();
@@ -95,6 +95,15 @@
     var timer = setInterval(function () {
       if (Date.now() - lastActive() > PW.IDLE_LIMIT_MS) { clearInterval(timer); lock(); }
     }, 30000);
+  };
+
+  /* This page's file name, e.g. "dashboard.html". Hosts with "pretty" addresses (Cloudflare Pages) serve
+     dashboard.html at /dashboard, so a name without an extension gets ".html" back. "" at the site root. */
+  PW.pageFile = function () {
+    var name = window.location.pathname.split("/").pop() || "";
+    try { name = decodeURIComponent(name); } catch (e) { /* keep as is */ }
+    if (!name) return "";
+    return /\.[A-Za-z0-9]+$/.test(name) ? name : name + ".html";
   };
 
   PW.escapeHtml = function (value) {
@@ -329,7 +338,7 @@
   PW.markCurrentNav = function () {
     // A page can name the menu item it belongs to (the Explore pages belong to Wishes and Goals).
     var path = (document.body && document.body.getAttribute("data-nav")) ||
-      window.location.pathname.split("/").pop() || "dashboard.html";
+      PW.pageFile() || "dashboard.html";
     PW.qsa(".navbar a[href]").forEach(function (a) {
       var href = a.getAttribute("href");
       if (!href) return;
@@ -458,7 +467,8 @@
 
     var wrap = control.closest(".pw-field") || control.parentElement;
     var errEl = wrap ? wrap.querySelector(".pw-error-text") : null;
-    var value = (control.value || "").trim();
+    // A checkbox always has a value ("on"); what counts is whether it is ticked.
+    var value = control.type === "checkbox" ? (control.checked ? "on" : "") : (control.value || "").trim();
     var message = "";
 
     var required = control.hasAttribute("required") || control.dataset.pwRequired === "true";
@@ -605,8 +615,8 @@
 
   /* Send the visitor to log in and bring them back to this exact page afterwards. */
   PW.toLogin = function () {
-    var here = window.location.pathname.split("/").pop() + window.location.search + window.location.hash;
-    if (/^(Login|SignUp)\.html/i.test(here) || !here) { window.location.href = "Login.html"; return; }
+    var here = PW.pageFile() + window.location.search + window.location.hash;
+    if (/^(Login|SignUp|reset|privacy)\.html/i.test(here) || !here) { window.location.href = "Login.html"; return; }
     try { sessionStorage.setItem("pw_return_to", here); } catch (e) { /* storage blocked */ }
     window.location.href = "Login.html?next=" + encodeURIComponent(here);
   };
@@ -615,7 +625,7 @@
     var next = new URLSearchParams(window.location.search).get("next");
     if (!next) { try { next = sessionStorage.getItem("pw_return_to"); } catch (e) { next = null; } }
     try { sessionStorage.removeItem("pw_return_to"); } catch (e) { /* ignore */ }
-    if (next && /^[A-Za-z_]+\.html([?#][^\s]*)?$/.test(next) && !/^(Login|SignUp)\.html/i.test(next)) return next;
+    if (next && /^[A-Za-z_]+\.html([?#][^\s]*)?$/.test(next) && !/^(Login|SignUp|reset)\.html/i.test(next)) return next;
     return fallback || "dashboard.html";
   };
 

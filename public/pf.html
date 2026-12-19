@@ -9,10 +9,8 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/pw-intro.js"></script>
   <style>
@@ -22,6 +20,14 @@
     .small { font-size: 13.5px; }
     .salary-field { margin: 16px 0 14px; }
     .salary-field input { font-size: 20px; }
+    .section-title { font-size: 20px; margin: 36px 0 14px; }
+    .account-form { margin-top: 14px; gap: 12px; }
+    .account-notice { margin-top: 14px; }
+    .account-data { grid-column: 1 / -1; }
+    .account-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+    .account-danger { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; justify-items: start; }
+    .account-danger h4 { font-size: 16px; font-weight: 600; color: var(--danger-text); }
+    .account-danger .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body data-nav="pf.html">
@@ -98,17 +104,89 @@
         </section>
       </div>
 
+      <h2 class="section-title enter" id="accountTitle">Account and privacy</h2>
+      <div class="enter profile-grid" aria-labelledby="accountTitle">
+        <section class="card" aria-labelledby="emailTitle">
+          <h3 class="card-title" id="emailTitle">Log-in email</h3>
+          <p class="card-sub">You log in with this address, and password reset links go to it.</p>
+          <div class="notice is-warn account-notice" id="legacyNotice" hidden>
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <div>Your account was made with only a username, so it has no real email yet. Add yours here: then you log
+              in with it and can reset a forgotten password.</div>
+          </div>
+          <form id="emailForm" class="form-grid account-form" novalidate>
+            <div class="pw-field">
+              <label for="newEmail">Email</label>
+              <input type="email" id="newEmail" name="email" placeholder="you@example.com" required
+                     autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"
+                     data-pw-required="true" data-pw-message="Enter an email." data-pw-type="email">
+              <span class="pw-error-text" id="newEmail-error"></span>
+            </div>
+            <div><button type="submit" class="btn btn-outline" id="emailBtn">Save email</button></div>
+            <p class="form-message" id="emailMessage" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="card" aria-labelledby="passwordTitle">
+          <h3 class="card-title" id="passwordTitle">Password</h3>
+          <p class="card-sub">At least 8 characters, with upper and lower case letters and a number.</p>
+          <form id="passwordForm" class="form-grid account-form" novalidate>
+            <input type="text" id="pwAccount" name="username" autocomplete="username" hidden>
+            <div class="pw-field">
+              <label for="newPassword">New password</label>
+              <div class="pw-password">
+                <input type="password" id="newPassword" name="password" required autocomplete="new-password"
+                       data-pw-required="true" data-pw-message="Enter a new password.">
+              </div>
+              <span class="pw-error-text" id="newPassword-error"></span>
+            </div>
+            <div class="pw-field">
+              <label for="newPassword2">Type it again</label>
+              <div class="pw-password">
+                <input type="password" id="newPassword2" name="password2" required autocomplete="new-password"
+                       data-pw-required="true" data-pw-message="Type the new password again.">
+              </div>
+              <span class="pw-error-text" id="newPassword2-error"></span>
+            </div>
+            <div><button type="submit" class="btn btn-outline" id="passwordBtn">Change password</button></div>
+            <p class="form-message" id="passwordMessage" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="card account-data" aria-labelledby="dataTitle">
+          <h3 class="card-title" id="dataTitle">Your data</h3>
+          <p class="card-sub">Only you can see your records. <a href="privacy.html">Privacy notice</a></p>
+          <div class="account-row">
+            <button type="button" class="btn btn-outline" id="exportBtn"><i class="fas fa-download" aria-hidden="true"></i>Download my data</button>
+            <span class="muted small">A file with your profile, budget, spending, reviews, wishes, goals and bills.</span>
+          </div>
+          <div class="account-danger">
+            <h4>Delete my account</h4>
+            <p class="muted small">Removes your account and every record in it, for good. This cannot be undone.
+              Download your data first if you want to keep a copy.</p>
+            <label class="check" for="deleteAgree">
+              <input type="checkbox" id="deleteAgree">
+              <span>I understand that everything is deleted for good.</span>
+            </label>
+            <div><button type="button" class="btn btn-danger" id="deleteBtn" data-hold disabled>
+              <i class="fas fa-trash" aria-hidden="true"></i>Hold to delete my account</button></div>
+            <p class="form-message" id="deleteMessage" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+
       <footer class="app-foot">
-        <span>&copy; <span data-pw-year>2026</span> PennyWise</span>
+        <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
         <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
       </footer>
     </main>
   </div>
 
-    <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+    <script src="vendor/supabase/supabase.js"></script>
     <script src="js/config.js"></script>
     <script src="js/pw-ui.js"></script>
     <script src="js/pw-craft.js"></script>
     <script src="js/pages/pf.js"></script>
+    <script src="js/pages/pf-account.js"></script>
 </body>
 </html>

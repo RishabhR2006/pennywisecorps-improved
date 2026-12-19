@@ -9,10 +9,8 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist:wght@400..700&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/pw-intro.js"></script>
   <style>
@@ -59,6 +57,14 @@
             <span class="pw-error-text" id="username-error"></span>
           </div>
           <div class="pw-field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required
+                   autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"
+                   data-pw-required="true" data-pw-message="Enter your email." data-pw-type="email">
+            <span class="pw-help-text">You log in with it. We only email you to confirm it or to reset your password.</span>
+            <span class="pw-error-text" id="email-error"></span>
+          </div>
+          <div class="pw-field">
             <label for="password">Password</label>
             <div class="pw-password">
               <input type="password" id="password" name="password" required autocomplete="new-password"
@@ -71,12 +77,20 @@
             </div>
             <span class="pw-error-text" id="password-error"></span>
           </div>
+          <div class="pw-field">
+            <label class="check" for="agree">
+              <input type="checkbox" id="agree" name="agree" required
+                     data-pw-required="true" data-pw-message="Tick the box to say you have read the privacy notice.">
+              <span>I have read the <a class="link" href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span>
+            </label>
+            <span class="pw-error-text" id="agree-error"></span>
+          </div>
           <button type="submit" class="btn btn-primary btn-lg btn-block" id="signupBtn" data-magnetic>Create account</button>
           <p id="signupMessage" class="form-message" role="status" aria-live="polite"></p>
         </form>
         <p class="auth-switch">Already have an account? <button type="button" class="link link-btn" id="loginBtn">Log in</button></p>
       </div>
-      <p class="auth-note">Sign-in is handled by Supabase. Each account can only read its own budget data.</p>
+      <p class="auth-note">Each account can only read its own budget data. <a class="link" href="privacy.html">Privacy notice</a></p>
     </main>
   <div class="auth-media" aria-hidden="true">
     <img src="img/login-poster.jpg" alt="" width="960" height="540" decoding="async">
@@ -87,7 +101,7 @@
   </div>
   </div>
 
-        <script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+        <script src="vendor/supabase/supabase.js"></script>
         <script src="js/config.js"></script>
         <script src="js/pw-ui.js"></script>
         <script src="js/pw-craft.js"></script>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset password | PennyWise</title>
+  <meta name="description" content="Get a link to choose a new PennyWise password.">
+  <meta name="theme-color" content="#0b0a0c">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/pw-intro.js"></script>
+  <style>
+    .auth-form .btn-primary { margin-top: 6px; }
+    .password-rules { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+    .password-rules span { display: inline-flex; align-items: center; gap: 6px; transition: color var(--fast); }
+    .password-rules i { font-size: 8px; }
+    .password-rules .fa-check-circle { font-size: 12px; }
+    .password-rules span.is-met { color: var(--green-text); }
+    .small { font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="auth">
+    <main class="auth-panel" id="main-content">
+      <a class="brand" href="Login.html" aria-label="PennyWise"><img src="img/wordmark.png" alt="PennyWise" width="304" height="96"></a>
+
+      <!-- Step 1: ask for the email the link should go to -->
+      <div class="auth-body enter" id="requestStep">
+        <h1>Reset your password</h1>
+        <p class="lede">Enter the email of your account. We send you a link to choose a new password.</p>
+        <form id="requestForm" class="auth-form" novalidate>
+          <div class="pw-field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required
+                   autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254"
+                   data-pw-required="true" data-pw-message="Enter your email." data-pw-type="email">
+            <span class="pw-error-text" id="email-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="requestBtn">Send the link</button>
+          <p id="requestMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-switch">Remembered it? <a class="link" href="Login.html">Log in</a></p>
+      </div>
+
+      <!-- Step 2: arrived from the emailed link, so choose the new password -->
+      <div class="auth-body enter" id="newStep" hidden>
+        <h1>Choose a new password</h1>
+        <p class="lede">You are almost back in. Pick a password you do not use anywhere else.</p>
+        <form id="newForm" class="auth-form" novalidate>
+          <input type="text" id="accountEmail" name="username" autocomplete="username" hidden>
+          <div class="pw-field">
+            <label for="password">New password</label>
+            <div class="pw-password">
+              <input type="password" id="password" name="password" required autocomplete="new-password"
+                     data-pw-required="true" data-pw-message="Enter a new password.">
+            </div>
+            <div class="password-rules" aria-live="polite">
+              <span data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i>8 or more characters</span>
+              <span data-rule="case"><i class="fas fa-circle" aria-hidden="true"></i>Upper and lower case</span>
+              <span data-rule="number"><i class="fas fa-circle" aria-hidden="true"></i>A number</span>
+            </div>
+            <span class="pw-error-text" id="password-error"></span>
+          </div>
+          <div class="pw-field">
+            <label for="password2">Type it again</label>
+            <div class="pw-password">
+              <input type="password" id="password2" name="password2" required autocomplete="new-password"
+                     data-pw-required="true" data-pw-message="Type the new password again.">
+            </div>
+            <span class="pw-error-text" id="password2-error"></span>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="newBtn">Save the new password</button>
+          <p id="newMessage" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <p class="auth-note">Each account can only read its own budget data. <a class="link" href="privacy.html">Privacy notice</a></p>
+    </main>
+  <div class="auth-media" aria-hidden="true">
+    <img src="img/login-poster.jpg" alt="" width="960" height="540" decoding="async">
+    <div class="auth-media-copy">
+      <p>Locked out? <em>Back in a minute.</em></p>
+      <p>Move your mouse through the wordmark. Click to scatter it.</p>
+    </div>
+  </div>
+  </div>
+
+        <script src="vendor/supabase/supabase.js"></script>
+        <script src="js/config.js"></script>
+        <script src="js/pw-ui.js"></script>
+        <script src="js/pw-craft.js"></script>
+        <script src="js/pw-signature.js" defer></script>
+<script src="js/pages/reset.js"></script>
+</body>
+</html>

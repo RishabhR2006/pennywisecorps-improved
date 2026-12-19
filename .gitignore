@@ -6,3 +6,6 @@ npm-debug.log*
 Thumbs.db
 .env.*
 coverage
+
+# extension build output (made by tools/build-extension.js)
+extension/dist/

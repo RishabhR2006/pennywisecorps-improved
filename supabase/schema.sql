@@ -148,3 +148,26 @@ insert into public.media_services (name, link_url, plans) values
   ('YouTube Premium', 'https://www.youtube.com/premium',
    '[{"name":"Individual","price":149,"resolution":"4K"}]')
 on conflict (name) do nothing;
+
+-- ---------------------------------------------------------------- delete my account (Profile page, "Delete my account")
+-- Lets a logged-in person delete their own account, and only their own. Every table above points at auth.users
+-- with "on delete cascade", so the profile, budgets, monthly reviews, wishes, goals and bills go with it.
+-- Runs with the rights of its owner (security definer) because people cannot delete from auth.users themselves.
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not logged in' using errcode = '42501';
+  end if;
+  delete from auth.users where id = uid;
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
