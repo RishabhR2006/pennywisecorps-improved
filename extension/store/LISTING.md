@@ -1,8 +1,8 @@
 # PennyWise extension: store listing
 
-Everything the four stores ask for, ready to paste. `<site>` is the website address on Cloudflare Pages
-(for example `https://pennywise-xyz.pages.dev`); build the packages with that same address first:
-`node tools/build-extension.js <site>`.
+Everything the four stores ask for, ready to paste. `<site>` is the website address on Cloudflare Pages:
+`https://pennywisecorps.pages.dev`. The packages are built for that address:
+`node tools/build-extension.js https://pennywisecorps.pages.dev`.
 
 Packages (in `extension/dist/`):
 - Chrome Web Store, Microsoft Edge Add-ons, Opera add-ons: `pennywise-chromium-1.0.0.zip`
@@ -44,7 +44,7 @@ You need a free PennyWise account; make one on the website. Amounts are shown in
 
 **Website / homepage:** `<site>/`
 **Support / contact email:** pennywisecorps@gmail.com (the address the app already shows; confirm with Nakul who reads it)
-**Privacy policy URL:** `<site>/privacy.html`
+**Privacy policy URL:** `https://pennywisecorps.pages.dev/privacy.html`
 
 ## Chrome Web Store: Privacy practices tab
 
@@ -64,7 +64,7 @@ You need a free PennyWise account; make one on the website. Amounts are shown in
 
 ## Microsoft Edge Add-ons (Partner Center)
 
-Same package and texts as Chrome. Properties: category Productivity; privacy policy required: yes, `<site>/privacy.html`;
+Same package and texts as Chrome. Properties: category Productivity; privacy policy required: yes, `https://pennywisecorps.pages.dev/privacy.html`;
 "Does your product access, collect or transmit personal information?" Yes (email, name, password for sign-in, and the
 user's own budget records, sent only to the PennyWise database). Notes for certification:
 
@@ -86,7 +86,7 @@ user's own budget records, sent only to the PennyWise database). Notes for certi
 > month; no permissions, no content scripts, no background script. A test account can be provided on request.
 
 - License: All Rights Reserved (or the licence you and Nakul choose). Privacy policy: paste the text of
-  `public/privacy.html` or link `<site>/privacy.html`.
+  `public/privacy.html` or link `https://pennywisecorps.pages.dev/privacy.html`.
 
 ## Opera add-ons
 

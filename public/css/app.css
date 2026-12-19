@@ -117,14 +117,14 @@ h3 { font-size: 16px; }
 strong, b { font-weight: 600; }
 
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: flex-start; gap: 8px; text-wrap: balance;
   font: 600 11.5px/1.4 var(--font);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--accent-text);
 }
 .eyebrow::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  content: ""; flex-shrink: 0; width: 6px; height: 6px; margin-top: calc(0.7em - 3px); border-radius: 50%;   /* sits on the first line when the label wraps */
   background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .lede { color: var(--muted); font-size: 15.5px; max-width: 62ch; }
@@ -1031,19 +1031,37 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
 
 /* Avatar picker */
 .avatar-pick { display: flex; align-items: center; gap: 18px; }
+/* The photo has its own round frame; the edit badge sits on that frame's edge (outside the clip), ringed in
+   the card colour so it reads as cut into the circle. Hover shows a soft "Change" veil over the photo. */
 .avatar-pick .avatar {
-  position: relative; width: 84px; height: 84px; flex-shrink: 0; border-radius: 50%;
-  overflow: hidden; cursor: pointer; background: var(--surface-3); border: 1px solid var(--line-strong);
-  transition: border-color var(--dur-fast), transform var(--dur) var(--ease-spring);
+  position: relative; width: 84px; height: 84px; flex-shrink: 0; padding: 0; border: 0; border-radius: 50%;
+  background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur) var(--ease-out);
 }
-.avatar-pick .avatar:hover { border-color: var(--accent); transform: translateY(-2px) rotate(-3deg); }
-.avatar-pick .avatar:active { transform: scale(0.96); }
-.avatar-pick .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-pick .avatar-photo {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--surface-3);
+  box-shadow: 0 0 0 1px var(--line-strong); transition: box-shadow var(--dur-fast);
+}
+.avatar-pick .avatar-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-slow) var(--ease-out); }
+.avatar-pick .avatar-photo::after {
+  content: "Change"; position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(11, 10, 12, 0.58); color: var(--ink); font: 600 12px/1 var(--font); letter-spacing: 0.02em;
+  opacity: 0; transition: opacity var(--dur-fast);
+}
 .avatar-pick .avatar-edit {
-  position: absolute; right: 2px; bottom: 2px; width: 26px; height: 26px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 11px;
-  border: 2px solid var(--surface);
+  position: absolute; right: -3px; bottom: -3px; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: #fff;
+  box-shadow: 0 0 0 3px var(--surface), 0 6px 14px -4px rgba(0, 0, 0, 0.6);
+  transition: transform var(--dur) var(--ease-spring);
 }
+.avatar-pick .avatar-edit svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.avatar-pick .avatar:hover .avatar-photo, .avatar-pick .avatar:focus-visible .avatar-photo { box-shadow: 0 0 0 2px var(--accent); }
+.avatar-pick .avatar:hover .avatar-photo::after, .avatar-pick .avatar:focus-visible .avatar-photo::after { opacity: 1; }
+.avatar-pick .avatar:hover .avatar-photo img { transform: scale(1.05); }
+.avatar-pick .avatar:hover .avatar-edit { transform: scale(1.08); }
+.avatar-pick .avatar:active { transform: scale(0.97); }
+.avatar-pick .avatar:focus-visible { outline: none; }
+@media (hover: none) { .avatar-pick .avatar-photo::after { display: none; } }
 
 /* ==========================================================================
    Motion: content enters once on load, sections below the fold rise in once

@@ -51,7 +51,7 @@ const FILES = [
   [path.join(SRC, 'icons', 'icon-32.png'), 'icons/icon-32.png'],
   [path.join(SRC, 'icons', 'icon-48.png'), 'icons/icon-48.png'],
   [path.join(SRC, 'icons', 'icon-128.png'), 'icons/icon-128.png'],
-  [path.join(PUB, 'img', 'wordmark.png'), 'img/wordmark.png'],
+  [path.join(PUB, 'img', 'wordmark.svg'), 'img/wordmark.svg'],
   [path.join(PUB, 'vendor', 'supabase', 'supabase.js'), 'vendor/supabase.js'],
   [path.join(PUB, 'vendor', 'supabase', 'LICENSE'), 'vendor/supabase-LICENSE.txt'],
   [path.join(PUB, 'vendor', 'fonts', 'geist', 'geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2'],

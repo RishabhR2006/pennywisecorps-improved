@@ -29,8 +29,8 @@
   var T0 = Date.now();
   root.classList.add("pw-intro-cover", "pw-intro-hide-brand");
 
-  var WORD_SRC = "img/wordmark.png", WORD_W = 304, WORD_H = 96;
-  var DOT = { x: 229, y: 22.5, d: 9.5 };             // the red dot of the wordmark, in image pixels
+  var WORD_SRC = "img/wordmark.svg", WORD_W = 304, WORD_H = 96;
+  var DOT = { x: 229.28, y: 22.96, d: 9.436 };      // the red dot of the wordmark (circle in img/wordmark.svg)
   var APPEAR_MS = 600;                                // the CSS tile's spring-in (css/app.css, pwi-appear) plus a beat
   var EASE_OUT = "cubic-bezier(.22, 1, .36, 1)";
 

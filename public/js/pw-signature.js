@@ -26,7 +26,7 @@
   img.decoding = "async";
   img.onload = function () { ready = true; layout(true); start(); };
   img.onerror = function () { canvas.remove(); };     // the poster image stays
-  img.src = "img/wordmark.png";
+  img.src = "img/wordmark.svg";
 
   function layout(first) {
     var r = host.getBoundingClientRect();
@@ -47,12 +47,21 @@
     try { data = o.getImageData(0, 0, off.width, off.height).data; } catch (e) { canvas.remove(); return false; }
     var step = Math.max(2, Math.round(tw / 230));
     var homes = [];
+    // one particle per step x step square, placed on the most solid pixel inside it, so thin strokes
+    // (the cross-bar of each "e") are never skipped the way a fixed sampling grid skips them
     for (var y = 0; y < off.height; y += step) {
       for (var x = 0; x < off.width; x += step) {
-        var i = (y * off.width + x) * 4;
-        if (data[i + 3] > 100) {
+        var best = -1, bx = 0, by = 0;
+        for (var yy = y; yy < Math.min(y + step, off.height); yy++) {
+          for (var xx = x; xx < Math.min(x + step, off.width); xx++) {
+            var al = data[(yy * off.width + xx) * 4 + 3];
+            if (al > best) { best = al; bx = xx; by = yy; }
+          }
+        }
+        if (best > 90) {
+          var i = (by * off.width + bx) * 4;
           var red = data[i] > 170 && data[i + 1] < 120;
-          homes.push([ox + x + (Math.random() - 0.5) * step * 0.6, oy + y + (Math.random() - 0.5) * step * 0.6, red ? 1 : (Math.random() < 0.05 ? 1 : Math.random() < 0.025 ? 2 : 0)]);
+          homes.push([ox + bx + 0.5 + (Math.random() - 0.5) * step * 0.35, oy + by + 0.5 + (Math.random() - 0.5) * step * 0.35, red ? 1 : (Math.random() < 0.05 ? 1 : Math.random() < 0.025 ? 2 : 0)]);
         }
       }
     }
