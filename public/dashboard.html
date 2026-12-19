@@ -107,10 +107,8 @@
     </nav>
     <main class="app-main" id="main-content">
       <header class="page-head dash-hero enter">
-        <video class="dash-hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto"
-               poster="img/dash-poster.jpg" aria-hidden="true" tabindex="-1">
-          <source src="dash.mp4" type="video/mp4">
-        </video>
+        <video class="dash-hero-video" id="heroVideo" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback
+               poster="img/dash-poster.jpg" aria-hidden="true" tabindex="-1" data-film="dash.mp4"></video>
         <div>
           <p class="eyebrow" id="todayLabel">This month</p>
           <h1>Hi, <span id="First">there</span></h1>
@@ -246,7 +244,7 @@
     </main>
   </div>
 
-  <script src="js/pages/dashboard.2.js"></script>
+  <script src="js/pw-film.js"></script>
   <script src="vendor/supabase/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pw-ui.js"></script>
