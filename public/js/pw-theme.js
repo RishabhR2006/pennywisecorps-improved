@@ -147,13 +147,16 @@
   window.addEventListener("storage", function (e) { if (e.key === KEY) apply(mode()); });
 
   // ---- the switch buttons
+  // Sun and moon drawn here (not icon-font glyphs), so the switch also works on pages without the font.
+  var SUN = '<svg class="theme-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5"/></svg>';
+  var MOON = '<svg class="theme-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>';
   function labelToggles() {
     var light = current === "light";
     Array.prototype.forEach.call(document.querySelectorAll("[data-theme-toggle]"), function (b) {
       var label = light ? "Dark mode" : "Light mode";
       b.setAttribute("aria-label", "Switch to " + label.toLowerCase());
       b.setAttribute("title", "Switch to " + label.toLowerCase());
-      var i = b.querySelector("i"); if (i) i.className = "fas " + (light ? "fa-moon" : "fa-sun");
+      var ico = b.querySelector(".theme-ico-slot"); if (ico) ico.innerHTML = light ? MOON : SUN;
       var t = b.querySelector(".theme-toggle-text"); if (t) t.textContent = label;
     });
   }
@@ -177,10 +180,10 @@
     b.setAttribute("data-theme-toggle", "");
     if (kind === "nav") {
       b.className = "nav-link theme-toggle";
-      b.innerHTML = '<i class="fas fa-sun" aria-hidden="true"></i><span class="theme-toggle-text">Light mode</span>';
+      b.innerHTML = '<span class="theme-ico-slot"></span><span class="theme-toggle-text">Light mode</span>';
     } else {
       b.className = "bar-btn theme-toggle theme-toggle-icon";
-      b.innerHTML = '<i class="fas fa-sun" aria-hidden="true"></i>';
+      b.innerHTML = '<span class="theme-ico-slot"></span>';
     }
     b.addEventListener("click", function () { window.PWTheme.toggle(); });
     return b;
@@ -190,6 +193,8 @@
     if (foot && !foot.querySelector("[data-theme-toggle]")) foot.insertBefore(makeToggle("nav"), foot.firstChild);
     var bar = document.querySelector(".focus-bar");
     if (bar && !bar.querySelector("[data-theme-toggle]")) bar.appendChild(makeToggle("icon"));
+    var slot = document.querySelector("[data-theme-slot]");   // simple pages (privacy notice)
+    if (slot && !slot.querySelector("[data-theme-toggle]")) slot.appendChild(makeToggle("icon"));
     var auth = document.querySelector(".auth-panel");
     if (auth && !auth.querySelector("[data-theme-toggle]")) {
       var t = makeToggle("icon"); t.classList.add("auth-theme-toggle"); auth.insertBefore(t, auth.firstChild);

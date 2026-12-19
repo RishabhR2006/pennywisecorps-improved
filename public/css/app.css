@@ -1311,8 +1311,11 @@ html[data-theme="light"].pw-intro-cover::before, [data-theme="light"] #pw-intro 
 .theme-toggle-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius); border: 1px solid var(--line-strong); background: transparent; color: var(--ink-2); cursor: pointer; font-size: 14px; transition: color var(--dur-fast), border-color var(--dur-fast), transform var(--dur) var(--ease-spring); }
 .theme-toggle-icon:hover { color: var(--ink); border-color: var(--accent-line); }
 .theme-toggle-icon:active { transform: scale(0.94); }
-.theme-toggle-icon i { transition: transform var(--dur-slow) var(--ease-spring); }
-.theme-toggle-icon:hover i { transform: rotate(-18deg); }
+.theme-ico-slot { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.theme-ico { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-slow) var(--ease-spring); }
+.nav-link .theme-ico { color: var(--nav-icon); }
+.nav-link:hover .theme-ico { color: var(--accent-text); }
+.theme-toggle:hover .theme-ico { transform: rotate(-18deg); }
 @media (pointer: coarse), (max-width: 1023.98px) { .theme-toggle-icon { width: 44px; height: 44px; } }
 button.nav-link.theme-toggle { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .focus-bar .theme-toggle-icon { margin-left: auto; }

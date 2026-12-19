@@ -33,12 +33,16 @@
     .doc .updated { color: var(--muted); font-size: 14px; }
     .doc .summary { margin-top: 22px; padding: 16px 18px; border: 1px solid var(--accent-line); border-radius: 14px; background: var(--accent-soft); }
     .doc .summary p { color: var(--ink); }
+    .doc .doc-top .brand { display: inline-block; background: none; border: 0; text-decoration: none; padding: 0; }
+    .doc-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .doc footer { margin-top: 48px; color: var(--muted); font-size: 14px; }
   </style>
 </head>
 <body>
   <main class="doc prose" id="main-content">
-    <a class="brand" href="Login.html" aria-label="PennyWise home"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+    <div class="doc-top" data-theme-slot>
+      <a class="brand" href="Login.html" aria-label="PennyWise home"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+    </div>
 
     <h1>Privacy notice</h1>
     <p class="updated">Last changed: 19 December 2026</p>
