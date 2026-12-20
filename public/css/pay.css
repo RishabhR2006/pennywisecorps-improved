@@ -24,7 +24,7 @@
 
 .pay-step { animation: pw-rise var(--dur) var(--ease-out) both; }
 .pay-step-title:focus { outline: none; }   /* focused only so screen readers announce the new step */
-.pay-step-title { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-top: 10px; }
+.pay-step-title { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-top: 10px; overflow-wrap: anywhere; }
 .pay-step .card-sub { font-size: 14.5px; margin-bottom: 18px; overflow-wrap: anywhere; }
 
 /* The QR code always sits on white: phones read dark squares on a light background. */
@@ -36,10 +36,24 @@
 .confirm-tools { margin-bottom: 18px; gap: 8px; }
 .confirm-ask { padding: 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
 .confirm-q { font-weight: 500; margin-bottom: 12px; }
-.why-refuse { margin-top: 16px; font-size: 13.5px; color: var(--muted); }
-.why-refuse summary { cursor: pointer; color: var(--ink-2); padding: 6px 0; }
+.why-refuse { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.why-refuse summary { cursor: pointer; color: var(--ink-2); padding: 12px 14px; min-height: 44px; display: flex; align-items: center; gap: 10px;
+  list-style: none; border-radius: inherit; transition: color var(--dur-fast) var(--ease-out); }
+.why-refuse summary::-webkit-details-marker { display: none; }
+.why-refuse summary > .fa-circle-question { color: var(--gold-text); }
 .why-refuse summary:hover { color: var(--ink); }
-.why-refuse p { margin-top: 6px; line-height: 1.55; }
+.why-refuse summary:focus-visible { outline-offset: -2px; border-radius: var(--radius); }
+.why-refuse summary:active { transform: scale(0.99); }
+.refuse-chev { margin-left: auto; font-size: 11px; transition: transform var(--dur) var(--ease-out); }
+.why-refuse[open] .refuse-chev { transform: rotate(180deg); }
+.why-refuse-body { padding: 0 14px 14px; line-height: 1.55; }
+.why-refuse[open] .why-refuse-body { animation: refuse-in var(--dur) var(--ease-out) both; }
+@keyframes refuse-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.refuse-lead { margin-top: 10px; color: var(--ink-2); font-weight: 500; }
+.refuse-steps { margin: 6px 0 0; padding-left: 20px; list-style: decimal outside; display: grid; gap: 8px; color: var(--ink-2); }
+.refuse-steps li::marker { color: var(--accent-text); font-weight: 600; }
+.refuse-steps b { color: var(--ink); }
+.refuse-steps .btn { margin-top: 6px; max-width: 100%; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 
 .done-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
   background: var(--green-soft); color: var(--green-text); border: 1px solid var(--green-line);

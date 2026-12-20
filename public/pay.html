@@ -182,6 +182,15 @@
 
             <div class="row confirm-tools" id="confirmTools"></div>
 
+            <details class="why-refuse" id="whyRefuse">
+              <summary><i class="fas fa-circle-question" aria-hidden="true"></i><span>UPI app said &ldquo;bank limit&rdquo;, or refused it?</span><i class="fas fa-chevron-down refuse-chev" aria-hidden="true"></i></summary>
+              <div class="why-refuse-body">
+                <p>To stop fraud, Google Pay and some other UPI apps refuse a payment to a person&rsquo;s UPI ID when a website or another app opens it. They may say &ldquo;You&rsquo;ve exceeded the bank limit&rdquo;, even for &#8377;1. It is not your limit, and no money is taken. Payments to shops usually go through.</p>
+                <p class="refuse-lead">Pay it by hand instead:</p>
+                <ol class="refuse-steps" id="refuseSteps"></ol>
+              </div>
+            </details>
+
             <div class="confirm-ask">
               <p class="confirm-q">Did the payment go through?</p>
               <div class="row">
@@ -189,11 +198,6 @@
                 <button class="btn btn-outline" type="button" id="confirmNo">No, it did not</button>
               </div>
             </div>
-
-            <details class="why-refuse">
-              <summary>My UPI app refused or did nothing</summary>
-              <p>To stop fraud, many UPI apps refuse payments to a personal UPI ID when another app or a website opens them. Shops and businesses usually work. If yours refused, scan the QR code above with your UPI app, or copy the UPI ID and paste it there. Then come back and tap <b>Yes, it went through</b>: PennyWise still files it.</p>
-            </details>
           </div>
 
           <div class="pay-step" id="doneStep" hidden>

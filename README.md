@@ -98,7 +98,10 @@ and load the folder `extension/dist/chromium`.
   "Add one I paid" takes a payment made elsewhere, or a pasted bank SMS or UPI receipt, which it reads.
 - PennyWise never moves money and never sees a bank account or UPI PIN. It cannot read UPI or bank history (no UPI
   app or bank offers that to other apps), so it knows only the payments made through it or added by hand. Many UPI
-  apps refuse links to personal UPI IDs (person to person); the QR code and "copy UPI ID" always work.
+  apps, Google Pay among them, refuse a payment to a personal UPI ID that a website or another app opened, sometimes
+  with a misleading "You've exceeded the bank limit" even for Rs 1 (no money is taken). The Pay page's
+  "UPI app said bank limit, or refused it?" box then shows how to pay by hand (copy the UPI ID, paste it in the UPI
+  app) and still files the payment; the Android app opens that box by itself when the UPI app reports a failure.
 - The remark model (`js/pw-remark.js` + `js/pw-remark-model.js`, built by `tools/remark-model/`) runs in the
   browser: it reads a remark like "eggs", "uber to office" or "jio recharge" and picks a category from the person's
   own list. It learns from the person's choices (`category_rules`), remembers payees, and asks when it is unsure.

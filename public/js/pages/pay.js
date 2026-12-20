@@ -69,8 +69,8 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (out) out.textContent = message || "";
     return !message;
   }
-  function copy(text, what) {
-    var done = function () { PW.toastSuccess(what + " copied"); };
+  function copy(text, what, next) {
+    var done = function () { PW.toastSuccess(what + " copied" + (next ? ". " + next : "")); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text) ? done() : PW.toastError("Could not copy. Select it and copy by hand."); });
     } else if (fallbackCopy(text)) done();
@@ -279,10 +279,15 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       saveFromPending(pending, "success", res.approvalRef || res.txnRef || null);
     } else if (status === "SUBMITTED") {
       showConfirm(pending, { note: "Your UPI app says the payment is still being processed. Tap Yes once your bank confirms it." });
-    } else if (status === "FAILURE" || status === "CANCELLED") {
+    } else if (status === "FAILURE") {
+      // Often the UPI app's fraud check on a person's UPI ID ("bank limit"): stay here with the way round it open.
+      showConfirm(pending, { note: "Your UPI app says the payment failed, so no money was taken. Try again, or pay by hand below.", refused: true });
+      var sum = document.querySelector("#whyRefuse summary");
+      if (sum) sum.focus();
+    } else if (status === "CANCELLED") {
       PWPay.clearPending();
       show("form");
-      PW.toastWarning(status === "CANCELLED" ? "Payment cancelled. Nothing was saved." : "The UPI app says the payment failed. Nothing was saved.");
+      PW.toastWarning("Payment cancelled. Nothing was saved.");
     } else {
       showConfirm(pending, {});
     }
@@ -310,8 +315,23 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     tools += '<button class="btn btn-outline btn-sm" type="button" data-tool="copy"><i class="fas fa-copy" aria-hidden="true"></i>Copy UPI ID</button>';
     tools += '<button class="btn btn-ghost btn-sm" type="button" data-tool="edit"><i class="fas fa-pen" aria-hidden="true"></i>Change details</button>';
     $("confirmTools").innerHTML = tools;
+    $("refuseSteps").innerHTML = refuseSteps(p, phone);
+    $("whyRefuse").open = !!opts.refused;
     state.confirming = p;
     show("confirm");
+  }
+
+  // Paying a UPI ID by hand works when an app refuses one that a website opened (its fraud check, not a limit).
+  function refuseSteps(p, phone) {
+    var where = "choose to pay a UPI ID (in Google Pay it is <b>Pay UPI ID or number</b>)";
+    var back = "<li>Come back here and tap <b>Yes, it went through</b>. PennyWise files it under <b>" + esc(p.category) + "</b>.</li>";
+    if (!phone) {
+      return "<li>On your phone, open your UPI app and " + where + ".</li>" +
+        "<li>Type <b>" + esc(p.pa) + "</b> and enter <b>" + inr(p.am) + "</b>.</li>" + back;
+    }
+    return '<li><span>Copy the UPI ID.</span><br><button class="btn btn-outline btn-sm" type="button" id="refuseCopy">' +
+        '<i class="fas fa-copy" aria-hidden="true"></i>Copy ' + esc(p.pa) + "</button></li>" +
+      "<li>Open your UPI app and " + where + ". Paste the UPI ID and enter <b>" + inr(p.am) + "</b>.</li>" + back;
   }
 
   function drawQr(link) {
@@ -881,6 +901,11 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       } else if (b.dataset.tool === "edit") {
         backToForm(p);
       }
+    });
+    $("whyRefuse").addEventListener("click", function (e) {
+      var p = state.confirming;
+      if (!p || !e.target.closest("#refuseCopy")) return;
+      copy(p.pa, "UPI ID", "Now pay " + inr(p.am) + " to it in your UPI app.");
     });
     $("confirmYes").addEventListener("click", function () {
       var p = state.confirming || PWPay.loadPending();
