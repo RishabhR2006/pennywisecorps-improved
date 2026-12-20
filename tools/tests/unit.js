@@ -334,6 +334,52 @@ eq("sms ref: stable per message", [PWSms.refFor({ from: "VM-HDFCBK", body: "x", 
   } finally { fsx.rmSync(tmp, { recursive: true, force: true }); }
 })();
 
+/* ---------------------------------------------------------------- Split a bill (pw-split.js) */
+const SP = require(path.join(__dirname, "../../public/js/pw-split.js"));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+eq("split: Rs 100 three ways adds up exactly", SP.quick({ amount: 100, people: 3 }).shares, [3334, 3333, 3333]);
+eq("split: Rs 2,500 + 10% tip, 4 people, rounded up", (({ total, each, extra, sameForAll }) => ({ total, each, extra, sameForAll }))(SP.quick({ amount: 2500, people: 4, tipPct: 10, roundUp: true })),
+  { total: 275000, each: 68800, extra: 200, sameForAll: true });
+eq("split: odd amounts always add up", [7, 13, 29, 99].every((n) => sum(SP.quick({ amount: 1234.57, people: n }).shares) === 123457), true);
+eq("split: needs an amount and 2-100 people", [SP.quick({ amount: 0, people: 3 }).error, SP.quick({ amount: 10, people: 1 }).error, SP.quick({ amount: 10, people: 101 }).error], ["amount", "people", "people"]);
+const IDS = ["a", "b", "c"];
+eq("split: equally among the ticked", SP.shareOf({ amount: 100, mode: "equal", among: ["a", "c"] }, IDS).owed, { a: 5000, c: 5000 });
+eq("split: by shares (2 + 1)", SP.shareOf({ amount: 900, mode: "shares", values: { a: 2, b: 1 } }, IDS).owed, { a: 60000, b: 30000 });
+eq("split: by shares with halves", SP.shareOf({ amount: 100, mode: "shares", values: { a: 1, b: 0.5, c: 0 } }, IDS).owed, { a: 6667, b: 3333 });
+eq("split: exact amounts must add up", [SP.shareOf({ amount: 500, mode: "exact", values: { a: 200, c: 300 } }, IDS).ok, SP.shareOf({ amount: 500, mode: "exact", values: { a: 200 } }, IDS).error, SP.shareOf({ amount: 500, mode: "exact", values: { a: 600 } }, IDS).error], [true, "short", "over"]);
+eq("split: percent must make 100", [SP.shareOf({ amount: 1000, mode: "percent", values: { a: 50, b: 25, c: 25 } }, IDS).owed, SP.shareOf({ amount: 100, mode: "percent", values: { a: 50, b: 40 } }, IDS).diff], [{ a: 50000, b: 25000, c: 25000 }, 10]);
+eq("split: people not in the plan are ignored", SP.shareOf({ amount: 100, mode: "equal", among: ["a", "zz"] }, IDS).owed, { a: 10000 });
+eq("split: a person listed twice counts once", SP.shareOf({ amount: 100, mode: "equal", among: ["a", "b", "a"] }, IDS).owed, { a: 5000, b: 5000 });
+{
+  const plan = { people: [{ id: "a", name: "Riya" }, { id: "b", name: "Arjun" }, { id: "c", name: "Meera" }], settlements: [], expenses: [
+    { amount: 3000, paidBy: "a", mode: "equal", among: ["a", "b", "c"] }, { amount: 900, paidBy: "b", mode: "shares", values: { a: 1, b: 2 } },
+    { amount: 500, paidBy: "c", mode: "exact", values: { a: 200, c: 300 } }, { amount: 1000, paidBy: "c", mode: "percent", values: { a: 50, b: 25, c: 25 } },
+    { amount: 100, paidBy: "c", mode: "exact", values: { a: 1 } } ] };                       // unfinished: counts for nothing
+  const b = SP.balances(plan);
+  eq("split plan: paid, share and balance per person", b.map((x) => [x.paid, x.share, x.net]), [[300000, 200000, 100000], [90000, 185000, -95000], [150000, 155000, -5000]]);
+  eq("split plan: balances add up to zero", sum(b.map((x) => x.net)), 0);
+  eq("split plan: fewest payments", SP.settle(b).map((m) => [m.fromName, m.toName, m.amount]), [["Arjun", "Riya", 95000], ["Meera", "Riya", 5000]]);
+  plan.settlements.push({ from: "b", to: "a", amount: 400 });
+  eq("split plan: a payment back counts", SP.settle(SP.balances(plan)).map((m) => m.amount), [55000, 5000]);
+  plan.settlements.push({ from: "b", to: "a", amount: 550 }, { from: "c", to: "a", amount: 50 });
+  eq("split plan: all paid back, nothing left", SP.settle(SP.balances(plan)), []);
+}
+{
+  // 6 people, random spends: every balance settles to zero in at most n-1 payments
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const people = "abcdef".split("").map((id) => ({ id, name: id })), ids = people.map((p) => p.id);
+  let ok = true;
+  for (let run = 0; run < 200 && ok; run++) {
+    const expenses = [];
+    for (let k = 0; k < 8; k++) expenses.push({ amount: Math.round(rnd() * 500000) / 100 + 1, paidBy: ids[Math.floor(rnd() * 6)], mode: "equal", among: ids.filter(() => rnd() > 0.3).concat(["a"]) });
+    const bal = SP.balances({ people, expenses, settlements: [] }), moves = SP.settle(bal);
+    const left = {}; bal.forEach((x) => { left[x.id] = x.net; });
+    moves.forEach((m) => { left[m.from] += m.amount; left[m.to] -= m.amount; });
+    ok = moves.length <= 5 && Object.values(left).every((v) => v === 0) && moves.every((m) => m.amount > 0 && Number.isInteger(m.amount));
+  }
+  eq("split plan: 200 random trips all settle exactly in 5 payments or fewer", ok, true);
+}
+
 /* ---------------------------------------------------------------- speed */
 const t0 = Date.now();
 for (let i = 0; i < 2000; i++) PWRemark.resolve("eggs and bread " + i, { categories: MINE, model: MODEL });

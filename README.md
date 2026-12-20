@@ -141,6 +141,12 @@ and load the folder `extension/dist/chromium`.
   (`pw_import_payments`).
 - **Shared budgets** (`shared.html`): a household or trip with up to 12 people, joined with an 8-letter code valid
   for 7 days. Everyone adds what they paid; it shows who paid what and the fewest payments to even it out.
+- **Split a bill** (`split.html`, `js/pw-split.js`, `js/pw-pdf.js`): one bill shared equally (tip, round up, names)
+  or a group plan (people, spends split equally / by shares / exact amounts / percent, the fewest payments to settle,
+  mark paid). Counted in paise so shares add up exactly. Makes a PDF on the device (pages drawn on a canvas, so any
+  language and the rupee sign work), with UPI QR codes to pay back when a UPI ID is given. Plans stay on the device
+  (`pennywise_splits_<account id>`, kept through log-out, removed with the plan or the account); "Add my share to my
+  spending" saves one payment.
 - **Installable website**: `manifest.webmanifest` and `sw.js` (pages and libraries cached, never data).
 - **App lock** (Android): fingerprint, face or screen lock when the app opens or comes back after a minute
   (`PennyWiseAppPlugin.java`).

@@ -111,6 +111,7 @@
       <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
       <p class="nav-label">More</p>
       <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="split.html"><i class="fas fa-people-arrows" aria-hidden="true"></i>Split a bill</a>
       <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
       <div class="nav-foot">
         <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
@@ -142,7 +143,7 @@
       <div class="enter">
         <section class="stats" aria-label="This month in numbers">
           <div class="stat">
-            <p class="stat-label"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i>Salary</p>
+            <p class="stat-label"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i>Income</p>
             <p class="stat-value" id="statSalary">&nbsp;</p>
             <p class="stat-note" id="statSalaryNote">&nbsp;</p>
           </div>
@@ -240,12 +241,12 @@
         <section class="card" aria-labelledby="pieTitle">
           <div class="card-head">
             <div>
-              <h2 class="card-title" id="pieTitle">Where your salary goes</h2>
+              <h2 class="card-title" id="pieTitle">Where your money goes</h2>
               <p class="card-sub">Spent, saved, still budgeted and not yet planned</p>
             </div>
           </div>
           <div class="chart-box">
-            <canvas id="pieChart" role="img" aria-label="Doughnut chart splitting your monthly salary into money spent, goal savings, budgeted but not yet spent, and not budgeted"></canvas>
+            <canvas id="pieChart" role="img" aria-label="Doughnut chart splitting your monthly income into money spent, goal savings, budgeted but not yet spent, and not budgeted"></canvas>
             <div class="chart-empty" id="pieEmpty">
               <span class="ghost-pie" aria-hidden="true"></span>
               <span>No budget yet</span>

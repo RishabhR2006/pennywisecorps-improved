@@ -52,7 +52,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       ctx.fillStyle = T.c('#9a918e');
       ctx.font = "400 12.5px 'Geist', sans-serif";
-      ctx.fillText(opts.label || 'Monthly Salary', x, y + 16);
+      ctx.fillText(opts.label || 'Monthly income', x, y + 16);
       ctx.restore();
     }
   };
@@ -292,7 +292,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                   doughnutCenterText: {
                       value: totalSalary,
                       currencyPrefix: '',
-                      label: 'monthly salary'
+                      label: 'monthly income'
                   }
               }
           }
@@ -412,7 +412,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       const expenseSpent = Math.max(0, totalSpent - totalGoalSavings);
       const left = expenseBudget - expenseSpent;
       set('statSalary', totalSalary ? PW.formatINR(totalSalary, 0) : 'Not set');
-      set('statSalaryNote', totalSalary ? 'Monthly take-home' : 'Add it on your profile');
+      set('statSalaryNote', totalSalary ? 'Salary or pocket money, monthly' : 'Add it on your profile');
       set('statSpent', PW.formatINR(expenseSpent, 0));
       set('statSpentNote', expenseBudget ? 'of ' + PW.formatINR(expenseBudget, 0) + ' budgeted' : 'No budget set yet');
       set('statLeftLabel', left < 0 ? 'Over budget by' : 'Left to spend');
@@ -439,7 +439,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       if (marker) marker.style.left = monthPct + '%';
       const pctEl = document.getElementById('month-glance-pct');
       if (!budget) {
-          text.textContent = `No budget yet. Split your salary into categories and this bar fills as you record spending.`;
+          text.textContent = `No budget yet. Split your monthly money into categories and this bar fills as you record spending.`;
           if (pctEl) pctEl.textContent = '0%';
           bar.style.width = '0';
           return;

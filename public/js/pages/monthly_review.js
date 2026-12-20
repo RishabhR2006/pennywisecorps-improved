@@ -274,7 +274,7 @@ function updateUIWithNoData() {
     document.getElementById('suggestion-1').innerHTML =
         '<strong>Start here.</strong> Record what you spend on the <a href="BudgetTrack.html">Spending</a> page.';
     document.getElementById('suggestion-2').textContent =
-        'Check that your profile has your salary and your budget has categories.';
+        'Check that your profile has your salary or pocket money, and your budget has categories.';
 }
 
 // --- Navigation Handlers (Month Switching) ---

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split a bill | PennyWise</title>
+  <meta name="description" content="Split a bill between friends in seconds, or plan a trip where different people pay. PennyWise works out who pays whom and makes a PDF to send.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Split a bill | PennyWise">
+  <meta property="og:description" content="Split a bill between friends in seconds, or plan a trip where different people pay. PennyWise works out who pays whom and makes a PDF to send.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/split">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
+  <link rel="stylesheet" href="css/split.css">
+  <script src="js/pw-intro.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="split.html"><i class="fas fa-people-arrows" aria-hidden="true"></i>Split a bill</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+        <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Together</p>
+          <h1>Split a bill</h1>
+          <p class="lede">Split one bill in seconds, or plan a whole trip where different people pay for different things. PennyWise works out the fewest payments to even it out, and makes a PDF to send.</p>
+        </div>
+      </header>
+
+      <div class="segmented split-tabs" role="radiogroup" aria-label="What would you like to split?">
+        <input type="radio" name="splitMode" id="modeQuick" value="quick" checked><label for="modeQuick"><i class="fas fa-calculator" aria-hidden="true"></i> One bill</label>
+        <input type="radio" name="splitMode" id="modePlans" value="plans"><label for="modePlans"><i class="fas fa-plane" aria-hidden="true"></i> Group plan</label>
+      </div>
+
+      <!-- ============================================================ one bill -->
+      <div class="split-wide enter" id="quickView">
+        <section class="card" aria-labelledby="quickTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="quickTitle">One bill, shared equally</h2>
+              <p class="card-sub">Dinner, a cab, a gift. Change anything and the result updates.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-grid two">
+              <div class="pw-field">
+                <label for="qAmount">Bill amount</label>
+                <div class="money"><input type="number" id="qAmount" min="1" step="0.01" inputmode="decimal" placeholder="2400" autocomplete="off"></div>
+                <span class="pw-error-text" id="qAmount-error"></span>
+              </div>
+              <div class="pw-field">
+                <label for="qWhat">What for <span class="muted">(optional)</span></label>
+                <input type="text" id="qWhat" maxlength="60" placeholder="Dinner at Toit" autocomplete="off">
+              </div>
+            </div>
+            <div class="form-grid two">
+              <div class="pw-field">
+                <span class="field-label" id="qPeopleLabel">People splitting</span>
+                <div class="stepper" role="group" aria-labelledby="qPeopleLabel">
+                  <button type="button" class="stepper-btn" id="qLess" aria-label="One person fewer"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                  <input type="number" id="qPeople" min="2" max="100" step="1" value="4" inputmode="numeric" aria-labelledby="qPeopleLabel">
+                  <button type="button" class="stepper-btn" id="qMore" aria-label="One person more"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <fieldset class="pw-field">
+                <legend class="field-label">Tip or service charge</legend>
+                <div class="segmented tip-pick">
+                  <input type="radio" name="qTip" id="tip0" value="0" checked><label for="tip0">None</label>
+                  <input type="radio" name="qTip" id="tip5" value="5"><label for="tip5">5%</label>
+                  <input type="radio" name="qTip" id="tip10" value="10"><label for="tip10">10%</label>
+                  <input type="radio" name="qTip" id="tip15" value="15"><label for="tip15">15%</label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="setting-row">
+              <div><strong>Round each share up to whole rupees</strong><p>Easier to pay. The few rupees over go to whoever paid the bill.</p></div>
+              <input type="checkbox" class="switch" role="switch" id="qRound" aria-label="Round each share up to whole rupees">
+            </div>
+            <details class="split-more" id="qNamesBox">
+              <summary><i class="fas fa-user-plus" aria-hidden="true"></i><span>Add names <span class="muted">(optional, for the PDF)</span></span></summary>
+              <ol class="name-list" id="qNames"></ol>
+            </details>
+            <div class="pw-field" id="qUpiField">
+              <label for="qUpi">Your UPI ID <span class="muted">(optional)</span></label>
+              <input type="text" id="qUpi" maxlength="100" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname@okaxis" aria-describedby="qUpi-help">
+              <span class="pw-help-text" id="qUpi-help">If you paid the bill: the PDF gets a QR code for each person to pay you their share with any UPI app.</span>
+              <span class="pw-error-text" id="qUpi-error"></span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card quick-result" aria-labelledby="qResultTitle">
+          <h2 class="sr-only" id="qResultTitle">Each person pays</h2>
+          <div id="qResult" aria-live="polite">
+            <p class="q-each-label">Each person pays</p>
+            <p class="q-each num" id="qEach">&nbsp;</p>
+            <p class="q-detail" id="qDetail">Enter the bill amount.</p>
+            <ul class="q-break" id="qBreak"></ul>
+          </div>
+          <div class="q-actions">
+            <button type="button" class="btn btn-primary btn-block" id="qPdf" disabled><i class="fas fa-file-pdf" aria-hidden="true"></i>Download PDF</button>
+            <div class="row">
+              <button type="button" class="btn btn-outline btn-sm" id="qShare" disabled><i class="fas fa-share-nodes" aria-hidden="true"></i>Share</button>
+              <button type="button" class="btn btn-outline btn-sm" id="qToPlan" disabled><i class="fas fa-plane" aria-hidden="true"></i>Make it a group plan</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ============================================================ group plans -->
+      <div id="plansView" hidden>
+        <section class="card enter" id="planList" aria-labelledby="listTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="listTitle">Your group plans</h2>
+              <p class="card-sub">A trip, a party, a flat's monthly costs. Add who is in it and every spend, then see who owes whom.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="newPlan"><i class="fas fa-plus" aria-hidden="true"></i>New plan</button>
+          </div>
+          <ul class="plan-cards" id="planCards"></ul>
+          <div class="pw-empty" id="planEmpty" hidden>
+            <span class="pw-empty-icon" aria-hidden="true"><i class="fas fa-plane"></i></span>
+            <h3>No group plans yet</h3>
+            <p>Start one for your next trip or party. Add the people, then each spend as it happens: who paid, and who it was for.</p>
+          </div>
+        </section>
+
+        <div id="planEdit" hidden>
+          <div class="plan-top enter">
+            <button type="button" class="btn btn-ghost btn-sm" id="backToPlans"><i class="fas fa-arrow-left" aria-hidden="true"></i>All plans</button>
+            <span class="privacy-pill"><i class="fas fa-lock" aria-hidden="true"></i>Saved on this device</span>
+          </div>
+
+          <section class="card plan-name-card enter" aria-labelledby="planNameLabel">
+            <div class="pw-field">
+              <label for="planName" id="planNameLabel">Plan name</label>
+              <input type="text" id="planName" class="plan-name" maxlength="60" placeholder="Goa trip" autocomplete="off">
+            </div>
+            <div class="plan-stats" id="planStats"></div>
+          </section>
+
+          <div class="split-wide plan-grid">
+            <div class="stack">
+              <section class="card" aria-labelledby="peopleTitle">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title" id="peopleTitle">People</h2>
+                    <p class="card-sub">Add a UPI ID for anyone, and the PDF gets a QR code for paying them back.</p>
+                  </div>
+                </div>
+                <ul class="people-list" id="peopleList"></ul>
+                <form class="add-person" id="addPerson" novalidate data-pw-offline-ok data-pw-repeat-ok>
+                  <label for="personName" class="sr-only">Name of the person to add</label>
+                  <input type="text" id="personName" maxlength="40" placeholder="Add a person, like Arjun" autocomplete="off">
+                  <button type="submit" class="btn btn-outline"><i class="fas fa-user-plus" aria-hidden="true"></i>Add</button>
+                </form>
+                <p class="pw-error-text" id="personMsg" role="status"></p>
+              </section>
+
+              <section class="card" aria-labelledby="spendTitle" id="spendCard">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title" id="spendTitle">Add a spend</h2>
+                    <p class="card-sub" id="spendSub">Who paid, and who it was for.</p>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="spendCancel" hidden>Cancel</button>
+                </div>
+                <form class="form-grid" id="spendForm" novalidate data-pw-offline-ok>
+                  <div class="form-grid two">
+                    <div class="pw-field">
+                      <label for="sWhat">What</label>
+                      <input type="text" id="sWhat" maxlength="60" placeholder="Hotel, cab, dinner" autocomplete="off">
+                      <span class="pw-error-text" id="sWhat-error"></span>
+                    </div>
+                    <div class="pw-field">
+                      <label for="sAmount">Amount</label>
+                      <div class="money"><input type="number" id="sAmount" min="1" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+                      <span class="pw-error-text" id="sAmount-error"></span>
+                    </div>
+                  </div>
+                  <div class="pw-field">
+                    <label for="sPaidBy">Paid by</label>
+                    <select id="sPaidBy"></select>
+                  </div>
+                  <fieldset class="pw-field">
+                    <legend class="field-label">Split</legend>
+                    <div class="segmented split-how">
+                      <input type="radio" name="sMode" id="sEqual" value="equal" checked><label for="sEqual">Equally</label>
+                      <input type="radio" name="sMode" id="sShares" value="shares"><label for="sShares">By shares</label>
+                      <input type="radio" name="sMode" id="sExact" value="exact"><label for="sExact">Amounts</label>
+                      <input type="radio" name="sMode" id="sPercent" value="percent"><label for="sPercent">Percent</label>
+                    </div>
+                    <p class="pw-help-text" id="sModeHelp">Tick who it was for. Everyone ticked pays the same.</p>
+                  </fieldset>
+                  <ul class="among-list" id="amongList"></ul>
+                  <p class="among-check" id="amongCheck" role="status" aria-live="polite"></p>
+                  <button type="submit" class="btn btn-primary btn-block" id="spendSave"><i class="fas fa-plus" aria-hidden="true"></i>Add spend</button>
+                </form>
+              </section>
+
+              <section class="card" aria-labelledby="spendsTitle">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title" id="spendsTitle">Spends</h2>
+                    <p class="card-sub" id="spendsSub"></p>
+                  </div>
+                </div>
+                <ul class="spend-list" id="spendList"></ul>
+                <p class="muted" id="spendEmpty">Nothing added yet.</p>
+              </section>
+            </div>
+
+            <aside class="stack plan-side">
+              <section class="card" aria-labelledby="settleTitle">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title" id="settleTitle">Settle up</h2>
+                    <p class="card-sub" id="settleSub">The fewest payments that even it out.</p>
+                  </div>
+                </div>
+                <ul class="settle-list" id="settleList"></ul>
+                <div class="paid-back" id="paidBackBox" hidden>
+                  <h3 class="small-title">Paid back</h3>
+                  <ul class="settle-list is-done" id="paidBackList"></ul>
+                </div>
+              </section>
+
+              <section class="card" aria-labelledby="balTitle">
+                <h2 class="card-title" id="balTitle">Who paid what</h2>
+                <div class="pw-table-wrap">
+                  <table class="data bal-table">
+                    <caption class="sr-only">For each person: what they paid, their share, and what they get back or owe</caption>
+                    <thead><tr><th scope="col">Person</th><th scope="col" class="num">Paid</th><th scope="col" class="num">Share</th><th scope="col" class="num">Balance</th></tr></thead>
+                    <tbody id="balRows"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="card plan-actions" aria-label="Plan actions">
+                <button type="button" class="btn btn-primary btn-block" id="planPdf"><i class="fas fa-file-pdf" aria-hidden="true"></i>Download PDF</button>
+                <div class="row">
+                  <button type="button" class="btn btn-outline btn-sm" id="planShare"><i class="fas fa-share-nodes" aria-hidden="true"></i>Share summary</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="planMine" hidden><i class="fas fa-wallet" aria-hidden="true"></i>Add my share to my spending</button>
+                </div>
+                <div class="mine-box" id="mineBox" hidden>
+                  <p class="small" id="mineText"></p>
+                  <div class="pw-field">
+                    <label for="mineCat">Category</label>
+                    <select id="mineCat"></select>
+                  </div>
+                  <p class="muted small">Skip this if you already added these payments to PennyWise one by one.</p>
+                  <div class="row">
+                    <button type="button" class="btn btn-primary btn-sm" id="mineSave"><i class="fas fa-check" aria-hidden="true"></i>Add it</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="mineCancel">Cancel</button>
+                  </div>
+                </div>
+                <div class="account-danger">
+                  <h4>Delete this plan</h4>
+                  <p class="muted small">Removes it from this device. Nothing in your budget changes.</p>
+                  <div><button type="button" class="btn btn-danger btn-sm" id="deletePlan" data-hold><i class="fas fa-trash" aria-hidden="true"></i>Hold to delete</button></div>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="pw-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+        <div class="pw-modal-content qr-modal">
+          <div class="pw-modal-header">
+            <h2 class="pw-modal-title" id="qrTitle">Scan to pay</h2>
+            <button type="button" class="pw-modal-close" id="qrClose" aria-label="Close">&times;</button>
+          </div>
+          <div class="pw-modal-body">
+            <div class="qr-big" id="qrBig" role="img"></div>
+            <p class="qr-cap" id="qrCap"></p>
+            <p class="muted small">Scan with any UPI app: Google Pay, PhonePe, Paytm or BHIM. The amount is filled in.</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="section enter" aria-labelledby="howTitle">
+        <div class="section-head"><h2 id="howTitle">How it works</h2></div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-scale-balanced"></i></span>
+            <h3>Exact to the paisa</h3>
+            <p class="card-sub">Shares always add up to the bill. Split equally, by shares (a couple counts as 2), by exact amounts, or by percent.</p>
+          </div>
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-handshake"></i></span>
+            <h3>Fewest payments</h3>
+            <p class="card-sub">Instead of everyone paying everyone, PennyWise lists the few payments that settle it. Tick each one off as it is paid.</p>
+          </div>
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
+            <h3>Stays on this device</h3>
+            <p class="card-sub">Plans are kept on this phone or computer, not uploaded, and stay after you log out until you delete them. Your friends do not need PennyWise: send them the PDF. For a budget everyone adds to, use <a href="shared.html">Shared budgets</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/supabase/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
+  <script src="js/pw-logic.js"></script>
+  <script src="js/pw-remark.js"></script>
+  <script src="js/pw-remark-model.js"></script>
+  <script src="vendor/qr/qrcode.js"></script>
+  <script src="js/pw-pay.js"></script>
+  <script src="js/pw-split.js"></script>
+  <script src="js/pw-pdf.js"></script>
+  <script src="js/pages/split.js"></script>
+  <script src="js/pw-native.js"></script>
+  <script src="js/pw-everyday.js"></script>
+</body>
+</html>

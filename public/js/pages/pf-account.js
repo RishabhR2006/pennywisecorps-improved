@@ -204,6 +204,10 @@
       return;
     }
     PW._loggingOut = true;     // no "log in again" box for this sign-out
+    try {                      // their group plans (Split page) are kept through log-outs, but not after deleting the account
+      var gone = (await supabase.auth.getSession()).data.session;
+      if (gone && gone.user) localStorage.removeItem("pennywise_splits_" + gone.user.id);
+    } catch (e) { /* storage blocked */ }
     try { await supabase.auth.signOut({ scope: "local" }); } catch (e) { /* the account is gone anyway */ }
     PW.clearPrivateData();
     try { localStorage.removeItem("pw_forget_on_close"); localStorage.removeItem("pennywise_had_login"); sessionStorage.clear(); } catch (e) { /* ignore */ }

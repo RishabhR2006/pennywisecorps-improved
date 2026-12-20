@@ -58,7 +58,7 @@ var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         const value = parseFloat(newSalary);
         if (!isFinite(value) || value < 0) {
-            PW.toastError('Enter a salary of zero or more.');
+            PW.toastError('Enter an amount of zero or more.');
             return;
         }
 
@@ -68,9 +68,9 @@ var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         if (error) {
             console.error("Error saving salary:", error.message);
-            PW.toastError('Could not save your salary. Try again.');
+            PW.toastError('Could not save it. Try again.');
         } else {
-            PW.toastSuccess('Salary saved.');
+            PW.toastSuccess('Monthly amount saved.');
         }
     }
 

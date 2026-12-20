@@ -65,7 +65,7 @@ function updateRemainingText() {
   document.getElementById("salaryStat").textContent = salaryMissing ? "Not set" : money(totalSalary);
   document.getElementById("plannedStat").textContent = money(planned);
   document.getElementById("salaryNotice").hidden = !salaryMissing;
-  document.getElementById("remainingLabel").textContent = remainingBudget < 0 ? "Planned over salary by" : "Left to plan";
+  document.getElementById("remainingLabel").textContent = remainingBudget < 0 ? "Planned over income by" : "Left to plan";
   el.textContent = salaryMissing ? money(0) : money(Math.abs(remainingBudget));
   el.closest('.stat').classList.toggle('is-over', remainingBudget < 0);
 }
@@ -214,7 +214,7 @@ async function addBudget(e) {
     return;
   }
   if (salaryMissing) {
-    PW.toastWarning('Add your monthly salary on your profile first.');
+    PW.toastWarning('Add your monthly salary or pocket money on your profile first.');
     return;
   }
   if (amount > remainingBudget) {

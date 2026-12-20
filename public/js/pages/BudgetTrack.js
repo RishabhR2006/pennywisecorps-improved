@@ -32,7 +32,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       <div class="pw-empty">
         <div class="pw-empty-icon"><i class="fas fa-sliders" aria-hidden="true"></i></div>
         <h3>No budget yet</h3>
-        <p>Split your salary into categories first. Then record what you spend here.</p>
+        <p>Split your salary or pocket money into categories first. Then record what you spend here.</p>
         <a class="btn btn-primary" href="detail.html">Plan your budget</a>
       </div>
     `;

@@ -64,6 +64,7 @@
     { t: "Streaming plans", h: "ott.html", i: "fa-tv", k: "ott netflix prime hotstar subscriptions streaming", g: "Pages" },
     { t: "Repeating payments", h: "repeat.html", i: "fa-repeat", k: "repeat recurring monthly rent sip emi subscription autopay standing reminder calendar", g: "Pages" },
     { t: "Import a bank statement", h: "import.html", i: "fa-file-import", k: "import bank statement csv excel xlsx pdf upload passbook transactions", g: "Pages" },
+    { t: "Split a bill", h: "split.html", i: "fa-people-arrows", k: "split bill divide share friends trip group party dinner who owes settle pdf", g: "Pages" },
     { t: "Shared budgets", h: "shared.html", i: "fa-people-roof", k: "shared household flatmates family split settle up together invite", g: "Pages" },
     { t: "Ideas for wishes", h: "WExplore.html", i: "fa-compass", k: "explore ideas electronics prices listings wish shopping", g: "Pages" },
     { t: "Ideas for goals", h: "AExplore.html", i: "fa-compass-drafting", k: "explore car land apartment house gold business listings goal", g: "Pages" },
@@ -769,13 +770,14 @@
         if (PW.toastWarning) PW.toastWarning("You are offline, so this was not saved yet. Your entry is kept here; try again when you are back online.", 5200);
         return;
       }
-      if (f._pwLast && now - f._pwLast < 1000) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      // (data-pw-repeat-ok: a form meant to be sent again and again, like adding people one by one)
+      if (f._pwLast && now - f._pwLast < 1000 && !(f.hasAttribute && f.hasAttribute("data-pw-repeat-ok"))) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       f._pwLast = now;
     }, true);
     // Double clicks on action buttons count once
     window.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest(".btn-primary, .btn-success, .btn-gold, .paid-btn, button[type='submit']");
-      if (!b || b.matches(HOLD_SEL)) return;
+      if (!b || b.matches(HOLD_SEL) || (b.form && b.form.hasAttribute("data-pw-repeat-ok"))) return;
       var now = Date.now();
       if (b._pwLastClick && now - b._pwLastClick < 450) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       b._pwLastClick = now;
