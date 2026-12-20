@@ -44,12 +44,34 @@ eq("broken Bharat QR", PWPay.parseQr("000201" + "26XX"), null);
 
 /* ---------------------------------------------------------------- payment link */
 eq("link with everything", PWPay.buildLink({ pa: "Landlord@OKICICI", pn: "Mr Rao", am: 15000, tn: "rent dec 🏠" }),
-  "upi://pay?pa=landlord%40okicici&pn=Mr%20Rao&am=15000.00&cu=INR&tn=rent%20dec");
-eq("link, Google Pay on iPhone", PWPay.buildLink({ pa: "a@ybl", am: "99.5" }, "gpay"), "tez://upi/pay?pa=a%40ybl&am=99.50&cu=INR");
-eq("link, no amount", PWPay.buildLink({ pa: "a@ybl" }), "upi://pay?pa=a%40ybl&cu=INR");
+  "upi://pay?pa=landlord@okicici&pn=Mr%20Rao&am=15000.00&cu=INR&tn=rent%20dec");
+eq("link, Google Pay on iPhone", PWPay.buildLink({ pa: "a@ybl", am: "99.5" }, "gpay"), "tez://upi/pay?pa=a@ybl&am=99.50&cu=INR");
+eq("link, no amount", PWPay.buildLink({ pa: "a@ybl" }), "upi://pay?pa=a@ybl&cu=INR");
 eq("note cut to 50 and cleaned", PWPay.cleanNote("x".repeat(70) + "<script>"), "x".repeat(50));
-eq("note & kept safe", PWPay.buildLink({ pa: "a@ybl", tn: "rent&maintenance" }), "upi://pay?pa=a%40ybl&cu=INR&tn=rent%20maintenance");
+eq("note & kept safe", PWPay.buildLink({ pa: "a@ybl", tn: "rent&maintenance" }), "upi://pay?pa=a@ybl&cu=INR&tn=rent%20maintenance");
 eq("link round trip", PWPay.parseQr(PWPay.buildLink({ pa: "x@okaxis", pn: "A & B", am: 10, tn: "eggs" })).am, 10);
+
+/* ---------------------------------------------------------------- a scanned code goes on as written */
+function scanned(code, extra) { const s = PWPay.parseQr(code); return Object.assign({ pa: s.pa, pn: s.pn, am: s.am, raw: s.raw, signed: s.signed }, extra || {}); }
+eq("shop code keeps merchant code, reference and mode; adds the amount and note",
+  PWPay.buildLink(scanned("upi://pay?pa=Sharma.Kirana@okaxis&pn=Sharma%20Kirana&mc=5411&tr=STQ12345&mode=02&purpose=00", { am: 120, tn: "eggs" })),
+  "upi://pay?pa=Sharma.Kirana@okaxis&pn=Sharma%20Kirana&mc=5411&tr=STQ12345&mode=02&purpose=00&am=120.00&cu=INR&tn=eggs");
+eq("shop code on iPhone uses the Google Pay address",
+  PWPay.buildLink(scanned("upi://pay?pa=shop@okaxis&mc=5411", { am: 5 }), "gpay"), "tez://upi/pay?pa=shop@okaxis&mc=5411&am=5.00&cu=INR");
+const signedCode = "upi://pay?pa=shop@ybl&pn=Big+Bazaar&am=499.00&cu=INR&mc=5311&tr=ORD9&orgid=000000&sign=MEUCIQ+ab/cd==";
+eq("signed code goes on exactly as written", PWPay.buildLink(scanned(signedCode, { tn: "groceries" })), signedCode);
+eq("signed code: nothing added even without an amount",
+  PWPay.buildLink(scanned("upi://pay?pa=shop@ybl&mc=5311&sign=abc=", { am: 50, tn: "x" })), "upi://pay?pa=shop@ybl&mc=5311&sign=abc=");
+eq("the code's own note and amount win", PWPay.buildLink(scanned("upi://pay?pa=a@ybl&am=10&tn=Order%2042", { tn: "mine" })), "upi://pay?pa=a@ybl&am=10&tn=Order%2042&cu=INR");
+eq("spaces and odd characters are escaped", PWPay.buildLink(scanned("upi://pay?pa=a@ybl&pn=A B<C>&aid=xy z")),
+  "upi://pay?pa=a@ybl&pn=A%20B%3CC%3E&aid=xy%20z&cu=INR");
+eq("an & hidden in a value cannot add a field", PWPay.buildLink(scanned("upi://pay?pa=x@ybl&tn=a%26am%3D99999&pn=x#frag&am=5", { am: 1 })),
+  "upi://pay?pa=x@ybl&tn=a%26am%3D99999&pn=x&am=1.00&cu=INR");
+eq("repeated fields keep the first", PWPay.buildLink(scanned("upi://pay?pa=a@ybl&pa=evil@ybl&am=1&am=9")), "upi://pay?pa=a@ybl&am=1&cu=INR");
+eq("odd field names are dropped", PWPay.parseQr("upi://pay?pa=a@ybl&9x=1&good=2&__proto__=3").raw, [["pa", "a@ybl"], ["good", "2"]]);
+eq("upper-case code keys come out lower case", PWPay.buildLink(scanned("UPI://PAY?PA=shop@paytm&MC=5411&TR=ABC")), "upi://pay?pa=shop@paytm&mc=5411&tr=ABC&cu=INR");
+eq("a typed payment has no scanned code", PWPay.buildLink({ pa: "a@ybl", raw: [] }), "upi://pay?pa=a@ybl&cu=INR");
+eq("signed flag read from the code", [PWPay.parseQr(signedCode).signed, PWPay.parseQr("upi://pay?pa=a@ybl").signed], [true, false]);
 
 /* ---------------------------------------------------------------- pasted bank messages */
 const NOW = new Date(2026, 11, 20, 10, 0, 0);

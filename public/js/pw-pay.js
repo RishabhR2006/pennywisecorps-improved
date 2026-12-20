@@ -52,11 +52,13 @@
     var q = text.indexOf("?");
     if (q === -1) return null;
     var out = { kind: "upi" };
-    text.slice(q + 1).split("&").forEach(function (pair) {
+    var raw = [];               // the code exactly as written (key, value), to hand on to the UPI app unchanged
+    text.slice(q + 1).split("#")[0].split("&").forEach(function (pair) {
       if (!pair) return;
       var eq = pair.indexOf("=");
       var k = (eq === -1 ? pair : pair.slice(0, eq)).toLowerCase();
       var v = eq === -1 ? "" : pair.slice(eq + 1);
+      if (/^[a-z][a-z0-9]{0,19}$/.test(k) && !(k in out) && raw.length < 30) raw.push([k, v]);
       if (k === "pn" || k === "tn") v = v.replace(/\+/g, " ");
       if (!(k in out)) out[k] = decode(v);
     });
@@ -68,7 +70,9 @@
       am: toAmount(out.am),
       tn: out.tn ? String(out.tn).trim().slice(0, 140) : "",
       cu: (out.cu || "INR").toUpperCase(),
-      merchant: !!(out.mc && out.mc !== "0000")
+      merchant: !!(out.mc && out.mc !== "0000"),
+      raw: raw,
+      signed: !!out.sign
     };
   }
 
@@ -130,8 +134,37 @@
     { id: "paytm", name: "Paytm", prefix: "paytmmp://pay?" }
   ];
 
+  /* A UPI ID never needs escaping (letters, digits, . _ - @). Google Pay's own codes write it as is. */
+  function vpaPart(v) { return encodeURIComponent(normVpa(v)).replace(/%40/g, "@"); }
+
+  /* A scanned code goes to the UPI app as the shop or person wrote it (merchant code, reference, signature and all),
+     which is what the app would see if it scanned the code itself. Only what the code leaves out is added: the
+     amount and the note, and nothing at all to a signed code (that would break its signature). */
+  function rawQuery(opts) {
+    var have = {}, parts = [];
+    opts.raw.forEach(function (kv) {
+      var k = String(kv[0]).toLowerCase(), v = String(kv[1] == null ? "" : kv[1]);
+      if (!/^[a-z][a-z0-9]{0,19}$/.test(k) || have[k]) return;
+      have[k] = true;
+      parts.push(k + "=" + (/^[A-Za-z0-9%._~+\-\/=:@!*'(),]*$/.test(v) ? v : encodeURIComponent(decode(v))));
+    });
+    if (!have.pa) return null;
+    if (!opts.signed) {
+      var am = toAmount(opts.am);
+      if (!have.am && am) parts.push("am=" + am.toFixed(2));
+      if (!have.cu) parts.push("cu=INR");
+      var tn = cleanNote(opts.tn || "");
+      if (!have.tn && tn) parts.push("tn=" + encodeURIComponent(tn));
+    }
+    return parts;
+  }
+
   function buildLink(opts, app) {
-    var parts = ["pa=" + encodeURIComponent(normVpa(opts.pa))];
+    var prefix = "upi://pay?";
+    IOS_APPS.forEach(function (a) { if (a.id === app) prefix = a.prefix; });
+    var scanned = opts.raw && opts.raw.length ? rawQuery(opts) : null;
+    if (scanned) return prefix + scanned.join("&");
+    var parts = ["pa=" + vpaPart(opts.pa)];
     var pn = cleanName(opts.pn || "");
     if (pn) parts.push("pn=" + encodeURIComponent(pn));
     var am = toAmount(opts.am);
@@ -139,8 +172,6 @@
     parts.push("cu=INR");
     var tn = cleanNote(opts.tn || "");
     if (tn) parts.push("tn=" + encodeURIComponent(tn));
-    var prefix = "upi://pay?";
-    IOS_APPS.forEach(function (a) { if (a.id === app) prefix = a.prefix; });
     return prefix + parts.join("&");
   }
 

@@ -11,6 +11,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   var state = {
     userId: null,
     budgets: [],              // { id, category, amount, spent }
+    scan: null,               // the last scanned UPI code: { pa, am, raw, signed } (see scannedFor)
     rules: { remark: {}, payee: {} },
     payments: [],
     historyMissing: false,
@@ -249,17 +250,32 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   }
 
   /* ------------------------------------------------------------ paying */
+  // The scanned code, while this payment is still to the UPI ID it names. A changed amount replaces the code's own
+  // amount, except in a signed code, which cannot change (then the plain link is used).
+  function scannedFor(f) {
+    var sc = state.scan;
+    if (!sc || sc.pa !== f.pa) return null;
+    if (sc.am == null || sc.am === f.am) return sc;
+    if (sc.signed) return null;
+    return { pa: sc.pa, am: f.am, signed: false, raw: sc.raw.map(function (kv) { return kv[0] === "am" ? ["am", f.am.toFixed(2)] : kv; }) };
+  }
+  function linkFor(p, app) {
+    return PWPay.buildLink({ pa: p.pa, pn: p.pn, am: p.am, tn: p.remark, raw: p.raw || null, signed: !!p.signed }, app);
+  }
+
   function startPay(via) {
     var f = readForm(true);
     if (!f) return;
+    var sc = scannedFor(f);
     if (f.am > UPI_LIMIT) PW.toastWarning("Most UPI apps allow up to " + inr(UPI_LIMIT) + " in one payment.");
     var pending = {
       ref: PWPay.newRef(), pa: f.pa, pn: f.pn, am: f.am, remark: f.remark, budgetId: f.budgetId, category: f.category, repeat: state.repeatId || null,
       via: via, picked: state.picked, sure: !!(state.lastResolve && state.lastResolve.sure && !state.picked),
-      source: state.lastResolve ? state.lastResolve.source : null
+      source: state.lastResolve ? state.lastResolve.source : null,
+      raw: sc ? sc.raw : null, signed: sc ? sc.signed : false
     };
     PWPay.savePending(pending);
-    var link = PWPay.buildLink({ pa: f.pa, pn: f.pn, am: f.am, tn: f.remark }, via === "upi" || via === "qr" ? "" : via);
+    var link = linkFor(pending, via === "upi" || via === "qr" ? "" : via);
 
     if (via !== "qr" && state.plat === "app-android" && window.PWNative && PWNative.canPayForResult) {
       showConfirm(pending, { waiting: true });
@@ -300,7 +316,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     $("confirmSub").innerHTML = esc(p.pa) + (p.remark ? " &middot; for &ldquo;" + esc(p.remark) + "&rdquo;" : "") +
       " &middot; goes under <b>" + esc(p.category) + "</b>" + (opts.note ? '<br><span class="text-warn">' + esc(opts.note) + "</span>" : "");
 
-    var link = PWPay.buildLink({ pa: p.pa, pn: p.pn, am: p.am, tn: p.remark });
+    var link = linkFor(p, "");
     var phone = state.plat !== "desktop";
     var qrBox = $("qrBox");
     var wantQr = opts.qr || !phone;
@@ -315,8 +331,9 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     tools += '<button class="btn btn-outline btn-sm" type="button" data-tool="copy"><i class="fas fa-copy" aria-hidden="true"></i>Copy UPI ID</button>';
     tools += '<button class="btn btn-ghost btn-sm" type="button" data-tool="edit"><i class="fas fa-pen" aria-hidden="true"></i>Change details</button>';
     $("confirmTools").innerHTML = tools;
-    $("refuseSteps").innerHTML = refuseSteps(p, phone);
-    $("whyRefuse").open = !!opts.refused;
+    // The help box can be missing for a minute while a new version reaches the network (older page, newer script).
+    if ($("refuseSteps")) $("refuseSteps").innerHTML = refuseSteps(p, phone);
+    if ($("whyRefuse")) $("whyRefuse").open = !!opts.refused;
     state.confirming = p;
     show("confirm");
   }
@@ -750,6 +767,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   }
 
   function fillFromCode(q) {
+    state.scan = q.raw && q.raw.length ? { pa: q.pa, am: q.am, raw: q.raw, signed: !!q.signed } : null;
     el.vpa.value = q.pa; delete el.vpa.dataset.auto; setError(el.vpa, "");
     if (q.pn) { el.name.value = q.pn; delete el.name.dataset.auto; }
     if (q.am) { el.amount.value = String(q.am); setError(el.amount, ""); }
@@ -772,7 +790,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   function resetForm() {
     el.form.reset();
     [el.vpa, el.name, el.amount, el.remark, el.paidOn].forEach(function (i) { delete i.dataset.auto; setError(i, ""); });
-    state.picked = false; state.lastResolve = null; state.pasteFound = null; state.addRef = null;
+    state.picked = false; state.lastResolve = null; state.pasteFound = null; state.addRef = null; state.scan = null;
     el.catWhy.innerHTML = ""; el.catSugg.innerHTML = ""; el.newCat.hidden = true;
     var add = $("modeAdd").checked;
     setMode(add ? "add" : "pay");
@@ -886,7 +904,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       var b = e.target.closest("[data-tool]");
       var p = state.confirming;
       if (!b || !p) return;
-      var link = PWPay.buildLink({ pa: p.pa, pn: p.pn, am: p.am, tn: p.remark }, PWPay.IOS_APPS.some(function (a) { return a.id === p.via; }) ? p.via : "");
+      var link = linkFor(p, PWPay.IOS_APPS.some(function (a) { return a.id === p.via; }) ? p.via : "");
       if (b.dataset.tool === "copy") copy(p.pa, "UPI ID");
       else if (b.dataset.tool === "open") {
         if (state.plat === "app-android" && window.PWNative && PWNative.canPayForResult) {
@@ -894,7 +912,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
         } else window.location.href = link;
       } else if (b.dataset.tool === "qr") {
         var box = $("qrBox"), open = box.hidden;
-        if (open) drawQr(PWPay.buildLink({ pa: p.pa, pn: p.pn, am: p.am, tn: p.remark }));
+        if (open) drawQr(linkFor(p, ""));
         box.hidden = !open;
         b.setAttribute("aria-expanded", open ? "true" : "false");
         b.innerHTML = '<i class="fas fa-qrcode" aria-hidden="true"></i>' + (open ? "Hide QR code" : "Show QR code");
@@ -902,7 +920,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
         backToForm(p);
       }
     });
-    $("whyRefuse").addEventListener("click", function (e) {
+    if ($("whyRefuse")) $("whyRefuse").addEventListener("click", function (e) {
       var p = state.confirming;
       if (!p || !e.target.closest("#refuseCopy")) return;
       copy(p.pa, "UPI ID", "Now pay " + inr(p.am) + " to it in your UPI app.");

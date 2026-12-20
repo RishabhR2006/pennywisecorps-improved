@@ -102,6 +102,9 @@ and load the folder `extension/dist/chromium`.
   with a misleading "You've exceeded the bank limit" even for Rs 1 (no money is taken). The Pay page's
   "UPI app said bank limit, or refused it?" box then shows how to pay by hand (copy the UPI ID, paste it in the UPI
   app) and still files the payment; the Android app opens that box by itself when the UPI app reports a failure.
+- A scanned QR code goes to the UPI app as written (a shop's merchant code, reference, mode and signature included),
+  so the app sees what it would see if it scanned the code itself; PennyWise only adds what the code leaves out
+  (amount, note), and nothing to a signed code. UPI IDs are sent with a plain "@", as UPI apps write them.
 - The remark model (`js/pw-remark.js` + `js/pw-remark-model.js`, built by `tools/remark-model/`) runs in the
   browser: it reads a remark like "eggs", "uber to office" or "jio recharge" and picks a category from the person's
   own list. It learns from the person's choices (`category_rules`), remembers payees, and asks when it is unsure.
