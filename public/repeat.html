@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repeating payments | PennyWise</title>
+  <meta name="description" content="Rent, SIPs, EMIs and subscriptions that come back every month, added on their day or with one tap.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Repeating payments | PennyWise">
+  <meta property="og:description" content="Rent, SIPs, EMIs and subscriptions that come back every month, added on their day or with one tap.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/repeat">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
+  <script src="js/pw-intro.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Pay</p>
+          <h1>Repeating payments</h1>
+          <p class="lede">Rent, SIPs, EMIs and subscriptions that come back every month. PennyWise adds each one to your spending on its day, or asks you first.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline" id="icsBtn" type="button" hidden><i class="fas fa-calendar-plus" aria-hidden="true"></i>Add to my calendar</button>
+          <button class="btn btn-primary" id="addBtn" type="button" aria-haspopup="dialog" data-magnetic><i class="fas fa-plus" aria-hidden="true"></i>Add a repeating payment</button>
+        </div>
+      </header>
+
+      <p class="notice is-warn enter" id="dbNotice" hidden><i class="fas fa-database" aria-hidden="true"></i><span>Repeating payments need the latest PennyWise database update. Nothing is lost; this page starts working once it is in place.</span></p>
+
+      <section class="stats three enter" aria-label="Repeating payments in numbers">
+        <div class="stat">
+          <p class="stat-label"><i class="fas fa-repeat" aria-hidden="true"></i>Every month</p>
+          <p class="stat-value" id="sumMonthly">&nbsp;</p>
+          <p class="stat-note" id="sumCount">&nbsp;</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label"><i class="fas fa-calendar-day" aria-hidden="true"></i>Still to come this month</p>
+          <p class="stat-value" id="sumLeft">&nbsp;</p>
+          <p class="stat-note" id="sumLeftNote">&nbsp;</p>
+        </div>
+        <div class="stat">
+          <p class="stat-label"><i class="fas fa-circle-check" aria-hidden="true"></i>Done this month</p>
+          <p class="stat-value" id="sumDone">&nbsp;</p>
+          <p class="stat-note" id="sumDoneNote">&nbsp;</p>
+        </div>
+      </section>
+
+      <section class="card list-card enter section-tight" aria-labelledby="listTitle">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="listTitle">Your repeating payments</h2>
+            <p class="card-sub">In the order they come up each month</p>
+          </div>
+        </div>
+        <ul class="row-list" id="repeatList" aria-live="polite">
+          <li class="row-item"><span class="pw-skeleton" style="width:40px;height:40px;border-radius:12px"></span><span><span class="pw-skeleton pw-skeleton-line medium"></span><span class="pw-skeleton pw-skeleton-line short"></span></span><span></span></li>
+          <li class="row-item"><span class="pw-skeleton" style="width:40px;height:40px;border-radius:12px"></span><span><span class="pw-skeleton pw-skeleton-line"></span><span class="pw-skeleton pw-skeleton-line short"></span></span><span></span></li>
+        </ul>
+        <div class="pw-empty" id="repeatEmpty" hidden>
+          <span class="pw-empty-icon" aria-hidden="true"><i class="fas fa-repeat"></i></span>
+          <h3>Nothing repeating yet</h3>
+          <p>Add rent, a SIP, an EMI or a subscription once. PennyWise remembers it every month, reminds you, and keeps the money aside in "Safe to spend today".</p>
+          <button class="btn btn-primary" type="button" id="emptyAdd"><i class="fas fa-plus" aria-hidden="true"></i>Add a repeating payment</button>
+        </div>
+      </section>
+
+      <section class="section enter" aria-labelledby="howTitle">
+        <div class="section-head"><h2 id="howTitle">How it works</h2></div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-bolt"></i></span>
+            <h3>Added by itself</h3>
+            <p class="card-sub">For things that always go out, like rent or a SIP. On its day, PennyWise adds it to the right category, even if you do not open the app.</p>
+          </div>
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-hand-pointer"></i></span>
+            <h3>Asks you first</h3>
+            <p class="card-sub">For amounts that change or might not happen. It shows up under "Coming up" on your overview; add it, pay it with UPI, or skip it for the month.</p>
+          </div>
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-bell"></i></span>
+            <h3>Reminders</h3>
+            <p class="card-sub">Add them all to your phone's calendar with one file, or turn on reminders in the PennyWise app. You hear about each one the day before and on the day.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="pw-modal" id="repeatModal" role="dialog" aria-modal="true" aria-labelledby="repeatModalTitle">
+        <div class="pw-modal-content">
+          <div class="pw-modal-header">
+            <h2 class="pw-modal-title" id="repeatModalTitle">Add a repeating payment</h2>
+            <button type="button" class="pw-modal-close" aria-label="Close dialog">&times;</button>
+          </div>
+          <form class="pw-modal-body form-grid" id="repeatForm" novalidate>
+            <div class="form-row">
+              <div class="pw-field">
+                <label for="rName">What is it?</label>
+                <input type="text" id="rName" maxlength="60" required placeholder="Rent" autocomplete="off"
+                       data-pw-message="Give it a name, like Rent or Netflix.">
+                <span class="pw-error-text" id="rName-error"></span>
+              </div>
+              <div class="pw-field">
+                <label for="rAmount">Amount each month</label>
+                <div class="money"><input type="number" id="rAmount" min="1" step="0.01" inputmode="decimal" required placeholder="15000"></div>
+                <span class="pw-error-text" id="rAmount-error"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="pw-field">
+                <label for="rCategory">Budget category</label>
+                <select id="rCategory" required></select>
+                <p class="cat-why" id="rWhy"></p>
+              </div>
+              <div class="pw-field">
+                <label for="rDay">Day of the month</label>
+                <select id="rDay" required></select>
+                <p class="field-hint" id="rDayHint">The 29th to 31st fall on the last day in shorter months.</p>
+              </div>
+            </div>
+            <fieldset class="pw-field">
+              <legend class="sr-only">When the day comes</legend>
+              <div class="radio-cards">
+                <input type="radio" name="rMode" id="rModeAuto" value="auto">
+                <label for="rModeAuto"><strong><i class="fas fa-bolt" aria-hidden="true"></i>Add it by itself</strong>It goes into your spending on its day. Good for rent and SIPs.</label>
+                <input type="radio" name="rMode" id="rModeAsk" value="ask" checked>
+                <label for="rModeAsk"><strong><i class="fas fa-hand-pointer" aria-hidden="true"></i>Ask me first</strong>It waits under "Coming up" until you add, pay or skip it.</label>
+              </div>
+            </fieldset>
+            <div class="pw-field">
+              <label for="rVpa">UPI ID to pay <span class="muted">(optional)</span></label>
+              <input type="text" id="rVpa" maxlength="100" placeholder="landlord@okaxis" autocapitalize="none" spellcheck="false" inputmode="email" autocomplete="off">
+              <p class="field-hint">With a UPI ID, "Pay" opens your UPI app with the amount filled in.</p>
+              <span class="pw-error-text" id="rVpa-error"></span>
+            </div>
+            <fieldset class="pw-field" id="rNowBox" hidden>
+              <legend class="field-hint" id="rNowLegend" style="margin-bottom:8px"></legend>
+              <div class="radio-cards">
+                <input type="radio" name="rNow" id="rNowLater" value="later" checked>
+                <label for="rNowLater"><strong>Start next month</strong>This month's is already in your spending, or not needed.</label>
+                <input type="radio" name="rNow" id="rNowAdd" value="now">
+                <label for="rNowAdd"><strong>Add this month's now</strong>It goes into your spending today.</label>
+              </div>
+            </fieldset>
+            <label class="check" for="rActive" id="rActiveRow" hidden>
+              <input type="checkbox" id="rActive" class="switch" checked>
+              <span>On. Turn it off to pause it without deleting it.</span>
+            </label>
+            <p class="form-message" id="rMsg" role="status" aria-live="polite"></p>
+          </form>
+          <div class="pw-modal-footer">
+            <button type="button" class="btn btn-danger" id="rDelete" data-hold hidden><i class="fas fa-trash" aria-hidden="true"></i>Hold to delete</button>
+            <span style="flex:1"></span>
+            <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+            <button type="submit" form="repeatForm" class="btn btn-primary" id="rSave">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/supabase/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
+  <script src="js/pw-logic.js"></script>
+  <script src="js/pw-remark.js"></script>
+  <script src="js/pw-remark-model.js"></script>
+  <script src="js/pw-pay.js"></script>
+  <script src="js/pages/repeat.js"></script>
+  <script src="js/pw-native.js"></script>
+  <script src="js/pw-everyday.js"></script>
+</body>
+</html>

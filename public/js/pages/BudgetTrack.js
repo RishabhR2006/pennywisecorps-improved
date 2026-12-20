@@ -122,8 +122,8 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       totalSalary = parseFloat(profile?.salary) || 0;
       const salaryEl = document.getElementById("monthlySalary");
-      salaryEl.textContent = `₹${totalSalary.toLocaleString('en-IN')}`;
-      PW.countUp(salaryEl, totalSalary, { prefix: '₹', decimals: 0, duration: 800 });
+      salaryEl.textContent = PW.money(totalSalary, 0);
+      PW.countUp(salaryEl, totalSalary, { money: true, decimals: 0, duration: 800 });
       if (!totalSalary) salaryEl.textContent = 'Not set';
 
       // Set up start budgeting button
@@ -264,7 +264,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       // Reset input
       spendingInput.value = "";
-      showAlert(`₹${amt.toLocaleString('en-IN')} added to ${budgetItem.category}.`, "success");
+      showAlert(`${PW.money(amt, amt % 1 ? 2 : 0)} added to ${budgetItem.category}.`, "success");
   }
 
   // 4. Update Budget (Edit Allocated Amount)
@@ -361,12 +361,17 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
         : (full ? '<span class="pw-badge pw-badge-warning">Fully used</span>'
           : (near ? '<span class="pw-badge pw-badge-warning">Nearly used</span>' : ''));
       const name = PW.escapeHtml(b.category);
+      // money carried over from last month or moved in (plus) / moved out (minus) this month
+      const adj = Number(b.adjust) || 0;
+      const adjChip = Math.abs(adj) >= 0.5
+        ? `<span class="adjust-chip ${adj > 0 ? 'is-plus' : 'is-minus'}" title="${adj > 0 ? 'Added this month: left over from last month or moved in' : 'Moved to other categories this month'}">${adj > 0 ? '+' : '\u2212'}${PW.formatINR(Math.abs(adj), 0)}</span>`
+        : '';
 
       const div = document.createElement("div");
       div.className = "budget-item" + (over ? " is-over" : "");
       div.innerHTML = `
         <div class="budget-item-head">
-          <h3 class="budget-item-name">${name} ${badge}</h3>
+          <h3 class="budget-item-name">${name} ${badge}${adjChip}</h3>
           <span class="budget-item-amounts num"><strong>${PW.formatINR(spent, 0)}</strong> of ${PW.formatINR(amount, 0)}</span>
         </div>
         <div class="pw-progress">
@@ -480,7 +485,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                       if (label) {
                           label += ': ';
                       }
-                      label += '₹' + Number(context.raw || 0).toLocaleString('en-IN');
+                      label += PW.money(context.raw || 0, 0);
                       return label;
                       }
                   }
@@ -497,7 +502,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                   },
                   padding: 6,
                   callback: function(value) {
-                      return '₹' + Number(value).toLocaleString('en-IN');
+                      return PW.money(value, 0);
                   }
               },
               grid: {

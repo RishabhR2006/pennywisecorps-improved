@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small icon for PennyWise reminders in the status bar: the PennyWise mark (see ic_launcher_foreground.xml) in one
+     colour, as Android requires for notification icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:pivotX="32"
+        android:pivotY="32"
+        android:scaleX="1.15"
+        android:scaleY="1.15"
+        android:translateY="0.625">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M22.5,26H36.25V50.25H41.5V54H22.5V50.25H27.75V29.5H22.5Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M25.75,15a6.25,6.25 0,1 0,12.5 0a6.25,6.25 0,1 0,-12.5 0Z" />
+    </group>
+</vector>

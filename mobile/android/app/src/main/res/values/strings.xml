@@ -4,4 +4,10 @@
     <string name="title_activity_main">PennyWise</string>
     <string name="package_name">com.pennywisecorps.app</string>
     <string name="custom_url_scheme">com.pennywisecorps.app</string>
+    <string name="shortcut_quick_short">Add spending</string>
+    <string name="shortcut_quick_long">Add spending in one line</string>
+    <string name="shortcut_pay_short">Pay with UPI</string>
+    <string name="shortcut_pay_long">Pay with UPI</string>
+    <string name="shortcut_spending_short">Spending</string>
+    <string name="shortcut_spending_long">See your spending</string>
 </resources>

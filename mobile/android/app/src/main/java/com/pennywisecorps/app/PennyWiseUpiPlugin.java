@@ -13,9 +13,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResult;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -31,7 +39,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 
 /**
@@ -231,17 +243,82 @@ public class PennyWiseUpiPlugin extends Plugin {
         }
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
         PackageManager pm = getContext().getPackageManager();
-        List<ResolveInfo> apps = pm.queryIntentActivities(intent, 0);
-        if (apps == null || apps.isEmpty()) {
+        List<ResolveInfo> listed = pm.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY);
+        if (listed == null || listed.isEmpty()) listed = pm.queryIntentActivities(intent, 0);
+        if (listed == null || listed.isEmpty()) {
             call.reject("No UPI app is installed on this phone", "NO_UPI_APP");
             return;
         }
+        // One entry per UPI app, by name.
+        final List<ResolveInfo> apps = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (ResolveInfo r : listed) {
+            if (r.activityInfo != null && seen.add(r.activityInfo.packageName)) apps.add(r);
+        }
+        Collections.sort(apps, (a, b) -> String.valueOf(a.loadLabel(pm)).compareToIgnoreCase(String.valueOf(b.loadLabel(pm))));
+        if (apps.size() == 1) {
+            openWith(call, intent, apps.get(0));
+            return;
+        }
+        // The person picks their UPI app each time. PennyWise shows its own short list instead of Android's share
+        // picker: on some Android 16 builds that picker restarts the phone's system when the chosen link is a
+        // upi:// link (seen on the Android 16 emulator, in Android's own share-suggestion code).
+        getActivity().runOnUiThread(() -> showUpiPicker(call, intent, apps));
+    }
+
+    /** Opens one UPI app with the payment; its answer comes back to payDone. */
+    private void openWith(PluginCall call, Intent base, ResolveInfo app) {
+        Intent intent = new Intent(base);
+        intent.setClassName(app.activityInfo.packageName, app.activityInfo.name);
         try {
-            // Let the person pick their UPI app each time (Android forwards that app's answer back here).
-            startActivityForResult(call, Intent.createChooser(intent, "Pay with"), "payDone");
-        } catch (ActivityNotFoundException e) {
+            startActivityForResult(call, intent, "payDone");
+        } catch (ActivityNotFoundException | SecurityException e) {
             call.reject("No UPI app could be opened", "NO_UPI_APP");
         }
+    }
+
+    private void showUpiPicker(PluginCall call, Intent intent, List<ResolveInfo> apps) {
+        final PackageManager pm = getContext().getPackageManager();
+        final float dp = getContext().getResources().getDisplayMetrics().density;
+        ArrayAdapter<ResolveInfo> rows = new ArrayAdapter<ResolveInfo>(getActivity(), 0, apps) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                ResolveInfo app = getItem(position);
+                LinearLayout row = new LinearLayout(parent.getContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setMinimumHeight(Math.round(60 * dp));
+                row.setPadding(Math.round(24 * dp), Math.round(8 * dp), Math.round(24 * dp), Math.round(8 * dp));
+                ImageView icon = new ImageView(parent.getContext());
+                icon.setImageDrawable(app.loadIcon(pm));
+                icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                row.addView(icon, new LinearLayout.LayoutParams(Math.round(40 * dp), Math.round(40 * dp)));
+                TextView name = new TextView(parent.getContext());
+                name.setText(app.loadLabel(pm));
+                name.setTextSize(16);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                lp.setMarginStart(Math.round(18 * dp));
+                row.addView(name, lp);
+                return row;
+            }
+        };
+        final boolean[] picked = { false };
+        AlertDialog picker = new AlertDialog.Builder(getActivity())
+                .setTitle("Pay with")
+                .setAdapter(rows, (dialog, which) -> {
+                    picked[0] = true;
+                    openWith(call, intent, apps.get(which));
+                })
+                .setNegativeButton("Cancel", (dialog, which) -> dialog.cancel())
+                .setOnCancelListener(dialog -> {
+                    if (picked[0]) return;
+                    // Closing the list is the same as a UPI app giving no answer: the page asks the person.
+                    JSObject out = new JSObject();
+                    out.put("status", "UNKNOWN");
+                    call.resolve(out);
+                })
+                .create();
+        picker.show();
     }
 
     @ActivityCallback

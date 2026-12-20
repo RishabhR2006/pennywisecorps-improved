@@ -3,8 +3,9 @@
 PennyWise is a personal budgeting web app. You split your monthly salary into budget categories, record what you spend,
 plan wishes and long-term goals as monthly savings, keep a list of bills, and get a monthly recap. Pay with UPI opens
 the person's own UPI app with a payment filled in and files it under the right budget category from its remark
-("rent" goes to Rent, "eggs" to Groceries). There is also a browser extension and an Android and iPhone app
-(`mobile/`).
+("rent" goes to Rent, "eggs" to Groceries). It also handles repeating payments, bank statement imports, shared
+budgets and other currencies, and works offline once installed. There is also a browser extension and an Android and
+iPhone app (`mobile/`).
 
 This repository is a copy of [nakuldm/pennywisecorps](https://github.com/nakuldm/pennywisecorps) with bugs fixed,
 a new database setup, and a full visual redesign. The original repository is unchanged.
@@ -38,7 +39,9 @@ To set up a new project:
    tables, turns on Row Level Security (each account can read and change only its own rows), adds a trigger that
    creates a profile row at sign-up, and adds three starter streaming services. It is safe to run more than once.
    It ends with the Pay with UPI part (payments list, remembered categories, a fresh start each month); a project set
-   up before 20 December 2026 needs only `supabase/migrations/2026-12-20-upi-payments.sql`. Its hourly job uses the
+   up before 20 December 2026 needs `supabase/migrations/2026-12-20-upi-payments.sql` and then
+   `supabase/migrations/2026-12-20-everyday.sql` (repeating payments, imports, shared budgets, currency and
+   leftover money; until it has run, the pages that need it show a short notice). Its hourly job uses the
    **pg_cron** extension, which the file switches on itself; where that is not allowed, everything else still works.
 3. Accounts use real email addresses. Supabase's built-in email service only delivers to the project's own team
    (2 emails an hour), so for the public you need your own email sender: see "Emails for everyone" below. Until that
@@ -103,6 +106,34 @@ and load the folder `extension/dist/chromium`.
   stay in the monthly review (`pw_start_month` when a page opens, plus an hourly pg_cron job).
 - Tests: `tools/tests/unit.js` (UPI links, QR codes, bank messages, the model: `node tools/tests/unit.js`) and
   `tools/db-test/` (the database part on an in-memory Postgres: `npm install && npm test` there).
+
+## Everyday features
+
+- **Quick add**: the + button (or the N key, or the app's home-screen shortcut) takes one line such as "120 eggs" or
+  "uber 240 yesterday" and files it like Pay with UPI does. Offline, it waits on the device and is sent when back
+  online (`js/pw-everyday.js`, `PWLogic.parseQuick`).
+- **Safe to spend today and this week** on the overview: what is left, less the repeating payments still to come,
+  shared over the days left; and this week against a usual week (`js/pages/dashboard.today.js`).
+- **Repeating payments** (`repeat.html`): added on their day by the database (`pw_run_repeats`, also hourly), or
+  listed under "Coming up" to add, pay with UPI or skip. Bills and Streaming plans have a "Repeat monthly" link.
+- **Reminders**: in the app, phone notifications the day before and on the day of each bill and repeating payment,
+  and an optional evening check (all set on the phone). On the website, a calendar file (.ics) with the same dates.
+  Everywhere, a heads-up when a category reaches 80% and when it goes over.
+- **Leftover money** (Profile): start fresh, carry each category's unspent money into next month, or save it toward
+  a wish or goal. **Move money** between categories on the Spending page (`pw_move_budget`).
+- **Currency** (Profile): amounts are shown in the chosen currency's style (nothing is converted). Pay with UPI stays
+  for Indian rupees only.
+- **Import a statement** (`import.html`): CSV, Excel (SheetJS 0.20.3) and PDF (pdf.js 6.5.438, also password
+  protected) are read in the browser. Money coming in is left out, lines already in PennyWise are found (same line,
+  same UPI reference, or same amount within a day with a word in common), and earlier months go to history only
+  (`pw_import_payments`).
+- **Shared budgets** (`shared.html`): a household or trip with up to 12 people, joined with an 8-letter code valid
+  for 7 days. Everyone adds what they paid; it shows who paid what and the fewest payments to even it out.
+- **Installable website**: `manifest.webmanifest` and `sw.js` (pages and libraries cached, never data).
+- **App lock** (Android): fingerprint, face or screen lock when the app opens or comes back after a minute
+  (`PennyWiseAppPlugin.java`).
+- Tests: `node tools/tests/unit.js` (quick add, safe to spend, statements, settle up, calendar file) and
+  `tools/db-test/everyday.mjs` (the database functions, including other users being kept out).
 
 ## What changed in this copy
 

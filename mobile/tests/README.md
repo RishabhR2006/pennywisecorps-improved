@@ -1,7 +1,7 @@
 # Testing the Android app's own code
 
 `device-test.js` drives the real PennyWise Android app on an Android emulator (or a phone plugged in with USB
-debugging) and checks the parts that only exist in the app (25 checks):
+debugging) and checks the parts that only exist in the app (43 checks):
 
 * first open goes to Log in, with no "your login ran out" message;
 * the strips behind the phone's clock and buttons take the page's light or dark colour, also after turning the phone;
@@ -9,6 +9,11 @@ debugging) and checks the parts that only exist in the app (25 checks):
 * Pay with UPI: Android's picker of UPI apps, the payment link the UPI app receives, and the answer coming back
   (SUCCESS with the bank reference, FAILURE, fields sent one by one, no answer, picker closed);
 * sharing a bank message into PennyWise (Share > PennyWise), read once;
+* the home-screen shortcuts (long-press the icon) and where "Add spending" leads when logged out;
+* reminders: never asked for by themselves, set only with permission, shown on the phone in their own channel,
+  removed when turned off;
+* the app lock: refused without a screen lock, PIN asked to turn it on and off, no PIN within a minute, PIN after a
+  minute away, the pages hidden behind the cover, Back leaves the app, screenshots blocked while on;
 * the back button.
 
 `fake-upi/` is a tiny stand-in "UPI app" that answers like a real one, so the payment round trip can be tested
@@ -31,4 +36,5 @@ node tests\device-test.js tests\out
 ```
 
 It needs a debug build (Android lets tools look inside the pages of debug builds only). It wipes the PennyWise
-app's data on that phone at the start, and leaves a few screenshots in the folder given.
+app's data on that phone at the start, sets a throwaway screen-lock PIN for the lock checks and removes it at the
+end, and leaves a few screenshots in the folder given. Use a test phone or emulator, not your own phone.

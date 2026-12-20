@@ -20,9 +20,11 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
   <script src="js/pw-intro.js"></script>
   <script src="vendor/chart.js/chart.umd.min.js"></script>
   <script src="vendor/html2pdf/html2pdf.bundle.min.js"></script>
@@ -89,6 +91,10 @@
       <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
       <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
       <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
       <div class="nav-foot">
         <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
         <div class="nav-user">
@@ -118,7 +124,7 @@
           <section class="card" aria-labelledby="recordTitle">
             <div class="salary-row">
               <span class="muted">Monthly salary</span>
-              <span class="salary-amount num" id="monthlySalary">₹0</span>
+              <span class="salary-amount num" id="monthlySalary">&nbsp;</span>
             </div>
             <h2 class="card-title" id="recordTitle">Record spending</h2>
             <div id="budgetContent">
@@ -146,6 +152,7 @@
                 <h2 class="card-title" id="catsTitle">Categories</h2>
                 <p class="card-sub">Open a category to correct its budget or what you have spent</p>
               </div>
+              <button type="button" class="btn btn-outline btn-sm" id="moveBtn" aria-haspopup="dialog"><i class="fas fa-right-left" aria-hidden="true"></i>Move money</button>
             </div>
             <div id="editList" class="budget-list"></div>
           </section>
@@ -167,6 +174,8 @@
   <script src="js/pw-remark-model.js"></script>
   <script src="js/pw-pay.js"></script>
   <script src="js/pages/BudgetTrack.js"></script>
-  <script src="js/pw-month.js"></script>
+  <script src="js/pages/move-money.js"></script>
+  <script src="js/pw-native.js"></script>
+    <script src="js/pw-everyday.js"></script>
 </body>
 </html>

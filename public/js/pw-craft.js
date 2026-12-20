@@ -62,6 +62,9 @@
     { t: "Pay with UPI", h: "pay.html", i: "fa-qrcode", k: "upi pay scan qr gpay phonepe paytm bhim send money remark rent payment add sms receipt", g: "Pages" },
     { t: "Bills and recharges", h: "recharge.html", i: "fa-file-invoice", k: "bills due this week recharge electricity mobile rent water internet pay overdue", g: "Pages" },
     { t: "Streaming plans", h: "ott.html", i: "fa-tv", k: "ott netflix prime hotstar subscriptions streaming", g: "Pages" },
+    { t: "Repeating payments", h: "repeat.html", i: "fa-repeat", k: "repeat recurring monthly rent sip emi subscription autopay standing reminder calendar", g: "Pages" },
+    { t: "Import a bank statement", h: "import.html", i: "fa-file-import", k: "import bank statement csv excel xlsx pdf upload passbook transactions", g: "Pages" },
+    { t: "Shared budgets", h: "shared.html", i: "fa-people-roof", k: "shared household flatmates family split settle up together invite", g: "Pages" },
     { t: "Ideas for wishes", h: "WExplore.html", i: "fa-compass", k: "explore ideas electronics prices listings wish shopping", g: "Pages" },
     { t: "Ideas for goals", h: "AExplore.html", i: "fa-compass-drafting", k: "explore car land apartment house gold business listings goal", g: "Pages" },
     { t: "Your profile", h: "pf.html", i: "fa-user", k: "profile salary photo account settings", g: "Pages" },
@@ -71,6 +74,9 @@
     { t: "Add a bill", h: "recharge.html#add-bill", i: "fa-file-circle-plus", k: "new bill due add", g: "Actions" },
     { t: "Plan a wish", h: "wish.html#plan", i: "fa-gift", k: "new wish add plan", g: "Actions" },
     { t: "Add a long-term goal", h: "aspiration.html#plan", i: "fa-flag", k: "new goal add plan", g: "Actions" },
+    { t: "Add a repeating payment", h: "repeat.html#add", i: "fa-repeat", k: "new repeat recurring monthly add rent sip", g: "Actions" },
+    { t: "Move money between categories", h: "BudgetTrack.html#move", i: "fa-right-left", k: "move transfer shift money category budget", g: "Actions" },
+    { t: "Install the app", h: "pf.html#app", i: "fa-mobile-screen", k: "install app home screen offline reminders lock", g: "Actions" },
     { t: "Log out", h: "Login.html?logout=1", i: "fa-arrow-right-from-bracket", k: "sign out logout exit", g: "Actions" }
   ];
   var SEARCH_EXAMPLES = ["bills due this week", "netflix", "add a wish", "monthly review", "salary", "car"];
@@ -218,11 +224,16 @@
     m.id = "quickMenu";
     m.setAttribute("role", "menu");
     m.setAttribute("aria-label", "Quick add");
-    m.innerHTML = "<p>Quick add</p>" + QUICK.map(function (q) {
+    m.innerHTML = '<div class="quick-slot"></div><p>Go to</p>' + QUICK.map(function (q) {
       return '<a role="menuitem" href="' + q[0] + '"><i class="fas ' + q[1] + '" aria-hidden="true"></i>' + q[2] + "</a>";
     }).join("");
     doc.body.appendChild(m);
+    if (PW.onQuickMenu) PW.onQuickMenu(m);         // pw-everyday.js puts the one-line quick add at the top
     m.addEventListener("keydown", function (e) {
+      if (e.target && e.target.closest && e.target.closest(".quick-slot")) {
+        if (e.key === "Escape") { e.preventDefault(); closeQuick(true); }
+        return;                                       // typing in the quick-add box: arrows and Tab work as usual
+      }
       var items = $$("a", m), i = items.indexOf(doc.activeElement);
       if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
@@ -258,8 +269,13 @@
     void quickMenu.offsetWidth;
     quickMenu.classList.add("is-open");
     trigger.setAttribute("aria-expanded", "true");
-    setTimeout(function () { var a = $("a", quickMenu); if (a) a.focus({ preventScroll: true }); }, 20);
+    setTimeout(function () { var a = $(".quick-slot input", quickMenu) || $("a", quickMenu); if (a) a.focus({ preventScroll: true }); }, 20);
   }
+  PW.openQuick = function () {
+    var t = [].slice.call(doc.querySelectorAll(".quick-btn, .quick-bar")).filter(function (b) { return b.offsetParent; })[0];
+    if (t) openQuick(t);
+  };
+  PW.closeQuick = function () { closeQuick(true); };
   function closeQuick(focusBack) {
     if (!quickMenu || !quickMenu.classList.contains("is-open")) return;
     quickMenu.classList.remove("is-open");          // scales back toward the same corner
@@ -748,7 +764,7 @@
     // Submits: ignore a second one within a second, and hold them back while offline
     doc.addEventListener("submit", function (e) {
       var f = e.target, now = Date.now();
-      if (navigator.onLine === false && !isAuthPage) {
+      if (navigator.onLine === false && !isAuthPage && !(f.hasAttribute && f.hasAttribute("data-pw-offline-ok"))) {
         e.preventDefault(); e.stopImmediatePropagation();
         if (PW.toastWarning) PW.toastWarning("You are offline, so this was not saved yet. Your entry is kept here; try again when you are back online.", 5200);
         return;
@@ -778,7 +794,7 @@
       '<div class="pw-modal-content"><div class="pw-modal-header"><h2 class="pw-modal-title" id="reauthTitle">Log in again to keep going</h2></div>' +
       '<form class="pw-modal-body form-grid" id="reauthForm" novalidate>' +
       '<p style="margin:0">Your login ran out. Everything on this page stays as it is; log in and carry on.</p>' +
-      '<div class="pw-field"><label for="reauthUser">Username</label><input type="text" id="reauthUser" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>' +
+      '<div class="pw-field"><label for="reauthUser">Email or username</label><input type="text" id="reauthUser" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" required></div>' +
       '<div class="pw-field"><label for="reauthPass">Password</label><input type="password" id="reauthPass" autocomplete="current-password" required></div>' +
       '<p class="form-message" id="reauthMsg" role="status"></p></form>' +
       '<div class="pw-modal-footer"><button type="button" class="btn btn-ghost" id="reauthLeave">Go to the log-in page</button>' +
@@ -790,11 +806,12 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var u = $("#reauthUser", m).value.trim().toLowerCase(), p = $("#reauthPass", m).value;
-      if (!u || !p) { msg.className = "form-message notice is-danger"; msg.textContent = "Enter your username and password."; return; }
+      if (!u || !p) { msg.className = "form-message notice is-danger"; msg.textContent = "Enter your email (or username) and password."; return; }
       PW.setLoading(btn, true);
-      client.auth.signInWithPassword({ email: u + "@gmail.com", password: p }).then(function (res) {
+      // The same rule as the log-in page: an email as typed, or an older account's username (kept as <username>@gmail.com)
+      client.auth.signInWithPassword({ email: u.indexOf("@") >= 0 ? u : u + "@gmail.com", password: p }).then(function (res) {
         PW.setLoading(btn, false);
-        if (res.error) { msg.className = "form-message notice is-danger"; msg.textContent = /invalid/i.test(res.error.message) ? "Wrong username or password." : res.error.message; btn.classList.add("is-error"); return; }
+        if (res.error) { msg.className = "form-message notice is-danger"; msg.textContent = /invalid/i.test(res.error.message) ? "Wrong email, username or password." : res.error.message; btn.classList.add("is-error"); return; }
         m.parentNode.removeChild(m);
         reauthOpen = false;
         if (PW.toastSuccess) PW.toastSuccess("Logged in again. Your page is just as you left it.");
@@ -860,10 +877,12 @@
       var m = NUM.exec(text || "");
       if (!m) return null;
       var raw = m[0], dec = (raw.split(".")[1] || "").length;
-      return { pre: text.slice(0, m.index), post: text.slice(m.index + raw.length), value: parseFloat(raw.replace(/,/g, "")), dec: dec, group: raw.indexOf(",") >= 0 || /₹/.test(text) };
+      var money = PW.moneySymbol ? text.indexOf(PW.moneySymbol()) >= 0 : /₹/.test(text);
+      return { pre: text.slice(0, m.index), post: text.slice(m.index + raw.length), value: parseFloat(raw.replace(/,/g, "")), dec: dec, group: raw.indexOf(",") >= 0 || money };
     }
     function fmt(p, v) {
-      var n = p.group ? v.toLocaleString("en-IN", { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }) : v.toFixed(p.dec);
+      var loc = PW.numberLocale ? PW.numberLocale() : "en-IN";
+      var n = p.group ? v.toLocaleString(loc, { minimumFractionDigits: p.dec, maximumFractionDigits: p.dec }) : v.toFixed(p.dec);
       return p.pre + n + p.post;
     }
     function run(el, finalText) {

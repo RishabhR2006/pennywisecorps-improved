@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the PennyWise icon for these. PennyWiseAppPlugin reads the action and the page opens the right place
+     (js/pw-everyday.js and js/app-start.js). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_quick_short"
+        android:shortcutLongLabel="@string/shortcut_quick_long">
+        <intent
+            android:action="com.pennywisecorps.app.QUICK"
+            android:targetPackage="com.pennywisecorps.app"
+            android:targetClass="com.pennywisecorps.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="pay"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_pay"
+        android:shortcutShortLabel="@string/shortcut_pay_short"
+        android:shortcutLongLabel="@string/shortcut_pay_long">
+        <intent
+            android:action="com.pennywisecorps.app.PAY"
+            android:targetPackage="com.pennywisecorps.app"
+            android:targetClass="com.pennywisecorps.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="spending"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_spending"
+        android:shortcutShortLabel="@string/shortcut_spending_short"
+        android:shortcutLongLabel="@string/shortcut_spending_long">
+        <intent
+            android:action="com.pennywisecorps.app.SPENDING"
+            android:targetPackage="com.pennywisecorps.app"
+            android:targetClass="com.pennywisecorps.app.MainActivity" />
+    </shortcut>
+</shortcuts>

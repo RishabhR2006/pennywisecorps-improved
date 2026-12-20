@@ -246,6 +246,12 @@ window.deleteBill = deleteBill;
 
 // --- UI Rendering Functions (Crucially updated Pay Button) ---
 
+// A bill that comes every month can become a repeating payment (repeat.html opens with it filled in).
+function repeatLink(bill) {
+  const day = bill.due_date ? new Date(String(bill.due_date) + 'T00:00:00').getDate() : new Date().getDate();
+  return 'repeat.html?' + new URLSearchParams({ name: String(bill.bill_name || 'Bill').slice(0, 60), amount: String(Number(bill.amount) || ''), day: String(day), source: 'bill' }).toString() + '#add';
+}
+
 function renderBills() {
   servicesGrid.innerHTML = '';
 
@@ -337,6 +343,7 @@ function createBillCard(bill) {
     <div class="service-price num">${PW.formatINR(bill.amount, 0)}</div>
     <div class="service-actions">
       ${actionBtn}
+      <a class="btn btn-ghost btn-sm btn-icon service-btn repeat-btn" href="${PW.escapeHtml(repeatLink(bill))}" aria-label="Make ${PW.escapeHtml(bill.bill_name || 'this bill')} a repeating payment" title="Repeat every month"><i class="fas fa-repeat" aria-hidden="true"></i></a>
       <button type="button" class="btn btn-ghost btn-sm btn-icon service-btn edit-btn" aria-label="Edit ${PW.escapeHtml(bill.bill_name || 'bill')}"><i class="fas fa-pen" aria-hidden="true"></i></button>
       <button type="button" class="btn btn-ghost btn-sm btn-icon service-btn delete-btn" data-action="delete" aria-label="Delete ${PW.escapeHtml(bill.bill_name || 'bill')}"><i class="fas fa-trash-can" aria-hidden="true"></i></button>
     </div>

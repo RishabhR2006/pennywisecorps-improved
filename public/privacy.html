@@ -20,6 +20,7 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
   <style>
@@ -65,7 +66,13 @@
       <li><strong>Profile details you choose to add:</strong> gender, date of birth, job, organisation, monthly salary
       and a profile photo.</li>
       <li><strong>Your money records:</strong> budget categories and amounts, what you spent, monthly summaries,
-      wishes and long-term goals, and bills (name, amount, due date, payment link and notes).</li>
+      wishes and long-term goals, bills (name, amount, due date, payment link and notes), and repeating payments (name,
+      amount, day of the month, category, and the UPI ID to pay, if you add one).</li>
+      <li><strong>Your settings:</strong> the currency PennyWise shows, what happens to money left at the end of the
+      month, and how much of it went to a wish or goal.</li>
+      <li><strong>Shared budgets you are in:</strong> the shared budget's name, the name you use in it, its categories,
+      the spending each person adds there (amount, category, note, date and who added it), and invite codes while
+      they are valid (7 days).</li>
       <li><strong>Payments you record:</strong> for each payment made with Pay with UPI or added by you: the
       amount, the category, what it was for (your remark), who you paid (name and UPI ID), the date, how it was
       added, and the UPI reference number and result your UPI app gave back, if any. PennyWise also remembers which
@@ -81,8 +88,13 @@
     remarks are not sent anywhere to be guessed. Scan QR uses your camera only while the scanner is open, and the
     picture never leaves your device. A payment you have started but not yet confirmed is kept on your device for up
     to 24 hours, so it is not lost if you switch apps.</p>
+    <p>A bank statement you import is opened and read inside your browser or the app. The file is never uploaded:
+    only the lines you tick are saved, like any spending you add yourself. Spending you add while offline waits on
+    your device until you are back online. The calendar file for your bills and repeating payments is made on your
+    device and saved where you choose.</p>
     <p>Unsent drafts of forms, your recent searches on the Ideas pages, the streaming plans you pick, and your
-    log-in itself are kept in your own browser and never sent to us. The Ideas pages search their sample listings
+    log-in itself are kept in your own browser and never sent to us. If you install the website on your home screen,
+    your browser also keeps a copy of PennyWise's own pages (not your records) so it opens without a connection. The Ideas pages search their sample listings
     inside your browser, so what you type there does not leave your device. Logging out removes all of it from that
     browser.</p>
 
@@ -95,6 +107,11 @@
     <ul>
       <li><strong>You.</strong> The database lets each account read and change only its own records. Another
       PennyWise user cannot see yours.</li>
+      <li><strong>People in a shared budget with you</strong> see what is in that shared budget: its categories, the
+      spending added there, and each member's chosen name. They see nothing from your own budget. Spending you add to
+      a shared budget stays there for the others if you leave it or delete your account; after an account is deleted
+      it shows as "Former member". The person who made a shared budget can delete it, with all its spending, for
+      everyone.</li>
       <li><strong>The services that run PennyWise for us</strong>, only as far as needed to do that:
         Supabase (database and sign-in; your data is stored in Supabase's Singapore region, on Amazon Web Services),
         Cloudflare (delivers the website's pages), and our email provider (delivers sign-up and password-reset emails).
@@ -122,10 +139,14 @@
     it or add yourself.</p>
     <h2>The phone app</h2>
     <p>The Android and iPhone apps are the same PennyWise, with the same account and the same rules as the website.
-    They ask only for the camera, to scan UPI QR codes when you tap Scan QR. They do not read your text messages,
+    They ask for the camera only to scan UPI QR codes when you tap Scan QR, and once for permission to show
+    reminders (you can say no, and turn reminders on or off later in Profile). They do not read your text messages,
     contacts or anything else on your phone: a bank message reaches PennyWise only if you share it to PennyWise
-    yourself. On Android the app is left out of phone backups, and files you save (your data, the spending PDF) go to
-    your Downloads folder (on Android 9 and older, wherever you choose in the share menu).</p>
+    yourself. Reminders are set on your phone from your bills and repeating payments, and nothing about them is
+    sent anywhere. If you turn on the app lock,
+    Android checks your fingerprint, face or screen lock: PennyWise never sees them, and while the lock is on the app
+    is hidden from screenshots and the recent-apps screen. On Android the app is left out of phone backups, and files
+    you save (your data, the spending PDF) go to your Downloads folder (on Android 9 and older, wherever you choose in the share menu).</p>
     <h2>Your choices and rights</h2>
     <ul>
       <li><strong>See and download:</strong> Profile, then "Download my data", gives you a file with everything stored

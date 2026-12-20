@@ -254,7 +254,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (!f) return;
     if (f.am > UPI_LIMIT) PW.toastWarning("Most UPI apps allow up to " + inr(UPI_LIMIT) + " in one payment.");
     var pending = {
-      ref: PWPay.newRef(), pa: f.pa, pn: f.pn, am: f.am, remark: f.remark, budgetId: f.budgetId, category: f.category,
+      ref: PWPay.newRef(), pa: f.pa, pn: f.pn, am: f.am, remark: f.remark, budgetId: f.budgetId, category: f.category, repeat: state.repeatId || null,
       via: via, picked: state.picked, sure: !!(state.lastResolve && state.lastResolve.sure && !state.picked),
       source: state.lastResolve ? state.lastResolve.source : null
     };
@@ -336,6 +336,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       PW.setLoading(yes, false);
       PWPay.clearPending();
       learn(p.remark, p.pa, p.category, p.picked || !p.sure, p.source);
+      if (p.repeat) state.repeatId = p.repeat;
       afterSave(res, p.budgetId, p.am, p.pn || p.pa, p.category);
     }, function (e) {
       PW.setLoading(yes, false);
@@ -361,6 +362,12 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
 
   function afterSave(res, budgetId, amount, who, category) {
     state.lastSaved = { payment: res.payment || null, fallback: !!res.fallback, budgetId: budgetId, amount: amount };
+    // Paid from a repeating payment (repeat.html or Coming up): this month's one is now done, so it is not added again.
+    if (state.repeatId) {
+      var rid = state.repeatId;
+      state.repeatId = null;
+      supabase.rpc("pw_repeat_skip", { p_repeat: rid }).then(function () { /* done */ }, function () { /* offline: it still shows as due */ });
+    }
     $("doneTitle").textContent = inr(amount) + " added to " + category;
     $("doneSub").textContent = who ? "Paid to " + who + "." : "Saved.";
     $("undoBtn").hidden = false;
@@ -760,7 +767,9 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (q) fillFromCode(q);
     var text = params.get("text");
     if (text) takeShared(text);
-    if (upi || params.get("pa") || text) history.replaceState(null, "", window.location.pathname);
+    var rep = params.get("rep");
+    if (rep && /^[0-9a-f-]{36}$/i.test(rep)) state.repeatId = rep;   // paying a repeating payment (see afterSave)
+    if (upi || params.get("pa") || text || rep) history.replaceState(null, "", window.location.pathname);
   }
 
   function takeShared(text) {
@@ -923,15 +932,28 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     wire();
     setMode("pay");
     loadAvatar();
+    // UPI is rupees only: with another currency, only "Add one I paid" is offered (amounts are never converted).
+    if (PW.currency() !== "INR") {
+      var cn = PW.currency();
+      try { cn = new Intl.DisplayNames(["en"], { type: "currency" }).of(cn) + " (" + cn + ")"; } catch (e) { /* the code is enough */ }
+      document.getElementById("currencyName").textContent = cn;
+      document.getElementById("currencyNote").hidden = false;
+      var payRadio = document.getElementById("modePay"), addRadio = document.getElementById("modeAdd");
+      payRadio.disabled = true;
+      addRadio.checked = true;
+      setMode("add");
+    }
 
-    var rolled = await PWPay.startMonth(supabase);
+    // The new month (and repeating payments due) are handled by pw-everyday.js when the page opens, which also says
+    // what happened to last month's leftover money; this page waits for it so the categories show this month.
+    if (PW.whenOpened) await Promise.race([PW.whenOpened(), new Promise(function (r) { setTimeout(r, 8000); })]);
+    else await PWPay.startMonth(supabase);
     try {
       await refreshBudgets();
     } catch (e) {
       PW.toastError("Could not load your budget categories. Please refresh the page.");
     }
     state.rules = await PWPay.loadRules(supabase);
-    if (rolled) PW.toastInfo("A new month has started, so spending starts again from zero.");
 
     loadPayments();
     prefillFromUrl();

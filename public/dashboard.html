@@ -20,9 +20,11 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
   <script src="js/pw-intro.js"></script>
   <script src="vendor/chart.js/chart.umd.min.js"></script>
   <style>
@@ -106,6 +108,10 @@
       <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
       <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
       <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
       <div class="nav-foot">
         <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
         <div class="nav-user">
@@ -155,6 +161,48 @@
             <p class="stat-note">Wishes and long-term goals</p>
           </div>
         </section>
+
+        <div class="today-row section-tight" id="todayRow">
+          <section class="card safe-card" aria-labelledby="safeTitle" aria-describedby="safeNote">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="safeTitle">Safe to spend today</h2>
+                <p class="card-sub" id="safeSub">What is left this month, shared over the days left</p>
+              </div>
+              <a class="btn btn-ghost btn-sm" href="BudgetTrack.html#move" id="safeMove" hidden><i class="fas fa-right-left" aria-hidden="true"></i>Move money</a>
+            </div>
+            <p class="safe-value num" id="safeValue" aria-live="polite"><span class="pw-skeleton pw-skeleton-title"></span></p>
+            <p class="safe-note" id="safeNote"><span class="pw-skeleton pw-skeleton-line medium"></span></p>
+            <div class="day-strip" id="dayStrip" aria-hidden="true"></div>
+            <p class="day-legend" id="dayLegend" aria-hidden="true" hidden><span><i class="dot dot-past"></i>Spent each day</span><span><i class="dot dot-ahead"></i>Safe each day from today</span></p>
+          </section>
+
+          <section class="card week-card" aria-labelledby="weekTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="weekTitle">This week</h2>
+                <p class="card-sub" id="weekSub">Since Monday</p>
+              </div>
+            </div>
+            <p class="week-total num" id="weekTotal"><span class="pw-skeleton pw-skeleton-title"></span></p>
+            <p class="week-compare" id="weekCompare"><span class="pw-skeleton pw-skeleton-line"></span></p>
+            <ul class="week-movers" id="weekMovers"></ul>
+          </section>
+
+          <section class="card soon-card" aria-labelledby="soonTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="soonTitle">Coming up</h2>
+                <p class="card-sub">Bills and repeating payments, next 10 days</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="soonIcs" hidden><i class="fas fa-calendar-plus" aria-hidden="true"></i>Calendar</button>
+            </div>
+            <ul class="soon-list" id="soonList" aria-live="polite">
+              <li class="soon-item is-skeleton"><span class="pw-skeleton pw-skeleton-line"></span></li>
+              <li class="soon-item is-skeleton"><span class="pw-skeleton pw-skeleton-line short"></span></li>
+            </ul>
+          </section>
+        </div>
 
         <div class="split-wide section-tight">
           <section class="card glance" aria-labelledby="glanceTitle">
@@ -262,6 +310,9 @@
   <script src="js/pw-ui.js"></script>
   <script src="js/pw-craft.js"></script>
   <script src="js/pages/dashboard.3.js"></script>
-  <script src="js/pw-month.js"></script>
+  <script src="js/pw-logic.js"></script>
+    <script src="js/pages/dashboard.today.js"></script>
+    <script src="js/pw-native.js"></script>
+    <script src="js/pw-everyday.js"></script>
 </body>
 </html>

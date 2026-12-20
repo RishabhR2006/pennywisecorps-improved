@@ -1,4 +1,5 @@
-/* Unit tests for the UPI helpers (public/js/pw-pay.js) and remark matching (public/js/pw-remark.js).
+/* Unit tests for the UPI helpers (public/js/pw-pay.js), remark matching (public/js/pw-remark.js) and the everyday
+   arithmetic (public/js/pw-logic.js: quick add, safe to spend, weekly summary, settling up, calendar, statements).
    Run: node tools/tests/unit.js */
 "use strict";
 const path = require("path");
@@ -7,6 +8,7 @@ const PWRemark = require(path.join(__dirname, "../../public/js/pw-remark.js"));
 global.self = global;
 require(path.join(__dirname, "../../public/js/pw-remark-model.js"));
 const MODEL = global.PW_REMARK_MODEL;
+const L = require(path.join(__dirname, "../../public/js/pw-logic.js"));
 
 let pass = 0, fail = 0;
 function eq(name, got, want) {
@@ -115,6 +117,136 @@ res = PWRemark.resolve("qwzx", { categories: MINE, model: MODEL });
 eq("unknown remark not sure", res.sure, false);
 res = PWRemark.resolve("rent", { categories: MINE, model: MODEL });
 eq("suggestions start with the choice", res.suggestions[0], "Rent");
+
+/* ---------------------------------------------------------------- quick add */
+const pq = (t) => { const r = L.parseQuick(t); return [r.amount, r.remark]; };
+eq("quick: 120 eggs", pq("120 eggs"), [120, "eggs"]);
+eq("quick: eggs 120", pq("eggs 120"), [120, "eggs"]);
+eq("quick: rupee sign", pq("₹1,250 dinner with friends"), [1250, "dinner with friends"]);
+eq("quick: Rs. after", pq("auto 85 rs"), [85, "auto"]);
+eq("quick: 2.5k rent share", pq("2.5k rent share"), [2500, "rent share"]);
+eq("quick: Indian commas", pq("rent 15,000"), [15000, "rent"]);
+eq("quick: paid ... for", pq("paid 450 for groceries"), [450, "groceries"]);
+eq("quick: 4g pack keeps its word", pq("jio 4g pack 299"), [299, "jio 4g pack"]);
+eq("quick: 2 coffees 180 picks the end", pq("2 coffees 180"), [180, "2 coffees"]);
+eq("quick: decimals", pq("milk 32.50"), [32.5, "milk"]);
+eq("quick: no amount", pq("eggs"), [null, "eggs"]);
+eq("quick: empty", pq("   "), [null, ""]);
+eq("quick: 5km is not 5000", pq("cab 5km 140"), [140, "cab 5km"]);
+eq("quick: zero is no amount", pq("0 eggs"), [null, "eggs"]);
+
+/* ---------------------------------------------------------------- safe to spend */
+const B = [{ category: "Rent", amount: 15000, spent: 15000 }, { category: "Food", amount: 8000, spent: 3000 },
+  { category: "Fun", amount: 2000, spent: 2500 }, { category: "Income", amount: 50000, spent: 0 },
+  { category: "Goal Savings", amount: 5000, spent: 5000 }, { category: "Bills", amount: 1500, spent: 0 }];
+let st = L.safeToSpend(B, [{ amount: 999, category: "Bills", active: true, last_month: null },
+  { amount: 15000, category: "Rent", active: true, last_month: "2026-12-01" },
+  { amount: 50, category: "Gone", active: true }], new Date(2026, 11, 20, 15));
+eq("safe: left this month (Income and Goal Savings left out)", st.left, 6000);
+eq("safe: repeats still to come (only this month's unpaid)", [st.upcoming, st.upcomingCount], [999, 1]);
+eq("safe: days left counts today", st.daysLeft, 12);
+eq("safe: per day", st.perDay, 416.75);
+st = L.safeToSpend([{ category: "Food", amount: 100, spent: 300 }], [], new Date(2026, 1, 28));
+eq("safe: overspent is 0 a day, last day of Feb", [st.perDay, st.daysLeft, st.free], [0, 1, -200]);
+eq("safe: no budget", L.safeToSpend([], [], new Date()).hasBudget, false);
+
+/* ---------------------------------------------------------------- this week */
+const now = new Date(2026, 11, 16, 18);   // Wednesday evening
+const pays = [];
+for (let w = 1; w <= 4; w++) {              // four earlier weeks: Food 600 Mon-Wed + 400 Fri, Fun 200 Tue
+  const mon = new Date(2026, 11, 14 - 7 * w);
+  pays.push({ amount: 600, category: "Food", paid_at: new Date(mon.getTime() + 86400000 * 1 + 3600e3 * 12).toISOString() });
+  pays.push({ amount: 400, category: "Food", paid_at: new Date(mon.getTime() + 86400000 * 4 + 3600e3 * 12).toISOString() });
+  pays.push({ amount: 200, category: "Fun", paid_at: new Date(mon.getTime() + 86400000 * 1 + 3600e3 * 20).toISOString() });
+}
+pays.push({ amount: 1200, category: "Food", paid_at: new Date(2026, 11, 15, 13).toISOString() });
+pays.push({ amount: 5000, category: "Income", paid_at: new Date(2026, 11, 15, 13).toISOString() });
+pays.push({ amount: 999, category: "Food", paid_at: new Date(2026, 11, 17, 13).toISOString() });   // tomorrow: not yet
+let wk = L.weekSummary(pays, now);
+eq("week: this week so far (no income, nothing later)", wk.thisWeek.total, 1200);
+eq("week: usual by Wednesday evening (Friday's not counted)", wk.usual.total, 800);
+eq("week: the first week (started on a Tuesday) is left out", wk.weeks, 3);
+eq("week: Food up 600, Fun down 200", wk.movers.map((m) => [m.category, m.diff]), [["Food", 600], ["Fun", -200]]);
+eq("week: one week of history is not enough", L.weekSummary(pays.slice(-3), now).usual, null);
+eq("week: Monday start", L.weekStart(new Date(2026, 11, 20)).getDate(), 14);
+
+/* ---------------------------------------------------------------- settle up */
+let su = L.settleUp([{ user_id: "a", name: "Asha", paid: 3000 }, { user_id: "b", name: "Bilal", paid: 0 }, { user_id: "c", name: "Chen", paid: 600 }]);
+eq("settle: two payments to Asha", su.map((x) => [x.fromName, x.toName, x.amount]), [["Bilal", "Asha", 1200], ["Chen", "Asha", 600]]);
+eq("settle: already even", L.settleUp([{ user_id: "a", paid: 500 }, { user_id: "b", paid: 500.2 }]), []);
+eq("settle: one person", L.settleUp([{ user_id: "a", paid: 500 }]), []);
+
+/* ---------------------------------------------------------------- calendar */
+const ics = L.buildIcs([{ uid: "rep-1", title: "Rent, ₹15,000; to landlord", date: new Date(2026, 11, 31), monthlyDay: 31 },
+  { uid: "bill-2", title: "Electricity", date: new Date(2027, 0, 5) }], new Date(Date.UTC(2026, 11, 20, 10)));
+eq("ics: lines end in CRLF", /[^\r]\n/.test(ics), false);
+eq("ics: escapes commas and semicolons", ics.includes("SUMMARY:Rent\\, ₹15\\,000\\; to landlord"), true);
+eq("ics: 31st becomes last day in short months", ics.includes("RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1"), true);
+eq("ics: one-off has no repeat", ics.split("BEGIN:VEVENT")[2].includes("RRULE"), false);
+eq("ics: two reminders each", (ics.match(/BEGIN:VALARM/g) || []).length, 4);
+eq("ics: all-day dates", ics.includes("DTSTART;VALUE=DATE:20270105"), true);
+eq("ics: no line over 75 bytes", ics.split("\r\n").every((l) => Buffer.byteLength(l) <= 75), true);
+
+/* ---------------------------------------------------------------- statements */
+const S = L.statement;
+eq("amount: Indian commas", S.parseAmount("1,23,456.78"), { value: 123456.78, sign: 0 });
+eq("amount: Dr", S.parseAmount("500.00 Dr"), { value: 500, sign: -1 });
+eq("amount: brackets", S.parseAmount("(250)"), { value: 250, sign: -1 });
+eq("amount: minus", S.parseAmount("-75.5"), { value: 75.5, sign: -1 });
+eq("amount: Rs and CR", S.parseAmount("Rs. 1,200 CR"), { value: 1200, sign: 1 });
+eq("amount: blank", S.parseAmount(""), null);
+eq("amount: words", S.parseAmount("abc"), null);
+const ds = (d) => d && S.ymd(d);
+eq("date: 05/12/2026 day first", ds(S.parseDate("05/12/2026")), "2026-12-05");
+eq("date: month first when told", ds(S.parseDate("05/12/2026", "mdy")), "2026-05-12");
+eq("date: 05-Dec-26", ds(S.parseDate("05-Dec-26")), "2026-12-05");
+eq("date: 5 Dec 2026", ds(S.parseDate("5 Dec 2026")), "2026-12-05");
+eq("date: Dec 5, 2026", ds(S.parseDate("Dec 5, 2026")), "2026-12-05");
+eq("date: ISO with time", ds(S.parseDate("2026-12-05 14:22:01")), "2026-12-05");
+eq("date: Excel day number", ds(S.parseDate(46361)), "2026-12-05");
+eq("date: 31/02 is not a date", S.parseDate("31/02/2026"), null);
+eq("date order: 13th first means day first", S.dateOrder(["13/01/2026", "02/01/2026"]), "dmy");
+eq("date order: US", S.dateOrder(["01/13/2026", "01/02/2026"]), "mdy");
+// HDFC-style sheet
+const hdfc = [["HDFC BANK Ltd."], ["Statement of account"], [],
+  ["Date", "Narration", "Chq./Ref.No.", "Value Dt", "Withdrawal Amt.", "Deposit Amt.", "Closing Balance"],
+  ["01/12/26", "UPI-RAVI KUMAR-ravi.k@okaxis-SBIN0001234-434598760001-eggs", "0000434598760001", "01/12/26", "120.00", "", "9,880.00"],
+  ["02/12/26", "UPI-SWIGGY-swiggy@icici-ICIC0000001-434512345678-UPIIntent", "0000434512345678", "02/12/26", "349.00", "", "9,531.00"],
+  ["03/12/26", "SALARY DEC ACME PVT LTD", "", "03/12/26", "", "50,000.00", "59,531.00"],
+  ["04/12/26", "POS 4321XXXXXXXX1234 AMAZON PAY IN", "", "04/12/26", "1,299.00", "", "58,232.00"],
+  ["", "GROCERY", "", "", "", "", ""],
+  ["", "Closing balance", "", "", "", "", "58,232.00"]];
+const hh = S.findHeader(hdfc);
+eq("statement: header row found", [hh.index, hh.cols.date, hh.cols.desc, hh.cols.debit, hh.cols.credit, hh.cols.balance], [3, 0, 1, 4, 5, 6]);
+const tx = S.readTransactions(hdfc, hh);
+eq("statement: four lines", tx.length, 4);
+eq("statement: directions", tx.map((t) => t.direction), ["out", "out", "in", "out"]);
+eq("statement: wrapped narration joins the line above", tx[3].desc, "POS 4321XXXXXXXX1234 AMAZON PAY IN GROCERY");
+let nr = S.narration(tx[0].desc);
+eq("narration: UPI with VPA, ref and note", [nr.kind, nr.vpa, nr.upiRef, nr.payee, nr.remark], ["upi", "ravi.k@okaxis", "434598760001", "Ravi Kumar", "eggs"]);
+nr = S.narration(tx[1].desc);
+eq("narration: UPIIntent is not a note", [nr.payee, nr.remark], ["Swiggy", ""]);
+nr = S.narration("UPI/DR/434598760000/RAVI KUMAR/YESB/ravi@ybl/rent dec");
+eq("narration: SBI style", [nr.upiRef, nr.payee, nr.vpa, nr.remark], ["434598760000", "Ravi Kumar", "ravi@ybl", "rent dec"]);
+nr = S.narration("ATM WDL 12345 MG ROAD");
+eq("narration: ATM", [nr.kind, nr.remark], ["atm", "cash"]);
+nr = S.narration(tx[3].desc);
+eq("narration: card purchase keeps the shop", [nr.kind, nr.payee.startsWith("Amazon Pay")], ["card", true]);
+// one amount column with Dr/Cr
+const icici = [["Transaction Date", "Details", "Amount (INR)", "Type"],
+  ["2026-12-01", "Zomato order", "450.00", "DR"], ["2026-12-02", "Refund", "50.00", "CR"]];
+const ih = S.findHeader(icici);
+eq("statement: amount + type columns", S.readTransactions(icici, ih).map((t) => [t.amount, t.direction]), [[450, "out"], [50, "in"]]);
+// card statement with plain amounts only
+const card = [["Date", "Description", "Amount"], ["12/03/2026", "NETFLIX", "649"], ["12/05/2026", "UBER", "212"]];
+const ch = S.findHeader(card);
+const ct = S.readTransactions(card, ch);
+eq("statement: plain amounts are spending", ct.map((t) => [t.direction, t.guessed]), [["out", true], ["out", true]]);
+eq("statement: a sheet that is not a statement", S.findHeader([["Name", "Age"], ["A", 3]]), null);
+const r1 = S.lineRef(tx[0], 0), r2 = S.lineRef(tx[0], 1);
+eq("line ref: stable", S.lineRef(tx[0], 0), r1);
+eq("line ref: two identical lines differ", r1 !== r2, true);
+eq("line ref: shape", /^imp-[0-9a-f]{16}$/.test(r1), true);
 
 /* ---------------------------------------------------------------- speed */
 const t0 = Date.now();

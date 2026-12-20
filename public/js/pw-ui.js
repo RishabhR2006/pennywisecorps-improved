@@ -119,20 +119,83 @@
     });
   };
 
-  PW.formatINR = function (value, decimals) {
+  /* ------------------------------------------------------------------
+     Money in the person's own currency (Profile > Currency). Amounts are never converted: changing the
+     currency only changes the symbol. Rupees keep Indian grouping (1,23,456); every other currency uses
+     1,234,567.89 so numbers read the same everywhere in the app.
+     ------------------------------------------------------------------ */
+  var CURRENCY_KEY = "pw_currency";
+  var moneyFormats = {};
+  PW.currency = function () {
+    var c = "";
+    try { c = localStorage.getItem(CURRENCY_KEY) || ""; } catch (e) { /* storage blocked */ }
+    return /^[A-Z]{3}$/.test(c) ? c : "INR";
+  };
+  PW.numberLocale = function (code) { return (code || PW.currency()) === "INR" ? "en-IN" : "en-US"; };
+  function moneyFormat(code, decimals) {
+    var key = code + ":" + decimals;
+    if (moneyFormats[key]) return moneyFormats[key];
+    var f;
+    try {
+      var plain = new Intl.NumberFormat(PW.numberLocale(code), { style: "currency", currency: code });
+      var most = plain.resolvedOptions().maximumFractionDigits;          // 2 for most, 0 for yen, 3 for dinar
+      var d = decimals == null ? most : Math.min(decimals, most);
+      f = new Intl.NumberFormat(PW.numberLocale(code), { style: "currency", currency: code, minimumFractionDigits: d, maximumFractionDigits: d });
+    } catch (e) {
+      f = { format: function (n) { return code + " " + Number(n).toFixed(decimals == null ? 2 : decimals); },
+            formatToParts: function () { return [{ type: "currency", value: code }]; } };
+    }
+    moneyFormats[key] = f;
+    return f;
+  }
+  PW.money = function (value, decimals, code) {
     var n = Number(value);
     if (!isFinite(n)) n = 0;
-    var opts = {
-      minimumFractionDigits: decimals == null ? 2 : decimals,
-      maximumFractionDigits: decimals == null ? 2 : decimals,
-    };
-    return "₹" + n.toLocaleString("en-IN", opts);
+    return moneyFormat(code || PW.currency(), decimals == null ? 2 : decimals).format(n);
+  };
+  PW.formatINR = PW.money;          // older name, used all over the pages
+  PW.moneySymbol = function (code) {
+    var parts = moneyFormat(code || PW.currency(), 0).formatToParts(0);
+    for (var i = 0; i < parts.length; i++) if (parts[i].type === "currency") return parts[i].value;
+    return code || PW.currency();
+  };
+  /* Plain number with the right grouping, no symbol (for "per day" bits and inputs' hints). */
+  PW.moneyNumber = function (value, decimals) {
+    var n = Number(value);
+    if (!isFinite(n)) n = 0;
+    var d = decimals == null ? 2 : decimals;
+    return n.toLocaleString(PW.numberLocale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+  var CURRENCY_ICONS = { INR: "fa-indian-rupee-sign", USD: "fa-dollar-sign", CAD: "fa-dollar-sign", AUD: "fa-dollar-sign",
+    NZD: "fa-dollar-sign", SGD: "fa-dollar-sign", HKD: "fa-dollar-sign", EUR: "fa-euro-sign", GBP: "fa-sterling-sign",
+    JPY: "fa-yen-sign", CNY: "fa-yen-sign", KRW: "fa-won-sign", TRY: "fa-turkish-lira-sign", RUB: "fa-ruble-sign",
+    ILS: "fa-shekel-sign", PHP: "fa-peso-sign", NGN: "fa-naira-sign", BRL: "fa-brazilian-real-sign", PKR: "fa-rupee-sign",
+    LKR: "fa-rupee-sign", NPR: "fa-rupee-sign", MUR: "fa-rupee-sign" };
+  PW.currencyIcon = function (code) { return CURRENCY_ICONS[code || PW.currency()] || "fa-money-bill-wave"; };
+  /* Puts the symbol into the amount boxes (.money) and the rupee icons into the person's currency. */
+  PW.applyCurrency = function (root) {
+    var code = PW.currency();
+    try { document.documentElement.style.setProperty("--money-sym", JSON.stringify(PW.moneySymbol(code))); } catch (e) { /* ignore */ }
+    document.documentElement.classList.toggle("money-wide", PW.moneySymbol(code).length > 1);
+    if (code === "INR") return;
+    PW.qsa(".fa-indian-rupee-sign", root).forEach(function (i) {
+      i.classList.remove("fa-indian-rupee-sign");
+      i.classList.add(PW.currencyIcon(code));
+    });
+  };
+  /* Remember the currency from the profile. Returns true if it changed (the page then shows old symbols). */
+  PW.setCurrency = function (code) {
+    if (!/^[A-Z]{3}$/.test(code || "")) return false;
+    var before = PW.currency();
+    try { localStorage.setItem(CURRENCY_KEY, code); } catch (e) { return false; }
+    if (before !== code) { moneyFormats = {}; PW.applyCurrency(); return true; }
+    return false;
   };
 
   PW.formatNumber = function (value, decimals) {
     var n = Number(value);
     if (!isFinite(n)) n = 0;
-    return n.toLocaleString("en-IN", {
+    return n.toLocaleString(PW.numberLocale(), {
       minimumFractionDigits: decimals || 0,
       maximumFractionDigits: decimals == null ? 0 : decimals,
     });
@@ -937,11 +1000,14 @@
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false;
 
-    // Indian digit grouping (1,23,456.00) unless the caller opts out with { grouping: false }.
+    // Indian digit grouping for rupees (1,23,456.00), 1,234,567.00 otherwise; { grouping: false } opts out;
+    // { money: true } writes it in the person's currency (prefix is then ignored).
     function fmt(v) {
+      if (options.money) return PW.money(v, decimals);
       if (options.grouping === false) return v.toFixed(decimals);
-      return v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      return v.toLocaleString(PW.numberLocale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     }
+    if (options.money) prefix = "";
 
     if (reduced) {
       element.textContent = prefix + fmt(target) + suffix;
@@ -1037,6 +1103,7 @@
   }
 
   PW.ready(function () {
+    PW.applyCurrency();
     PW.qsa("[data-pw-year]").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
     PW.initShell();
     PW.enhanceNavbar();

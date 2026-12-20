@@ -20,9 +20,11 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
   <script src="js/pw-intro.js"></script>
   <style>
     .profile-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-width: 880px; }
@@ -43,6 +45,8 @@
     .account-danger { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 10px; justify-items: start; }
     .account-danger h4 { font-size: 16px; font-weight: 600; color: var(--danger-text); }
     .account-danger .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+    .radio-cards.stack { grid-template-columns: minmax(0, 1fr); }
+    #remindApp .setting-row .page-tools { flex-wrap: nowrap; }
   </style>
 </head>
 <body data-nav="pf.html">
@@ -67,6 +71,10 @@
       <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
       <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
       <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
       <div class="nav-foot">
         <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
         <div class="nav-user">
@@ -83,7 +91,7 @@
         <div>
           <p class="eyebrow">Account</p>
           <h1>Your profile</h1>
-          <p class="lede">Your photo and monthly salary. The salary is what every budget in PennyWise is planned from.</p>
+          <p class="lede">Your photo, salary, currency and reminders. The salary is what every budget in PennyWise is planned from.</p>
         </div>
         <div class="page-actions">
           <button type="button" class="btn btn-outline" id="continue-btn"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to overview</button>
@@ -117,6 +125,88 @@
             <span class="pw-error-text" id="salary-error"></span>
           </div>
           <a class="link small" href="profile.html">Edit date of birth, job and other details</a>
+        </section>
+      </div>
+
+      <h2 class="section-title enter" id="moneyTitle">Money and the month</h2>
+      <p class="notice is-warn enter" id="settingsDbNotice" hidden><i class="fas fa-database" aria-hidden="true"></i><span>These settings need the latest PennyWise database update. Nothing is lost; they start working once it is in place.</span></p>
+      <div class="enter profile-grid">
+        <section class="card" aria-labelledby="currencyTitle">
+          <h3 class="card-title" id="currencyTitle">Currency</h3>
+          <p class="card-sub">The money symbol and number style PennyWise shows. Amounts are not converted.</p>
+          <div class="pw-field" style="margin-top:16px">
+            <label for="currencySelect" class="sr-only">Currency</label>
+            <select id="currencySelect"></select>
+            <p class="field-hint" id="currencyHint">Pay with UPI works in Indian rupees only.</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="leftTitle">
+          <h3 class="card-title" id="leftTitle">Money left at the end of the month</h3>
+          <p class="card-sub" id="leftLast">What PennyWise does with what you planned and did not spend.</p>
+          <fieldset class="pw-field" style="margin-top:14px">
+            <legend class="sr-only">Money left at the end of the month</legend>
+            <div class="radio-cards stack">
+              <input type="radio" name="leftMode" id="leftNone" value="none" checked>
+              <label for="leftNone"><strong><i class="fas fa-rotate-right" aria-hidden="true"></i>Start fresh</strong>Every category starts the month at its usual amount.</label>
+              <input type="radio" name="leftMode" id="leftCarry" value="carry">
+              <label for="leftCarry"><strong><i class="fas fa-share" aria-hidden="true"></i>Carry it over</strong>What a category did not use is added to it next month, for that month only.</label>
+              <input type="radio" name="leftMode" id="leftGoal" value="goal">
+              <label for="leftGoal"><strong><i class="fas fa-piggy-bank" aria-hidden="true"></i>Save it toward a goal</strong>What is left in all categories goes to one wish or goal.</label>
+            </div>
+          </fieldset>
+          <div class="pw-field" id="leftGoalBox" hidden style="margin-top:12px">
+            <label for="leftGoalSelect">Which one</label>
+            <select id="leftGoalSelect"></select>
+            <p class="field-hint" id="leftGoalHint"></p>
+          </div>
+        </section>
+      </div>
+
+      <h2 class="section-title enter" id="appTitle">On your phone</h2>
+      <div class="enter profile-grid">
+        <section class="card" id="app" aria-labelledby="installTitle">
+          <h3 class="card-title" id="installTitle">The PennyWise app</h3>
+          <p class="card-sub" id="installSub">Put PennyWise on your home screen. It opens like an app, works offline for adding spending, and keeps your place.</p>
+          <div id="installBox" style="margin-top:14px">
+            <button type="button" class="btn btn-primary" id="installBtn" hidden><i class="fas fa-download" aria-hidden="true"></i>Install PennyWise</button>
+            <ol class="install-steps" id="iosSteps" hidden>
+              <li>Open this page in Safari.</li>
+              <li>Tap <i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i><span class="sr-only">the Share button</span> Share at the bottom of the screen.</li>
+              <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+            </ol>
+            <p class="notice is-good" id="installedNote" hidden style="margin:0"><i class="fas fa-circle-check" aria-hidden="true"></i><span>You are using the installed app.</span></p>
+            <p class="field-hint" id="installOther" hidden>In Chrome or Edge, open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="remindTitle">
+          <h3 class="card-title" id="remindTitle">Reminders</h3>
+          <p class="card-sub" id="remindSub">Kept on this phone. Nothing is sent to anyone.</p>
+          <div id="remindApp" hidden style="margin-top:8px">
+            <div class="setting-row">
+              <div><strong>Bills due tomorrow</strong><p>At 9 in the morning, the day before.</p></div>
+              <input type="checkbox" class="switch" id="remBills" aria-label="Bills due tomorrow">
+            </div>
+            <div class="setting-row">
+              <div><strong>Repeating payments</strong><p>On their day, at 9 in the morning.</p></div>
+              <input type="checkbox" class="switch" id="remRepeats" aria-label="Repeating payments">
+            </div>
+            <div class="setting-row">
+              <div><strong>Evening cash check</strong><p>A nudge to add anything paid in cash.</p></div>
+              <div class="page-tools"><label for="remAt" class="sr-only">Time of the evening check</label><input type="time" id="remAt" value="21:00" style="width:auto;min-height:38px">
+                <input type="checkbox" class="switch" id="remEvening" aria-label="Evening cash check"></div>
+            </div>
+            <div class="setting-row" id="lockRow" hidden>
+              <div><strong>Lock with fingerprint or PIN</strong><p>Asks when the app opens or comes back after a minute. Hides it from screenshots and the app switcher.</p></div>
+              <input type="checkbox" class="switch" id="lockSwitch" aria-label="Lock with fingerprint or PIN">
+            </div>
+            <p class="form-message" id="remindMsg" role="status" aria-live="polite"></p>
+          </div>
+          <div id="remindWeb" style="margin-top:14px">
+            <p class="muted small">Phone reminders come with the PennyWise app. On the website, add your bills and repeating payments to your calendar and it reminds you the day before and on the day.</p>
+            <div style="margin-top:12px"><button type="button" class="btn btn-outline" id="calBtn"><i class="fas fa-calendar-plus" aria-hidden="true"></i>Add to my calendar</button></div>
+          </div>
         </section>
       </div>
 
@@ -186,7 +276,7 @@
           <p class="card-sub">Only you can see your records. <a href="privacy.html">Privacy notice</a></p>
           <div class="account-row">
             <button type="button" class="btn btn-outline" id="exportBtn"><i class="fas fa-download" aria-hidden="true"></i>Download my data</button>
-            <span class="muted small">A file with your profile, budget, spending, reviews, wishes, goals and bills.</span>
+            <span class="muted small">A file with your profile, budget, spending, payments, repeating payments, reviews, wishes, goals, bills and what you added to shared budgets.</span>
           </div>
           <div class="account-danger">
             <h4>Delete my account</h4>
@@ -216,5 +306,9 @@
     <script src="js/pw-craft.js"></script>
     <script src="js/pages/pf.js"></script>
     <script src="js/pages/pf-account.js"></script>
+    <script src="js/pw-logic.js"></script>
+    <script src="js/pages/pf-settings.js"></script>
+    <script src="js/pw-native.js"></script>
+    <script src="js/pw-everyday.js"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Android 11 and later only let an app see other apps it names here: PennyWise needs to find UPI apps. -->
     <queries>
@@ -39,6 +40,11 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- Long-press the app icon: Add spending, Pay with UPI, Spending (res/xml/shortcuts.xml). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+
         </activity>
 
         <provider
@@ -58,4 +64,8 @@
     <!-- Only to scan UPI QR codes on the Pay with UPI page, and only after the person taps Scan QR and allows it. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Reminders (bills, repeating payments, the evening check) are shown at about their time; they do not need
+         exact alarms, so the notifications plugin's request for them is left out. Notifications themselves are
+         asked for only when the person turns reminders on (Android 13 and later). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

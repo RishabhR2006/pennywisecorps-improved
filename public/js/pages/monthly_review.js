@@ -42,9 +42,9 @@ async function showMonth(month) {
 
 // Helper to format currency
 function formatINR(v) {
-    if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return '₹0';
+    if (typeof v !== 'number' || isNaN(v) || !isFinite(v)) return PW.money(0, 0);
     const whole = Math.abs(v - Math.round(v)) < 0.005;
-    return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
+    return PW.money(v, whole ? 0 : 2);
 }
 
 // Builds a local YYYY-MM-01 string without any UTC/timezone shifting.

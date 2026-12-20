@@ -8,14 +8,18 @@ What the app adds to the website:
 
 | | Android app | iPhone app | Website |
 |---|---|---|---|
-| Pay with UPI opens a UPI app with the payment filled in | Yes: Android shows the person's UPI apps to pick from | Yes: Google Pay, PhonePe, Paytm or "other UPI app" | Phones: yes (same as iPhone); computers: a QR code to scan |
+| Pay with UPI opens a UPI app with the payment filled in | Yes: PennyWise lists the person's UPI apps to pick from | Yes: Google Pay, PhonePe, Paytm or "other UPI app" | Phones: yes (same as iPhone); computers: a QR code to scan |
 | Learns by itself whether the payment went through | Yes, from the UPI app's answer (when the UPI app gives one; otherwise it asks) | No (iPhone apps do not get an answer back), so it asks | No, so it asks |
 | Save "Download my data" and the spending PDF | Into Downloads (Android 9 and older: share menu) | Share sheet (Save to Files, AirDrop, mail) | Normal download |
 | Share a bank SMS or UPI receipt to PennyWise to add it | Yes (Share > PennyWise) | No (paste it in "Add one I paid") | Paste it in "Add one I paid" |
 | Scan a UPI QR code | Yes | Yes | Yes |
+| Reminders (bill due, repeating payment, evening check) | Phone notifications, set on the phone | Phone notifications (not yet built or run on an iPhone) | A calendar file (.ics) |
+| App lock (fingerprint, face or phone PIN) | Yes, after a minute away; hidden from screenshots while on | Not yet | No |
+| Home-screen shortcuts (long-press the icon) | Add spending, Pay with UPI, Spending | No | No |
 
 PennyWise never sees a bank account, card or UPI PIN and cannot move money: the person's own UPI app does the
-payment. The app asks only for the camera (to scan UPI QR codes, after the person taps Scan QR). It does not read
+payment. The app asks only for the camera (to scan UPI QR codes, after the person taps Scan QR) and, once, for
+permission to show reminders (the person can say no). It does not read
 SMS, contacts or anything else, and it is excluded from phone backups (the log-in session stays on the phone).
 
 ## Folders
@@ -56,7 +60,13 @@ build below, where that is switched off.
 ## What has been tested
 
 * Android: the app's own code (Pay with UPI and the UPI app's answer, sharing a bank message in, saving files, the
-  screen strips, the back button) on an Android 16 emulator with a stand-in UPI app: `tests/README.md`, 25 checks.
+  screen strips, the back button, home-screen shortcuts, reminders, the app lock) on an Android 16 emulator with a
+  stand-in UPI app: `tests/README.md`, 43 checks.
+* Pay with UPI shows PennyWise's own "Pay with" list of the phone's UPI apps (it opens the app directly when there
+  is only one). Android's own share picker is not used for this: on the Android 16 emulator it restarted the
+  phone's system when a upi:// link was picked (a fault in Android's share-suggestion code, not in PennyWise).
+* Reminders use normal (not exact) alarms, so the app never sends people to the "Alarms & reminders" setting; a
+  reminder can arrive a few minutes late.
   Not yet on a real phone with real UPI apps: try one small payment (for example 1 rupee to yourself) first.
 * iPhone: the project is set up (icon, launch screen, camera wording, UPI app names, Save to Files) but has not
   been built or run, because that needs a Mac. Check it on an iPhone before publishing.

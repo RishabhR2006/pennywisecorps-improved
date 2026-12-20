@@ -20,6 +20,7 @@
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="css/app.css">
@@ -37,6 +38,10 @@
     .feature-plain { justify-content: flex-end; background: var(--accent-soft); border-color: var(--accent-line); }
     .feature-plain .pw-empty-icon { margin: 20px 20px auto; }
     [data-theme="light"] .feature-plain .feature-body p { color: var(--ink-2); }
+    .feature-more { background: var(--surface); border-color: var(--line); }
+    .feature-more .pw-empty-icon { transition: transform 250ms var(--ease); }
+    a.feature-more:hover .pw-empty-icon { transform: translateY(-3px) rotate(-4deg); }
+    @media (prefers-reduced-motion: reduce) { a.feature-more:hover .pw-empty-icon { transform: none; } }
     .about-text { margin-top: 10px; color: var(--ink-2); font-size: 15.5px; max-width: 52ch; }
     .about-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
     .about-cta h2 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
@@ -64,6 +69,10 @@
       <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
       <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
       <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
       <div class="nav-foot">
         <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
         <div class="nav-user">
@@ -120,7 +129,28 @@
             <img src="img/about-live-tracking.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="">
             <div class="feature-body">
               <h3>See the month at a glance</h3>
-              <p>The overview shows budget used, what is left, and a recap of each month.</p>
+              <p>The overview shows what is safe to spend today, how this week compares, what is coming up, and a recap of each month.</p>
+            </div>
+          </a>
+          <a class="card feature feature-plain feature-more" href="repeat.html">
+            <div class="pw-empty-icon"><i class="fas fa-repeat" aria-hidden="true"></i></div>
+            <div class="feature-body">
+              <h3>Repeating payments</h3>
+              <p>Rent, SIPs and subscriptions are added on their day, or PennyWise asks you first. Reminders come the day before.</p>
+            </div>
+          </a>
+          <a class="card feature feature-plain feature-more" href="import.html">
+            <div class="pw-empty-icon"><i class="fas fa-file-import" aria-hidden="true"></i></div>
+            <div class="feature-body">
+              <h3>Import a statement</h3>
+              <p>Add weeks of spending at once from your bank's Excel, CSV or PDF statement. It is read on your device.</p>
+            </div>
+          </a>
+          <a class="card feature feature-plain feature-more" href="shared.html">
+            <div class="pw-empty-icon"><i class="fas fa-people-roof" aria-hidden="true"></i></div>
+            <div class="feature-body">
+              <h3>Share a budget</h3>
+              <p>One budget for a flat or a trip. Everyone adds what they pay, and PennyWise shows how to even it out.</p>
             </div>
           </a>
             <div class="card feature feature-plain">
@@ -140,7 +170,7 @@
           </div>
           <div class="card">
             <h2 class="card-title">What comes next</h2>
-            <p class="about-text">Connecting bank accounts so spending is tracked on its own, smarter budget suggestions and investment guidance, and a mobile app with live notifications.</p>
+            <p class="about-text">The PennyWise app in the Play Store and the App Store, and budget suggestions built from your own spending.</p>
           </div>
         </section>
 
@@ -168,5 +198,7 @@
   <script src="vendor/supabase/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/pages/About.js"></script>
+  <script src="js/pw-native.js"></script>
+    <script src="js/pw-everyday.js"></script>
 </body>
 </html>

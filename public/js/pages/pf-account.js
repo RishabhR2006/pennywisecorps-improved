@@ -127,8 +127,8 @@
   });
 
   /* ------------------------------------------------------------ download my data */
-  var TABLES = ["budgets", "MonthlySummaries", "wishes", "aspirations", "bills", "payments", "category_rules"];
-  var ORDER = { category_rules: ["updated_at", "kind", "key"] };   // others: created_at, then id
+  var TABLES = ["budgets", "MonthlySummaries", "wishes", "aspirations", "bills", "payments", "category_rules", "repeats", "household_members", "shared_spends"];
+  var ORDER = { category_rules: ["updated_at", "kind", "key"], household_members: ["joined_at", "household_id"] };   // others: created_at, then id
   var PAGE = 1000;   // the database hands out at most 1000 rows at a time
   async function allRows(table) {
     var rows = [], from = 0, order = ORDER[table] || ["created_at", "id"];
@@ -142,8 +142,8 @@
       from += PAGE;
     }
   }
-  // Tables added after launch (payments, remembered categories) may not exist yet in an older database.
-  var LATER = { payments: true, category_rules: true };
+  // Tables added after launch (payments, remembered categories, repeating payments, shared budgets) may not exist yet in an older database.
+  var LATER = { payments: true, category_rules: true, repeats: true, household_members: true, shared_spends: true };
   function tableMissing(e) {
     return !!e && (e.code === "PGRST205" || e.code === "42P01" || /could not find the table|does not exist/i.test(e.message || ""));
   }
@@ -154,7 +154,7 @@
     try {
       var out = {
         exported_at: new Date().toISOString(),
-        about: "Everything PennyWise stores for this account. Amounts are in rupees.",
+        about: "Everything PennyWise stores for this account. Amounts are in the currency in profile.currency (rupees if it is not there). household_members and shared_spends are your own rows in shared budgets; shared_budgets lists the shared budgets you are in.",
         account: { id: currentUser.id, email: currentUser.email, created_at: currentUser.created_at, last_sign_in_at: currentUser.last_sign_in_at }
       };
       var prof = await supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
@@ -166,6 +166,8 @@
         if (r.error) throw r.error;
         out[TABLES[i]] = r.data || [];
       }
+      var houses = await supabase.rpc("pw_my_households");
+      out.shared_budgets = houses.error ? [] : houses.data || [];
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
       var name = "pennywise-data-" + (function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })(new Date()) + ".json"; // today's date where the person is, not in UTC
     } catch (err) {

@@ -41,8 +41,9 @@ function addCsp(html, name) {
 fs.rmSync(OUT, { recursive: true, force: true });
 copyDir(SITE, OUT);
 
-// Start page: open Pay with UPI when a bank SMS was shared into the app, otherwise the overview
-// (which sends people who are not logged in to the log-in page).
+// Start page: open Pay with UPI when a bank SMS was shared into the app, the page a home-screen shortcut asks for
+// (Add spending, Pay with UPI, Spending), otherwise the overview (which sends people who are not logged in to the
+// log-in page).
 fs.writeFileSync(path.join(OUT, "index.html"), addCsp(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,8 +74,16 @@ fs.writeFileSync(path.join(OUT, "js", "app-start.js"), `/* Phone app start page 
   };
   var cap = window.Capacitor;
   var upi = cap && cap.Plugins ? cap.Plugins.PennyWiseUpi : null;
-  if (!upi || typeof upi.hasSharedText !== "function") { go("dashboard.html"); return; }
-  upi.hasSharedText().then(function (r) { go(r && r.has ? "pay.html" : "dashboard.html"); }, function () { go("dashboard.html"); });
+  var app = cap && cap.Plugins ? cap.Plugins.PennyWiseApp : null;
+  var PAGES = { quick: "dashboard.html#quick", pay: "pay.html", spending: "BudgetTrack.html" };
+  var shortcut = app && typeof app.takeLaunchAction === "function"
+    ? app.takeLaunchAction().then(function (r) { return (r && PAGES[r.action]) || ""; }, function () { return ""; })
+    : Promise.resolve("");
+  shortcut.then(function (page) {
+    if (page) { go(page); return; }
+    if (!upi || typeof upi.hasSharedText !== "function") { go("dashboard.html"); return; }
+    upi.hasSharedText().then(function (r) { go(r && r.has ? "pay.html" : "dashboard.html"); }, function () { go("dashboard.html"); });
+  });
 })();
 `);
 

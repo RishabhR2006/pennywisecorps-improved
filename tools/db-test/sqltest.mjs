@@ -1,4 +1,4 @@
-// Runs supabase/schema.sql (which ends with the 20 Dec migration) on PGlite with Supabase-like roles and auth.uid(),
+// Runs supabase/schema.sql (which ends with both 20 Dec updates) on PGlite with Supabase-like roles and auth.uid(),
 // runs the migration a second time (it must be safe to repeat), then checks every behaviour.
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const schema = fs.readFileSync(repo + "/supabase/schema.sql", "utf8").replace("create extension if not exists pgcrypto;", "");
 const migration = fs.readFileSync(repo + "/supabase/migrations/2026-12-20-upi-payments.sql", "utf8");
+const everyday = fs.readFileSync(repo + "/supabase/migrations/2026-12-20-everyday.sql", "utf8");
 
 const db = new PGlite();
 let failures = 0, passes = 0;
@@ -41,7 +42,8 @@ await db.exec(`
 `);
 await db.exec(schema);
 await db.exec(migration);           // second time: must be harmless
-console.log("schema + migration (twice) ran");
+await db.exec(everyday);            // the later update again, so the newest functions are the ones tested
+console.log("schema + migrations (again, in date order) ran");
 
 const U1 = "11111111-1111-1111-1111-111111111111", U2 = "22222222-2222-2222-2222-222222222222";
 await q(`insert into auth.users (id, raw_user_meta_data) values ($1, '{"username":"one"}'), ($2, '{"username":"two"}')`, [U1, U2]);

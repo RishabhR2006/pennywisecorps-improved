@@ -66,7 +66,7 @@ function updateRemainingText() {
   document.getElementById("plannedStat").textContent = money(planned);
   document.getElementById("salaryNotice").hidden = !salaryMissing;
   document.getElementById("remainingLabel").textContent = remainingBudget < 0 ? "Planned over salary by" : "Left to plan";
-  el.textContent = salaryMissing ? "₹0" : money(Math.abs(remainingBudget));
+  el.textContent = salaryMissing ? money(0) : money(Math.abs(remainingBudget));
   el.closest('.stat').classList.toggle('is-over', remainingBudget < 0);
 }
 

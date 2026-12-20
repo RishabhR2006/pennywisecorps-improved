@@ -6,14 +6,23 @@
     "allowMixedContent": false,
     "captureInput": false,
     "webContentsDebuggingEnabled": false,
-    "includePlugins": []
+    "includePlugins": [
+      "@capacitor/local-notifications"
+    ]
   },
   "ios": {
     "contentInset": "automatic",
     "limitsNavigationsToAppBoundDomains": false,
     "includePlugins": [
       "@capacitor/filesystem",
-      "@capacitor/share"
+      "@capacitor/share",
+      "@capacitor/local-notifications"
     ]
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_pennywise",
+      "iconColor": "#FF3366"
+    }
   }
 }

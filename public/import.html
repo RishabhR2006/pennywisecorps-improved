@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import a bank statement | PennyWise</title>
+  <meta name="description" content="Add spending from your bank or card statement (CSV, Excel or PDF), read on your own device and sorted into your categories.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Import a bank statement | PennyWise">
+  <meta property="og:description" content="Add spending from your bank or card statement (CSV, Excel or PDF), read on your own device and sorted into your categories.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/import">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
+  <script src="js/pw-intro.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Records</p>
+          <h1>Import a bank statement</h1>
+          <p class="lede">Add weeks of spending at once from your bank or card statement. PennyWise reads it, sorts each line into a category and skips anything already added.</p>
+        </div>
+      </header>
+
+      <p class="notice is-warn enter" id="dbNotice" hidden><i class="fas fa-database" aria-hidden="true"></i><span>Importing needs the latest PennyWise database update. Nothing is lost; this page starts working once it is in place.</span></p>
+
+      <ol class="import-steps enter" aria-label="Steps">
+        <li class="is-on" id="step1" aria-current="step"><span>1</span>Choose the file</li>
+        <li id="step2"><span>2</span>Check the lines</li>
+        <li id="step3"><span>3</span>Done</li>
+      </ol>
+
+      <section class="card enter" id="pickCard" aria-labelledby="pickTitle">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="pickTitle">Your statement</h2>
+            <p class="card-sub">Download it from net banking or your bank's app. Excel or CSV works best; PDF works too.</p>
+          </div>
+          <span class="privacy-pill"><i class="fas fa-lock" aria-hidden="true"></i>Read on this device, never uploaded</span>
+        </div>
+        <label class="drop-zone" id="dropZone" for="fileInput">
+          <input type="file" id="fileInput" accept=".csv,.txt,.tsv,.xls,.xlsx,.pdf,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          <span class="drop-icon" aria-hidden="true"><i class="fas fa-file-import"></i></span>
+          <span class="drop-title" id="dropTitle">Drop the file here, or tap to choose it</span>
+          <span class="drop-sub" id="dropSub">SBI, HDFC, ICICI, Axis, Kotak and most other banks and cards. One statement at a time, up to 10 MB.</span>
+          <span class="file-types" aria-hidden="true"><span class="tag"><i class="fas fa-file-csv"></i>CSV</span><span class="tag"><i class="fas fa-file-excel"></i>Excel</span><span class="tag"><i class="fas fa-file-pdf"></i>PDF</span></span>
+        </label>
+        <form class="form-grid" id="pdfPassForm" hidden novalidate style="margin-top:16px">
+          <p class="notice is-accent" style="margin:0"><i class="fas fa-key" aria-hidden="true"></i><span>This PDF is locked. Banks often use part of your name and date of birth, or your customer ID. The password is used only on this device to open the file.</span></p>
+          <div class="pw-field">
+            <label for="pdfPass">PDF password</label>
+            <div class="quick-row"><input type="password" id="pdfPass" autocomplete="off" required><button type="submit" class="btn btn-primary" id="pdfPassBtn">Open</button></div>
+            <span class="pw-error-text" id="pdfPass-error"></span>
+          </div>
+        </form>
+        <p class="form-message" id="pickMsg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card enter" id="reviewCard" hidden aria-labelledby="reviewTitle">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="reviewTitle">Check the lines</h2>
+            <p class="card-sub" id="reviewSub"></p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="startOver"><i class="fas fa-rotate-left" aria-hidden="true"></i>Another file</button>
+        </div>
+        <div class="import-summary" id="importSummary"></div>
+        <div class="pw-table-wrap">
+          <table class="data import-table">
+            <caption class="sr-only">Lines found in the statement</caption>
+            <thead><tr><th scope="col"><input type="checkbox" id="allBox" aria-label="Include every line"></th><th scope="col">Date</th><th scope="col">What it was</th><th scope="col">Category</th><th scope="col" style="text-align:right">Amount</th></tr></thead>
+            <tbody id="lineRows"></tbody>
+          </table>
+        </div>
+        <div class="import-bar" id="importBar">
+          <p id="importCount"></p>
+          <button type="button" class="btn btn-primary" id="importBtn" data-magnetic><i class="fas fa-file-import" aria-hidden="true"></i>Import</button>
+        </div>
+      </section>
+
+      <section class="card enter" id="doneCard" hidden aria-labelledby="doneTitle">
+        <div class="pw-empty">
+          <span class="pw-empty-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+          <h3 id="doneTitle">Imported</h3>
+          <p id="doneText"></p>
+          <div class="page-tools" style="justify-content:center;margin-top:18px">
+            <a class="btn btn-primary" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>See your spending</a>
+            <button type="button" class="btn btn-outline" id="doneAgain"><i class="fas fa-file-import" aria-hidden="true"></i>Import another</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section enter" aria-labelledby="howTitle">
+        <div class="section-head"><h2 id="howTitle">How it works</h2></div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-lock"></i></span>
+            <h3>Read on your device</h3>
+            <p class="card-sub">The file is opened in this browser and never sent anywhere. Only the lines you choose are saved, like any other spending.</p>
+          </div>
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-wand-magic-sparkles"></i></span>
+            <h3>Sorted for you</h3>
+            <p class="card-sub">Each line's note and payee are matched to your categories, the same way as Pay with UPI. Change any you disagree with; PennyWise learns from it.</p>
+          </div>
+          <div class="card">
+            <span class="how-icon" aria-hidden="true"><i class="fas fa-clone"></i></span>
+            <h3>Never twice</h3>
+            <p class="card-sub">Importing the same statement again adds nothing new, and lines that match what you already added are left out. Earlier months go to history only.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/supabase/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
+  <script src="js/pw-logic.js"></script>
+  <script src="js/pw-remark.js"></script>
+  <script src="js/pw-remark-model.js"></script>
+  <script src="js/pw-pay.js"></script>
+  <script src="js/pages/import.js"></script>
+  <script src="js/pw-native.js"></script>
+  <script src="js/pw-everyday.js"></script>
+</body>
+</html>

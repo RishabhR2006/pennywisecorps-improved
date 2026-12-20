@@ -15,7 +15,7 @@ const rowLoader = document.getElementById('rowLoader');
 
 function formatINR(v){ const n = Number(v) || 0; return PW.formatINR(n, Math.abs(n - Math.round(n)) < 0.005 ? 0 : 2); }
 
-function insertRow({ id, name, total_cost, timeline_months, monthly_savings }) {
+function insertRow({ id, name, total_cost, timeline_months, monthly_savings, saved }) {
   const row = tbody.insertRow();
   row.dataset.id = id;
   row.dataset.price = total_cost;
@@ -23,7 +23,7 @@ function insertRow({ id, name, total_cost, timeline_months, monthly_savings }) {
   row.dataset.monthly = monthly_savings;
 
   row.innerHTML = `
-    <td class="item-name">${PW.escapeHtml(name)}</td>
+    <td class="item-name">${PW.escapeHtml(name)}${Number(saved) > 0 ? `<span class="saved-line"><i class="fas fa-piggy-bank" aria-hidden="true"></i>${formatINR(saved)} saved from leftover money${Number(total_cost) > 0 ? ' (' + Math.min(100, Math.round(Number(saved) / Number(total_cost) * 100)) + '%)' : ''}</span>` : ''}</td>
     <td class="num editable-cost">${formatINR(total_cost)}</td>
     <td class="num editable-timeline">${timeline_months}</td>
     <td class="num monthly-savings editable-savings">${formatINR(monthly_savings)}</td>
@@ -98,7 +98,7 @@ async function loadWishes() {
 
   const { data, error } = await supabase
     .from('wishes')
-    .select('id, name, total_cost, timeline_months, monthly_savings')
+    .select('*')
     .eq('user_id', user.id)
     .order('created_at', { ascending: true });
 

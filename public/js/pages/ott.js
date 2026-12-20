@@ -147,6 +147,7 @@ function displayMediaCards(services) {
             </div>
             <div class="media-plan pw-field">${planHtml}</div>
             <div class="media-btn-container">
+                <a class="btn btn-outline btn-sm media-btn repeat-btn" href="repeat.html" hidden><i class="fas fa-repeat" aria-hidden="true"></i> Repeat monthly</a>
                 ${linkUrl
                   ? `<a href="${PW.escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm media-btn">
                         See all plans <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
@@ -167,6 +168,17 @@ function displayMediaCards(services) {
         }
 
         const select = card.querySelector('.media-plan-select');
+        // With a plan picked: "Repeat monthly" makes it a repeating payment (prices here are Indian rupees, so only in INR).
+        const repeatBtn = card.querySelector('.repeat-btn');
+        function updateRepeat() {
+            const plan = select ? plans.filter(function (p) { return p.name === select.value; })[0] : null;
+            const show = !!(plan && Number(plan.price) > 0 && PW.currency() === 'INR');
+            repeatBtn.hidden = !show;
+            if (show) {
+                repeatBtn.href = 'repeat.html?' + new URLSearchParams({ name: (service.name + ' ' + plan.name).slice(0, 60), amount: String(plan.price), day: String(new Date().getDate()), source: 'ott' }).toString() + '#add';
+                repeatBtn.setAttribute('aria-label', 'Make ' + service.name + ' ' + plan.name + ' a repeating payment');
+            }
+        }
         if (select) {
             select.addEventListener('change', function () {
                 const current = loadPicks();
@@ -174,8 +186,10 @@ function displayMediaCards(services) {
                 savePicks(current);
                 card.classList.toggle('is-picked', !!select.value);
                 updateTotal();
+                updateRepeat();
             });
         }
+        updateRepeat();
         mediaGrid.appendChild(card);
     });
 

@@ -48,7 +48,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       ctx.fillStyle = T.c('#f7f2ee');
       ctx.font = "500 24px 'Geist', sans-serif";
-      ctx.fillText(opts.currencyPrefix + Number(value).toLocaleString('en-IN'), x, y - 8);
+      ctx.fillText(PW.money(value, 0), x, y - 8);
 
       ctx.fillStyle = T.c('#9a918e');
       ctx.font = "400 12.5px 'Geist', sans-serif";
@@ -57,12 +57,14 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
     }
   };
 
-  // ₹950 / ₹12.4k / ₹1.2L: short enough to sit above narrow bars.
+  // ₹950 / ₹12.4k / ₹1.2L (rupees) or $950 / $12.4k / $1.2M: short enough to sit above narrow bars.
   function compactINR(v) {
     const n = Number(v) || 0;
-    if (Math.abs(n) >= 100000) return '₹' + (n / 100000).toFixed(n % 100000 === 0 ? 0 : 1) + 'L';
-    if (Math.abs(n) >= 1000) return '₹' + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'k';
-    return '₹' + Math.round(n);
+    const sym = PW.moneySymbol();
+    if (PW.currency() === 'INR' && Math.abs(n) >= 100000) return sym + (n / 100000).toFixed(n % 100000 === 0 ? 0 : 1) + 'L';
+    if (PW.currency() !== 'INR' && Math.abs(n) >= 1000000) return sym + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+    if (Math.abs(n) >= 1000) return sym + (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'k';
+    return sym + Math.round(n);
   }
 
   // Draws value labels on top of bars for quick scanning.
@@ -289,7 +291,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                   },
                   doughnutCenterText: {
                       value: totalSalary,
-                      currencyPrefix: '₹',
+                      currencyPrefix: '',
                       label: 'monthly salary'
                   }
               }
@@ -382,7 +384,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
                       callbacks: {
                           label: function(context) {
                               const label = context.dataset.label || '';
-                              return `${label}: ₹${Number(context.raw || 0).toLocaleString('en-IN')}`;
+                              return `${label}: ${PW.money(context.raw || 0, 0)}`;
                           }
                       }
                   },

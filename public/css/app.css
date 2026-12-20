@@ -53,8 +53,8 @@
   --danger-border: rgba(255, 138, 133, 0.35);
   --danger-border-hover: rgba(255, 138, 133, 0.6);
   --accent-hi: #ff6f93;           /* the pink stat card's gradient */
-  --accent-lo: #e02a59;
-  --on-accent-soft: rgba(11, 10, 12, 0.72);
+  --accent-lo: #ee3364;            /* light enough for the small labels to stay at 4.5:1 */
+  --on-accent-soft: rgba(11, 10, 12, 0.9);
 
   /* colours that differ between dark and light mode (light values: the [data-theme="light"] block at the end) */
   --tint: 255, 255, 255;          /* hover washes and quiet fills, used as rgba(var(--tint), alpha) */
@@ -678,13 +678,14 @@ input:-webkit-autofill:focus {
   -webkit-box-shadow: inset 0 0 0 1000px var(--field), 0 0 0 4px var(--danger-soft); box-shadow: inset 0 0 0 1000px var(--field), 0 0 0 4px var(--danger-soft);
 }
 
-/* Money input with a ₹ prefix */
+/* Money input with the currency symbol in front (pw-ui.js sets --money-sym from Profile > Currency) */
 .money { position: relative; }
 .money::before {
-  content: "₹"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-  color: var(--accent-text); pointer-events: none; font-size: 15px;
+  content: var(--money-sym, "₹"); position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--accent-text); pointer-events: none; font-size: 15px; white-space: nowrap;
 }
 .money input { padding-left: 30px; }
+.money-wide .money input { padding-left: 52px; }
 
 /* Password field */
 .pw-password { position: relative; }
@@ -1070,7 +1071,8 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
 .auth-switch { margin-top: 24px; font-size: 14px; color: var(--muted); }
 .auth-switch .link { color: var(--accent-text); }
 .auth-note { font-size: 12.5px; color: var(--auth-note); }
-.auth-note .link { display: inline-flex; align-items: center; min-height: 44px; }   /* a comfortable tap target on phones */
+/* a comfortable 44px tap target on phones, with the underline still right under the words */
+.auth-note .link { display: inline-block; padding: 13px 0; margin: -13px 0; background-origin: content-box; }
 /* The still picture is a background, so phones (where the panel is hidden) never download it */
 .auth-media {
   display: none; position: relative; margin: 12px; border-radius: 26px; overflow: hidden; isolation: isolate;
@@ -1252,9 +1254,9 @@ html.pw-intro-hide-brand .brand img { visibility: hidden; }
   --accent-soft: rgba(208, 36, 94, 0.1);
   --accent-line: rgba(208, 36, 94, 0.38);
   --accent-glow: rgba(208, 36, 94, 0.3);
-  --accent-hi: #e04f80;
+  --accent-hi: #cc2d65;            /* dark enough for the small white labels to stay at 4.5:1 */
   --accent-lo: #b3134b;
-  --on-accent-soft: rgba(255, 255, 255, 0.86);
+  --on-accent-soft: rgba(255, 255, 255, 0.95);
 
   --gold: #e0a400;
   --gold-text: #7f5a00;
@@ -1362,3 +1364,43 @@ button.nav-link.theme-toggle { width: 100%; border: 0; background: none; font: i
   background-color: #ece9ef; vertical-align: middle; }
 .pdf-note { margin: 8px 0 0; color: #5f5b66; font-size: 12px; }
 .pdf-foot { margin: 26px 0 0; color: #8a8591; font-size: 11px; }
+
+/* ==========================================================================
+   One-line quick add at the top of the + menu (pw-everyday.js)
+   ========================================================================== */
+.pop-menu .quick-slot:empty { display: none; }
+.pop-menu .quick-slot { padding: 6px 6px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.quick-add { display: grid; gap: 8px; width: min(340px, calc(100vw - 48px)); }
+.quick-label { font: 600 10.5px/1 var(--font); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); padding: 4px 4px 0; }
+.quick-row { display: flex; gap: 8px; }
+.quick-row input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; }
+.quick-row .btn { min-height: 44px; flex-shrink: 0; }
+.quick-guess { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 30px; padding: 0 4px; font-size: 13px; color: var(--muted); }
+.quick-amt { transition: color var(--dur-fast); }
+.quick-amt.is-set { font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); animation: quick-pop var(--dur) var(--ease-spring); }
+@keyframes quick-pop { from { transform: scale(0.92); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+.quick-cat { width: auto; max-width: 180px; min-height: 32px; padding: 4px 30px 4px 10px; font-size: 13px; border-radius: var(--radius-full); background-position: right 10px center; }
+.quick-cat.is-unsure { border-color: var(--gold-line); }
+.quick-msg { min-height: 0; padding: 0 4px; font-size: 12.5px; line-height: 1.4; }
+.quick-msg:empty { display: none; }
+.quick-msg.is-good { color: var(--green-text); }
+.quick-msg.is-bad { color: var(--danger-text); }
+/* entries made offline and not sent yet: a small count on the + button */
+.quick-btn, .quick-bar { position: relative; }
+.quick-btn.has-queue::after, .quick-bar.has-queue::after {
+  content: attr(data-queue); position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center; border-radius: 999px; background: var(--gold); color: #1a1405;
+  font: 700 11px/1 var(--font); box-shadow: 0 0 0 2px var(--bg); animation: quick-pop var(--dur) var(--ease-spring);
+}
+
+/* Wishes and goals: money saved toward them from leftover money (Profile > Money left at the end of the month) */
+.saved-line { display: flex; align-items: center; gap: 6px; width: fit-content; margin-top: 4px; font-size: 12.5px; font-weight: 400; color: var(--green-text); }
+.saved-line i { font-size: 11px; }
+.segmented input:disabled + label { opacity: 0.45; cursor: not-allowed; }
+.segmented input:disabled + label:active { transform: none; }
+/* Groups of options (radio cards, segmented choices) have no box of their own */
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+/* A button beside a card's title keeps its full width; the title wraps instead */
+.card-head > .btn, .card-head > a.btn, .card-head > button { flex-shrink: 0; }
+.card-head > div:first-child { min-width: 0; }
