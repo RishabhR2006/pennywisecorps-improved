@@ -171,7 +171,7 @@ if (window.flatpickr) {
   const dobInput = document.getElementById('dob');
   dobInput.removeAttribute('readonly');
   dobInput.type = 'date';
-  dobInput.max = new Date().toISOString().slice(0, 10);
+  dobInput.max = (function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })(new Date()); // today's date where the person is, not in UTC
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -47,8 +47,13 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
     budgetContent.innerHTML = `
       <div class="form-grid">
         <div class="pw-field">
+          <label for="spendRemark">What was it for? <span class="muted">(optional)</span></label>
+          <input type="text" id="spendRemark" maxlength="50" autocomplete="off" placeholder="rent, eggs, petrol...">
+        </div>
+        <div class="pw-field">
           <label for="categoryDropdown">Category</label>
           <select id="categoryDropdown"></select>
+          <p class="cat-why" id="spendWhy" aria-live="polite"></p>
         </div>
         <div class="pw-field">
           <label for="spendingInput">Amount spent</label>
@@ -60,6 +65,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
         </div>
         <button class="btn btn-primary btn-block" type="button" id="addSpendingBtn"><i class="fas fa-plus" aria-hidden="true"></i>Add spending</button>
       </div>
+      <p class="track-paylink"><a class="link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i> Pay with UPI and file it here by itself</a></p>
       <div id="remaining-budget" class="remaining">
         <span id="remainingLabel">Remaining budget</span>
         <span id="remainingAmount" class="num">${PW.formatINR(remaining, 0)}</span>
@@ -69,6 +75,13 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
     document.getElementById("chartSection").style.display = "block";
 
     document.getElementById("addSpendingBtn").addEventListener("click", () => { addSpending(); });
+    const remarkInput = document.getElementById("spendRemark");
+    let remarkTimer = null;
+    remarkInput.addEventListener("input", () => { if (!remarkInput.value.trim()) pickedByHand = false; clearTimeout(remarkTimer); remarkTimer = setTimeout(guessCategory, 120); spendRef = null; });
+    remarkInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("spendingInput").focus(); } });
+    document.getElementById("categoryDropdown").addEventListener("change", () => { pickedByHand = true; spendRef = null; showWhy(); });
+    document.getElementById("spendingInput").addEventListener("input", () => { spendRef = null; });
+    pickedByHand = false; lastGuess = null;
   document.getElementById("spendingInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); addSpending(); }
     });
@@ -118,6 +131,9 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
           window.location.href = "detail.html";
       });
 
+      // Categories the person chose for remarks before (shared with the Pay with UPI page)
+      PWPay.loadRules(supabase).then(r => { rules = r; });
+
       await loadBudgets();
 
       setTimeout(checkOverBudget, 1000); // Check for alerts after load
@@ -156,7 +172,47 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       renderEditList();
   }
 
-  // 3. Add Spending (Update 'spent' column in Supabase)
+  // --- Remark -> category (same matching as the Pay with UPI page; runs on this device) ---
+  let rules = { remark: {}, payee: {} };
+  let pickedByHand = false;
+  let lastGuess = null;
+  let spendRef = null;   // kept until a save succeeds, so pressing Add twice or retrying never adds it twice
+
+  function spendCategories() {
+    return budgetData.map(b => b.category).filter(c => String(c).toLowerCase() !== 'income');
+  }
+
+  function guessCategory() {
+    const input = document.getElementById("spendRemark");
+    if (!input || !window.PWRemark) return;
+    lastGuess = PWRemark.resolve(input.value, { categories: spendCategories(), rules, model: window.PW_REMARK_MODEL || null });
+    if (!pickedByHand && lastGuess.category) {
+      const b = budgetData.find(x => x.category === lastGuess.category);
+      if (b) document.getElementById("categoryDropdown").value = b.id;
+    }
+    showWhy();
+  }
+
+  function showWhy() {
+    const out = document.getElementById("spendWhy");
+    const input = document.getElementById("spendRemark");
+    if (!out || !input) return;
+    const chosen = budgetData.find(b => b.id === document.getElementById("categoryDropdown").value);
+    const r = lastGuess;
+    let cls = "", icon = "", text = "";
+    if (!input.value.trim()) { out.className = "cat-why"; out.innerHTML = ""; return; }
+    if (pickedByHand && chosen) { icon = "fa-hand-pointer"; text = "You chose " + chosen.category + ". PennyWise will remember it."; }
+    else if (r && r.category && chosen && chosen.category === r.category) {
+      if (r.source === "remembered") { cls = "is-sure"; icon = "fa-bookmark"; text = "You filed this under " + r.category + " before."; }
+      else if (r.source === "name") { cls = "is-sure"; icon = "fa-check"; text = "Matches your " + r.category + " category."; }
+      else if (r.sure) { cls = "is-sure"; icon = "fa-wand-magic-sparkles"; text = "Looks like " + (r.kind && r.kind.label ? r.kind.label.toLowerCase() : r.category) + "."; }
+      else { cls = "is-guess"; icon = "fa-circle-question"; text = "Best guess: " + r.category + ". Change it if that is wrong."; }
+    } else { icon = "fa-circle-info"; text = "Not sure where this goes. Pick the category and PennyWise will remember."; }
+    out.className = "cat-why" + (cls ? " " + cls : "");
+    out.innerHTML = '<i class="fas ' + icon + '" aria-hidden="true"></i><span>' + PW.escapeHtml(text) + "</span>";
+  }
+
+  // 3. Add Spending: adds to the category and keeps it in this month's payment list, in one step on the server
   async function addSpending() {
       const selectedBudgetId = document.getElementById("categoryDropdown").value;
       const spendingInput = document.getElementById("spendingInput");
@@ -177,17 +233,27 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
           return;
       }
 
-      const newSpent = budgetItem.spent + amt;
-
-      // Update Supabase
-      const { error } = await supabase
-          .from('budgets')
-          .update({ spent: newSpent })
-          .eq('id', selectedBudgetId);
-
-      if (error) {
-          showAlert("Error adding spending: " + error.message, "error");
+      const remarkEl = document.getElementById("spendRemark");
+      const remark = remarkEl ? remarkEl.value.trim().slice(0, 140) : "";
+      const btn = document.getElementById("addSpendingBtn");
+      if (btn && btn.classList.contains("is-loading")) return;
+      if (!spendRef) spendRef = PWPay.newRef();
+      PW.setLoading(btn, true);
+      try {
+          await PWPay.record(supabase, { ref: spendRef, budgetId: selectedBudgetId, amount: Math.round(amt * 100) / 100, remark, method: 'manual' });
+      } catch (error) {
+          PW.setLoading(btn, false);
+          showAlert("Could not add that spending: " + (error && error.message ? error.message : "please try again."), "error");
           return;
+      }
+      PW.setLoading(btn, false);
+      spendRef = null;
+
+      // Remember the category for this remark when the person chose or confirmed it.
+      const key = window.PWRemark ? PWRemark.key(remark) : "";
+      if (key && (pickedByHand || !(lastGuess && lastGuess.sure)) && !(lastGuess && lastGuess.source === "remembered" && !pickedByHand)) {
+          rules.remark[key] = budgetItem.category;
+          PWPay.saveRule(supabase, "remark", key, budgetItem.category);
       }
 
       // Update local state and UI
@@ -476,24 +542,144 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
   }
 
   // --- Utility Functions ---
-  function downloadPDF() {
-    const element = document.getElementById("report");
-    const stamp = new Date().toISOString().slice(0, 10);
+  // Export PDF: a clean, printable summary built from the numbers (not a snapshot of the screen, which has open
+  // panels, animations and dark colours that do not print well). Category names and remarks are set as text.
+  function pdfEl(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function pdfRow(cells) {
+    const tr = document.createElement("tr");
+    cells.forEach((c) => tr.appendChild(c));
+    return tr;
+  }
+  async function monthPayments(limit) {
+    try {
+      const now = new Date();
+      const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+      const res = await supabase.from("payments")
+        .select("paid_at, amount, category, remark, payee_name, payee_vpa")
+        .eq("user_id", userId).gte("paid_at", start)
+        .order("paid_at", { ascending: false }).limit(limit + 1);
+      return res.error ? [] : (res.data || []);
+    } catch (e) {
+      return [];   // older database without the payments list: the summary still has every category
+    }
+  }
+  async function buildPdfSheet() {
+    const now = new Date();
+    const money = (n) => PW.formatINR(n, 0);
+    const sheet = pdfEl("div", "pdf-sheet");
+    sheet.appendChild(pdfEl("p", "pdf-brand", "PennyWise"));
+    sheet.appendChild(pdfEl("h1", null, "Budget summary"));
+    sheet.appendChild(pdfEl("p", "pdf-sub", now.toLocaleDateString("en-IN", { month: "long", year: "numeric" })
+      + " \u00b7 made on " + now.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })));
+
+    const left = totalBudgeted - totalSpent;
+    const totals = pdfEl("div", "pdf-totals");
+    [["Budgeted", money(totalBudgeted), false], ["Spent", money(totalSpent), false],
+     [left < 0 ? "Over budget by" : "Left to spend", money(Math.abs(left)), left < 0]].forEach(([label, value, over]) => {
+      const box = pdfEl("div", "pdf-total" + (over ? " is-over" : ""));
+      box.appendChild(pdfEl("span", null, label));
+      box.appendChild(pdfEl("strong", null, value));
+      totals.appendChild(box);
+    });
+    sheet.appendChild(totals);
+
+    sheet.appendChild(pdfEl("h2", null, "Categories"));
+    const table = pdfEl("table", "pdf-table");
+    const head = pdfEl("thead");
+    head.appendChild(pdfRow([pdfEl("th", null, "Category"), pdfEl("th", "num", "Budget"), pdfEl("th", "num", "Spent"),
+      pdfEl("th", "num", "Left"), pdfEl("th", null, "Used")]));
+    table.appendChild(head);
+    const body = pdfEl("tbody");
+    budgetData.forEach((b) => {
+      const pct = b.amount > 0 ? Math.round((b.spent / b.amount) * 100) : (b.spent > 0 ? 100 : 0);
+      const over = b.spent > b.amount;
+      const used = pdfEl("td");
+      const bar = pdfEl("span", "pdf-bar");
+      const filled = Math.max(0, Math.min(100, pct)), tone = over ? "#b42318" : "#e11d48";
+      bar.style.backgroundImage = "linear-gradient(90deg, " + tone + " 0%, " + tone + " " + filled + "%, transparent " + filled + "%)";
+      used.appendChild(bar);
+      used.appendChild(pdfEl("span", over ? "over" : "muted", b.amount > 0 ? pct + "%" : "no budget"));
+      const leftCell = pdfEl("td", "num" + (over ? " over" : ""), over ? "\u2212" + money(b.spent - b.amount) : money(b.amount - b.spent));
+      body.appendChild(pdfRow([pdfEl("td", null, b.category), pdfEl("td", "num", money(b.amount)), pdfEl("td", "num", money(b.spent)), leftCell, used]));
+    });
+    table.appendChild(body);
+    sheet.appendChild(table);
+
+    const LIMIT = 60;
+    const pays = await monthPayments(LIMIT);
+    if (pays.length) {
+      sheet.appendChild(pdfEl("h2", null, "Payments this month"));
+      const pt = pdfEl("table", "pdf-table");
+      const ph = pdfEl("thead");
+      ph.appendChild(pdfRow([pdfEl("th", null, "Date"), pdfEl("th", null, "Paid to"), pdfEl("th", null, "For"),
+        pdfEl("th", null, "Category"), pdfEl("th", "num", "Amount")]));
+      pt.appendChild(ph);
+      const pb = pdfEl("tbody");
+      pays.slice(0, LIMIT).forEach((p) => {
+        const when = new Date(p.paid_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        pb.appendChild(pdfRow([pdfEl("td", "muted", when), pdfEl("td", null, p.payee_name || p.payee_vpa || "\u2014"),
+          pdfEl("td", null, p.remark || "\u2014"), pdfEl("td", null, p.category || "\u2014"), pdfEl("td", "num", money(Number(p.amount) || 0))]));
+      });
+      pt.appendChild(pb);
+      sheet.appendChild(pt);
+      if (pays.length > LIMIT) sheet.appendChild(pdfEl("p", "pdf-note", "Showing the latest " + LIMIT + " payments. Pay with UPI lists them all."));
+    }
+    sheet.appendChild(pdfEl("p", "pdf-foot", "Amounts in Indian rupees. Made with PennyWise, pennywisecorps.pages.dev"));
+    return sheet;
+  }
+
+  let pdfBusy = false;
+  async function downloadPDF() {
+    if (pdfBusy) return;
+    if (!budgetData.length) { showAlert("Add a budget first, then export it.", "info"); return; }
+    pdfBusy = true;
+    const stamp = (function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })(new Date()); // today's date where the person is, not in UTC
     const opt = {
       margin: 10,
       filename: `pennywise-budget-summary-${stamp}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, backgroundColor: PWT.c('#0b0a0c') },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pdf-totals'] }
     };
-
     showAlert("Making your PDF...", "info");
-
-    html2pdf().set(opt).from(element).save().then(() => {
-      showAlert("PDF downloaded.", "success");
-    }).catch(() => {
-      showAlert("Could not generate the PDF. Please try again.", "error");
-    });
+    const cap = window.Capacitor;
+    const inApp = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+    const holder = pdfEl("div", "pdf-holder");
+    holder.setAttribute("aria-hidden", "true");
+    let pdf = null;
+    try {
+      const sheet = await buildPdfSheet();
+      holder.appendChild(sheet);
+      document.body.appendChild(holder);
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const worker = html2pdf().set(opt).from(sheet);
+      if (!inApp) {
+        await worker.save();
+        showAlert("PDF downloaded.", "success");
+      } else {
+        pdf = await worker.outputPdf("blob");
+      }
+    } catch (e) {
+      showAlert("Could not make the PDF. Please try again.", "error");
+    } finally {
+      holder.remove();
+      pdfBusy = false;
+    }
+    if (!pdf) return;
+    // Inside the phone app the web view cannot download: hand the PDF to the app to save.
+    const file = pdf.type === "application/pdf" ? pdf : new Blob([pdf], { type: "application/pdf" });
+    try {
+      const saved = await PW.saveFile(file, opt.filename);
+      if (saved.how === "downloads") showAlert("PDF saved to your phone's Downloads folder.", "success");
+    } catch (err) {
+      if (!err || !err.cancelled) showAlert(err && err.message ? err.message : "Could not save the PDF. Please try again.", "error");
+    }
   }
 
   // Toast-based notification system (replaces blocking alert dialogs).

@@ -227,7 +227,7 @@ strong, b { font-weight: 600; }
   position: relative;
   flex-direction: column;
   gap: 2px;
-  background: linear-gradient(180deg, rgba(255, 51, 102, 0.05), transparent 260px), var(--bg-side);
+  background: linear-gradient(180deg, rgba(255, 51, 102, 0.05), transparent 260px) var(--bg-side);
   padding: 22px 14px 18px;
 }
 .app-nav > .brand { padding: 0 8px 18px; }
@@ -396,7 +396,7 @@ kbd, .kbd {
    ========================================================================== */
 .card {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0) 120px), var(--surface);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0) 120px) var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -28px rgba(var(--shadow-rgb), calc(0.9 * var(--shadow-k)));
@@ -420,7 +420,7 @@ a.card:active, .card-link:active { transform: translateY(-1px) scale(0.99); }
 .stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 90px), var(--surface);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 90px) var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -921,7 +921,7 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
 .pw-modal-content {
   width: 100%; max-width: 480px; max-height: 90vh; max-height: 90dvh;
   display: flex; flex-direction: column; overflow: hidden;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 140px), var(--surface);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 140px) var(--surface);
   border: 1px solid var(--line-strong); border-radius: 22px;
   box-shadow: 0 30px 80px rgba(var(--shadow-rgb), calc(0.6 * var(--shadow-k))), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   animation: pw-pop-in 260ms var(--ease-out) both;
@@ -1321,3 +1321,44 @@ button.nav-link.theme-toggle { width: 100%; border: 0; background: none; font: i
 .focus-bar .theme-toggle-icon { margin-left: auto; }
 .auth-panel { position: relative; }
 .auth-theme-toggle { position: absolute; top: 28px; right: clamp(20px, 5vw, 72px); }
+
+/* Why PennyWise picked a category for a remark (Spending page and Pay with UPI) */
+.cat-why { min-height: 20px; margin-top: 8px; font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.cat-why:empty { min-height: 0; margin-top: 0; }
+.cat-why i { font-size: 12px; flex-shrink: 0; }
+.cat-why.is-sure { color: var(--green-text); }
+.cat-why.is-guess { color: var(--gold-text); }
+.track-paylink { margin-top: 14px; font-size: 13.5px; }
+.track-paylink i { color: var(--accent-text); margin-right: 4px; }
+
+/* ==========================================================================
+   Printable budget summary (Spending page > Export PDF). Built off screen from the numbers, then turned into the
+   PDF, so the file is clean and readable whatever the screen shows (open panels, animations, dark mode).
+   ========================================================================== */
+/* 718px = an A4 page less the PDF's 10 mm margins; the PDF maker gives the sheet that width itself. */
+.pdf-holder { position: fixed; left: -12000px; top: 0; width: 718px; pointer-events: none; }
+.pdf-sheet { width: 100%; box-sizing: border-box; padding: 24px 18px 18px; background: #ffffff; color: #16151a;
+  font-family: var(--font); font-size: 13px; line-height: 1.45; }
+.pdf-sheet *, .pdf-sheet *::before, .pdf-sheet *::after { animation: none !important; transition: none !important; }
+.pdf-sheet h1, .pdf-sheet h2 { font-family: var(--display); color: #16151a; background: none; -webkit-text-fill-color: currentColor; }
+.pdf-brand { margin: 0; font-weight: 700; color: #d01843; letter-spacing: 0.02em; }
+.pdf-sheet h1 { margin: 4px 0 4px; font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
+.pdf-sheet h2 { margin: 28px 0 0; font-size: 16px; }
+.pdf-sub { margin: 0; color: #5f5b66; }
+.pdf-totals { display: flex; gap: 12px; margin: 22px 0 6px; }
+.pdf-total { flex: 1; border: 1px solid #e4e1e8; border-radius: 10px; padding: 12px 14px; }
+.pdf-total span { display: block; color: #5f5b66; font-size: 12px; }
+.pdf-total strong { display: block; margin-top: 2px; font-size: 20px; color: #16151a; font-variant-numeric: tabular-nums; }
+.pdf-total.is-over strong { color: #b42318; }
+.pdf-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.pdf-table th { padding: 8px; border-bottom: 1px solid #d9d6dc; color: #5f5b66; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em; text-align: left; text-transform: uppercase; }
+.pdf-table td { padding: 9px 8px; border-bottom: 1px solid #eeecf1; color: #16151a; vertical-align: middle; }
+.pdf-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pdf-table .over { color: #b42318; font-weight: 600; }
+.pdf-table .muted { color: #5f5b66; }
+/* one element per bar, filled with a two-colour background set from the numbers (pages/BudgetTrack.js) */
+.pdf-bar { display: inline-block; width: 84px; height: 8px; margin-right: 8px; border-radius: 4px;
+  background-color: #ece9ef; vertical-align: middle; }
+.pdf-note { margin: 8px 0 0; color: #5f5b66; font-size: 12px; }
+.pdf-foot { margin: 26px 0 0; color: #8a8591; font-size: 11px; }

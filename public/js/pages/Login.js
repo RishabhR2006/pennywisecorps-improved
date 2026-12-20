@@ -16,6 +16,7 @@ const loggingOut = new URLSearchParams(window.location.search).has("logout");
 (loggingOut ? supabase.auth.signOut().catch(function () {}) : Promise.resolve()).then(function () {
   if (loggingOut) {
     PW.clearPrivateData();   // drafts, streaming picks, recent searches and the login, all gone from this browser
+    try { localStorage.removeItem("pennywise_had_login"); } catch (e) { /* ignore */ }
     history.replaceState(null, "", "Login.html");
     showMessage("You are logged out.", "success");
     return { data: null };
@@ -26,7 +27,12 @@ const loggingOut = new URLSearchParams(window.location.search).has("logout");
 });
 
 if (!loggingOut && new URLSearchParams(window.location.search).get("next")) {
-  showReturnNotice("Your login ran out. Log in and you go straight back to the page you were on.");
+  // "Ran out" only where someone has logged in on this device before; a first visit just asks to log in.
+  let hadLogin = false;
+  try { hadLogin = localStorage.getItem("pennywise_had_login") === "1"; } catch (e) { hadLogin = false; }
+  showReturnNotice(hadLogin
+    ? "Your login ran out. Log in and you go straight back to the page you were on."
+    : "Log in first, then you go straight on to the page you opened.");
 }
 
 // Arrivals from elsewhere: a deleted account, or a link from one of our emails that did not work.
@@ -111,6 +117,9 @@ loginForm.addEventListener("submit", async (event) => {
       sessionStorage.setItem("pw_session_alive", "1");
     }
   } catch (e) { /* storage blocked: default behaviour (stay logged in) */ }
+
+  // Remembered so a later expired login can be told apart from a first visit (not personal: just "yes").
+  try { localStorage.setItem("pennywise_had_login", "1"); } catch (e) { /* storage blocked */ }
 
   const target = PW.returnTarget();
   PW.setDone(loginBtn, "Logged in", 3000);

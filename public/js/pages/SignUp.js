@@ -99,7 +99,7 @@ document.getElementById("signupForm").addEventListener("submit", async (event) =
     email, password,
     options: {
       data: { first_name: firstName, last_name: lastName, username },
-      emailRedirectTo: new URL("Login.html", window.location.href).href
+      emailRedirectTo: new URL("Login.html", PW.linkBase()).href
     }
   });
 

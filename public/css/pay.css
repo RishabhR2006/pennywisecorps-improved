@@ -1,0 +1,94 @@
+/* Pay with UPI (pay.html). Uses the colours and sizes from app.css, so light and dark mode both work. */
+.pay-card { padding: 24px; }
+.pay-mode { margin-bottom: 22px; }
+.pay-mode label { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pay-mode label i { font-size: 13px; }
+
+.vpa-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.vpa-row .btn { white-space: nowrap; }
+
+.recent-payees { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.recent-payees .pw-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-payees .pw-chip small { color: var(--muted); font-size: 12px; }
+
+.cat-sugg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cat-sugg:empty { display: none; }
+.cat-sugg .pw-chip { min-height: 32px; font-size: 13px; }
+.cat-sugg .pw-chip.is-new { border-style: dashed; }
+
+.pay-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.pay-actions .row { gap: 8px; }
+.pay-actions .app-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.pay-actions .app-links .btn { min-height: 36px; }
+.pay-note { font-size: 13px; color: var(--muted); }
+
+.pay-step { animation: pw-rise var(--dur) var(--ease-out) both; }
+.pay-step-title:focus { outline: none; }   /* focused only so screen readers announce the new step */
+.pay-step-title { font-family: var(--display); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-top: 10px; }
+.pay-step .card-sub { font-size: 14.5px; margin-bottom: 18px; overflow-wrap: anywhere; }
+
+/* The QR code always sits on white: phones read dark squares on a light background. */
+.qr-box { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 6px 0 18px; }
+.qr-code { width: min(260px, 72vw); aspect-ratio: 1; padding: 10px; background: #fff; border-radius: var(--radius); box-shadow: 0 10px 30px rgba(var(--shadow-rgb), calc(0.25 * var(--shadow-k))); }
+.qr-code svg { display: block; width: 100%; height: 100%; }
+.qr-caption { max-width: 320px; text-align: center; font-size: 13px; color: var(--muted); }
+
+.confirm-tools { margin-bottom: 18px; gap: 8px; }
+.confirm-ask { padding: 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.confirm-q { font-weight: 500; margin-bottom: 12px; }
+.why-refuse { margin-top: 16px; font-size: 13.5px; color: var(--muted); }
+.why-refuse summary { cursor: pointer; color: var(--ink-2); padding: 6px 0; }
+.why-refuse summary:hover { color: var(--ink); }
+.why-refuse p { margin-top: 6px; line-height: 1.55; }
+
+.done-mark { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+  background: var(--green-soft); color: var(--green-text); border: 1px solid var(--green-line);
+  animation: pay-pop var(--dur-slow) var(--ease-spring) both; }
+@keyframes pay-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.done-budget { margin: 4px 0 20px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line); }
+.done-budget-head { justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+.done-budget-head span:first-child { font-weight: 500; }
+
+.pay-total { font-family: var(--display); font-size: 20px; font-weight: 600; white-space: nowrap; }
+.pay-list { list-style: none; margin: 0; padding: 0; }
+.pay-item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.pay-item:first-child { border-top: 0; padding-top: 0; }
+.pay-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-3); color: var(--muted); font-size: 14px; }
+.pay-main { min-width: 0; }
+.pay-who { font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay-meta { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay-cat { margin-top: 6px; }
+.pay-cat select { min-height: 32px; height: 32px; padding: 0 30px 0 10px; font-size: 13px; width: auto; max-width: 100%; }
+.pay-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pay-amt { font-weight: 500; white-space: nowrap; }
+.pay-del { width: 32px; min-height: 32px; color: var(--muted); }
+.pay-del:hover { color: var(--danger-text); background: var(--danger-soft); }
+.pay-empty { font-size: 14px; }
+
+.how-list { margin: 14px 0 16px; padding-left: 22px; list-style: decimal; display: grid; gap: 10px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.how-list li { padding-left: 4px; }
+.how-list li::marker { color: var(--accent-text); font-weight: 600; }
+.how-list b { color: var(--ink); font-weight: 500; }
+.how-safe { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.how-safe i { margin-top: 3px; color: var(--green-text); }
+
+/* Scanner */
+.scan-content { max-width: 440px; }
+.scan-view { position: relative; width: 100%; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: #000; }
+.scan-view[hidden] { display: none; }
+.scan-view video { width: 100%; height: 100%; object-fit: cover; }
+.scan-frame { position: absolute; inset: 16%; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 18px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35); }
+.scan-status { margin: 14px 0; font-size: 14px; color: var(--ink-2); text-align: center; min-height: 20px; }
+.scan-file { cursor: pointer; }
+
+@media (max-width: 520px) {
+  .pay-card { padding: 18px; }
+  .vpa-row { grid-template-columns: minmax(0, 1fr); }
+  .pay-mode label { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-mark, .pay-step { animation: none; }
+}
+
+.new-cat { padding: 16px; border-radius: var(--radius); border: 1px dashed var(--line-strong); background: var(--surface-2); display: grid; gap: 12px; animation: pw-rise var(--dur) var(--ease-out) both; }
+.new-cat[hidden] { display: none; }

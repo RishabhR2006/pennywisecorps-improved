@@ -1,0 +1,22 @@
+{
+  "name": "pennywise-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PennyWise as a phone app for Android and iPhone, made from the website in ../public with Capacitor.",
+  "scripts": {
+    "build": "node scripts/build-www.js",
+    "sync": "node scripts/build-www.js && cap sync",
+    "android": "node scripts/build-www.js && cap sync android && cap open android",
+    "ios": "node scripts/build-www.js && cap sync ios && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/ios": "8.7.1",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

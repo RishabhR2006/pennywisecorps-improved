@@ -67,6 +67,14 @@
   function setBarColour() {
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", BAR[current]);
+    // Android app: the strip behind the phone's clock and buttons takes the same colour, with icons that show on it.
+    var cap = window.Capacitor;
+    if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && cap.getPlatform && cap.getPlatform() === "android") {
+      var app = cap.Plugins && cap.Plugins.PennyWiseUpi;
+      if (app && typeof app.setBars === "function") {
+        try { app.setBars({ color: BAR[current], dark: current !== "light" }).catch(function () { /* older app */ }); } catch (e) { /* older app */ }
+      }
+    }
   }
 
   function recolourCharts(from, to) {

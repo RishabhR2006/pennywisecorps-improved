@@ -71,7 +71,7 @@ document.getElementById("requestForm").addEventListener("submit", async function
 
   PW.setLoading(requestBtn, true);
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: new URL("reset.html", window.location.href).href
+    redirectTo: new URL("reset.html", PW.linkBase()).href
   });
   PW.setLoading(requestBtn, false);
 

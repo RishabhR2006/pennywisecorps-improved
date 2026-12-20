@@ -1,0 +1,13 @@
+{
+  "name": "pennywise-db-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs supabase/schema.sql on an in-memory Postgres (PGlite) with Supabase-like log-ins and checks the payment, category-memory and new-month functions. Nothing touches the real database.",
+  "type": "module",
+  "scripts": {
+    "test": "node sqltest.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3"
+  }
+}

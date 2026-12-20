@@ -59,6 +59,7 @@
     { t: "Budget plan", h: "detail.html", i: "fa-sliders", k: "plan budget categories split amounts change", g: "Pages" },
     { t: "Wishes", h: "wish.html", i: "fa-gift", k: "wish save short term phone trip laptop", g: "Pages" },
     { t: "Long-term goals", h: "aspiration.html", i: "fa-mountain-sun", k: "goals aspiration car house land long term", g: "Pages" },
+    { t: "Pay with UPI", h: "pay.html", i: "fa-qrcode", k: "upi pay scan qr gpay phonepe paytm bhim send money remark rent payment add sms receipt", g: "Pages" },
     { t: "Bills and recharges", h: "recharge.html", i: "fa-file-invoice", k: "bills due this week recharge electricity mobile rent water internet pay overdue", g: "Pages" },
     { t: "Streaming plans", h: "ott.html", i: "fa-tv", k: "ott netflix prime hotstar subscriptions streaming", g: "Pages" },
     { t: "Ideas for wishes", h: "WExplore.html", i: "fa-compass", k: "explore ideas electronics prices listings wish shopping", g: "Pages" },
@@ -66,6 +67,7 @@
     { t: "Your profile", h: "pf.html", i: "fa-user", k: "profile salary photo account settings", g: "Pages" },
     { t: "About PennyWise", h: "About.html", i: "fa-circle-info", k: "about help features contact", g: "Pages" },
     { t: "Record spending", h: "BudgetTrack.html#record", i: "fa-plus", k: "add expense spend new record", g: "Actions" },
+    { t: "Pay someone with UPI", h: "pay.html", i: "fa-paper-plane", k: "upi pay send money scan qr", g: "Actions" },
     { t: "Add a bill", h: "recharge.html#add-bill", i: "fa-file-circle-plus", k: "new bill due add", g: "Actions" },
     { t: "Plan a wish", h: "wish.html#plan", i: "fa-gift", k: "new wish add plan", g: "Actions" },
     { t: "Add a long-term goal", h: "aspiration.html#plan", i: "fa-flag", k: "new goal add plan", g: "Actions" },
@@ -203,6 +205,7 @@
      Quick add: a menu that grows out of the button that opened it
      ------------------------------------------------------------------ */
   var QUICK = [
+    ["pay.html", "fa-qrcode", "Pay with UPI"],
     ["BudgetTrack.html#record", "fa-wallet", "Record spending"],
     ["recharge.html#add-bill", "fa-file-invoice", "Add a bill"],
     ["wish.html#plan", "fa-gift", "Plan a wish"],

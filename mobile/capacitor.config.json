@@ -1,0 +1,19 @@
+{
+  "appId": "com.pennywisecorps.app",
+  "appName": "PennyWise",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "includePlugins": []
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false,
+    "includePlugins": [
+      "@capacitor/filesystem",
+      "@capacitor/share"
+    ]
+  }
+}

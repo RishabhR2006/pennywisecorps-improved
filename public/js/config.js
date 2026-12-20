@@ -8,5 +8,8 @@
  */
 window.PW_CONFIG = Object.freeze({
   SUPABASE_URL: 'https://xgznsqrywhpslkxumdxe.supabase.co',
-  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhnem5zcXJ5d2hwc2xreHVtZHhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjMzODIsImV4cCI6MjExMjYzOTM4Mn0.WdGSBl-BrekEafe1bVVlxrUs2mo5BuBtC02eBPj1VYw'
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhnem5zcXJ5d2hwc2xreHVtZHhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjMzODIsImV4cCI6MjExMjYzOTM4Mn0.WdGSBl-BrekEafe1bVVlxrUs2mo5BuBtC02eBPj1VYw',
+  // The website's address. Links in emails (confirm your email, reset your password) point here, also when they
+  // are asked for from inside the phone app, whose pages are not on the web.
+  SITE_URL: 'https://pennywisecorps.pages.dev/'
 });

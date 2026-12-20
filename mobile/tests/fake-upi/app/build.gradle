@@ -1,0 +1,14 @@
+// A stand-in "UPI app" for testing PennyWise's Android code: it answers like a real UPI app (see PayActivity).
+// Two copies (Fake UPI, Fake UPI Two) so Android shows its app picker, as on a phone with several UPI apps.
+plugins { id "com.android.application" }
+android {
+  namespace "test.fakeupi"
+  compileSdk 36
+  defaultConfig { applicationId "test.fakeupi"; minSdk 24; targetSdk 36; versionCode 1; versionName "1" }
+  flavorDimensions "copy"
+  productFlavors {
+    one { dimension "copy"; manifestPlaceholders = [label: "Fake UPI"] }
+    two { dimension "copy"; applicationIdSuffix ".two"; manifestPlaceholders = [label: "Fake UPI Two"] }
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

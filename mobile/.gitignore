@@ -1,0 +1,4 @@
+# made by npm install
+node_modules/
+# made by "npm run build" from ../public (never edit it: edit the website, then rebuild)
+www/

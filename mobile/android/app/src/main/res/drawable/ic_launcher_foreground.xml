@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PennyWise's mark (the white "i" with the red dot, as in public/img/favicon.svg), drawn as a vector so the
+     icon is sharp at every size. 108 x 108 canvas; the mark sits well inside the 66dp circle Android never crops. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.877"
+        android:scaleY="0.877"
+        android:translateX="25.94"
+        android:translateY="26.46">
+        <path
+            android:fillColor="#F8F9FA"
+            android:pathData="M22.5,26H36.25V50.25H41.5V54H22.5V50.25H27.75V29.5H22.5Z" />
+        <path
+            android:fillColor="#EC1D22"
+            android:pathData="M25.75,15a6.25,6.25 0,1 0,12.5 0a6.25,6.25 0,1 0,-12.5 0Z" />
+    </group>
+</vector>

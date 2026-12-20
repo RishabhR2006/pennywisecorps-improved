@@ -1,0 +1,103 @@
+# Second blind set, written before the vocabulary was grown. Each remark held a word the model was never
+# taught when this file was made; the trainer drops (and counts) any remark whose words all get taught later.
+# remark<TAB>kind
+jowar	groceries
+ragi flour	groceries
+bajra	groceries
+dosa batter	groceries
+idli batter	groceries
+baby corn	groceries
+zucchini	groceries
+avocado	groceries
+blueberries	groceries
+dragon fruit	groceries
+beetroot	groceries
+radish	groceries
+amla	groceries
+chikoo	groceries
+dates khajur	groceries
+peanuts	groceries
+chia seeds	groceries
+soya chunks	groceries
+tofu	groceries
+yogurt	groceries
+vinegar	groceries
+soy sauce	groceries
+horlicks	groceries
+bournvita	groceries
+ariel	groceries
+tide powder	groceries
+goodknight	groceries
+aluminium foil	groceries
+pulao	dining
+khichdi	dining
+paneer tikka	dining
+dal makhani	dining
+hakka noodles	dining
+spring rolls	dining
+tacos	dining
+burrito	dining
+croissant	dining
+cupcake	dining
+jalebi	dining
+gulab jamun	dining
+rasgulla	dining
+smoothie	dining
+filter coffee	dining
+ferry	transport
+pantoprazole	health
+azithromycin	health
+cetirizine	health
+vicks	health
+band aid	health
+thermometer	health
+cardiologist	health
+ecg	health
+lipid profile	health
+palazzo	clothes
+anarkali	clothes
+cardigan	clothes
+thermals	clothes
+boxers	clothes
+flip flops	clothes
+crocs	clothes
+loafers	clothes
+tawa	shopping
+kadai	shopping
+dinner set	shopping
+wall clock	shopping
+doormat	shopping
+hdmi cable	shopping
+router	shopping
+practical record	education
+colour pencils	education
+school diary	education
+laser tag	entertainment
+art exhibition	entertainment
+dj night	entertainment
+snooker	entertainment
+dropbox	subscriptions
+grammarly	subscriptions
+eyebrow	personal_care
+hair straightening	personal_care
+keratin	personal_care
+lip balm	personal_care
+gift hamper	gifts
+orphanage	gifts
+langar	gifts
+tata capital	loans
+index fund	savings
+elss	savings
+sovereign gold bond	savings
+kuvera	savings
+behen	family
+chacha	family
+masi	family
+chimney cleaning	home_services
+tata aig	insurance
+jio airfiber	utilities
+bsnl topup	phone
+wheel alignment	fuel
+kedarnath trip	travel
+tour guide	travel
+birth certificate	government

@@ -1,0 +1,115 @@
+# Held-out remarks that each hold at least one word the model was never taught (checked by script
+# against kinds.js when this file was made). Written before the final training run; never used for tuning.
+# remark<TAB>kind
+lauki	groceries
+methi	groceries
+karela	groceries
+drumstick	groceries
+cucumber	groceries
+capsicum	groceries
+mushrooms	groceries
+broccoli	groceries
+pineapple	groceries
+mosambi	groceries
+strawberries	groceries
+vermicelli	groceries
+pickle	groceries
+achaar	groceries
+papad	groceries
+ketchup	groceries
+toned milk	groceries
+a2 milk	groceries
+aashirvaad atta	groceries
+fortune oil	groceries
+groundnuts	groceries
+sabudana	groceries
+makhana	groceries
+elaichi	groceries
+tamarind	groceries
+lizol	groceries
+dettol	groceries
+naan	dining
+kulcha	dining
+idly	dining
+pongal	dining
+upma	dining
+lassi	dining
+kulfi	dining
+gelato	dining
+brownie	dining
+nachos	dining
+pasta	dining
+sushi	dining
+ramen	dining
+kfc bucket	dining
+bhel puri	dining
+dabeli	dining
+misal pav	dining
+appam	dining
+irani chai	dining
+uber moto	transport
+cab sharing	transport
+activa petrol	fuel
+scooty petrol	fuel
+pulsar service	fuel
+fuel refill	fuel
+tickets to chennai	travel
+bus to mysore	travel
+trip to coorg	travel
+homestay chikmagalur	travel
+cylinder refill	utilities
+chudidar	clothes
+leggings	clothes
+lungi	clothes
+dhoti	clothes
+zudio	clothes
+nightsuit	clothes
+formal pants	clothes
+cotton shirt	clothes
+tupperware	shopping
+kettle	shopping
+iron box	shopping
+induction stove	shopping
+geyser	shopping
+office chair	shopping
+study table	shopping
+bookshelf	shopping
+paracetamol	health
+dolo	health
+crocin	health
+vitamin d	health
+calcium tablets	health
+eye drops	health
+ent doctor	health
+orthopedic	health
+dengue test	health
+thyroid test	health
+cricket kit	fitness
+yoga mat	fitness
+dumbbells	fitness
+lab manual	education
+graph sheets	education
+chart paper	education
+imax	entertainment
+comic con	entertainment
+escape room	entertainment
+go karting	entertainment
+paintball	entertainment
+trampoline park	entertainment
+jiosaavn	subscriptions
+prime yearly	subscriptions
+github copilot	subscriptions
+adobe	subscriptions
+hair cutting	personal_care
+hair dye	personal_care
+nail extensions	personal_care
+face serum	personal_care
+bday gift	gifts
+credit card due	loans
+bnpl	loans
+nifty index fund	savings
+stocks buy	savings
+digital gold safegold	savings
+to bhaiya	family
+dues cleared	family
+iron clothes	home_services

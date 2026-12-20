@@ -1,7 +1,10 @@
 # PennyWise (improved copy)
 
 PennyWise is a personal budgeting web app. You split your monthly salary into budget categories, record what you spend,
-plan wishes and long-term goals as monthly savings, keep a list of bills, and get a monthly recap.
+plan wishes and long-term goals as monthly savings, keep a list of bills, and get a monthly recap. Pay with UPI opens
+the person's own UPI app with a payment filled in and files it under the right budget category from its remark
+("rent" goes to Rent, "eggs" to Groceries). There is also a browser extension and an Android and iPhone app
+(`mobile/`).
 
 This repository is a copy of [nakuldm/pennywisecorps](https://github.com/nakuldm/pennywisecorps) with bugs fixed,
 a new database setup, and a full visual redesign. The original repository is unchanged.
@@ -34,6 +37,9 @@ To set up a new project:
 2. In the project, open **SQL Editor**, paste all of `supabase/schema.sql`, and click **Run**. It creates the seven
    tables, turns on Row Level Security (each account can read and change only its own rows), adds a trigger that
    creates a profile row at sign-up, and adds three starter streaming services. It is safe to run more than once.
+   It ends with the Pay with UPI part (payments list, remembered categories, a fresh start each month); a project set
+   up before 20 December 2026 needs only `supabase/migrations/2026-12-20-upi-payments.sql`. Its hourly job uses the
+   **pg_cron** extension, which the file switches on itself; where that is not allowed, everything else still works.
 3. Accounts use real email addresses. Supabase's built-in email service only delivers to the project's own team
    (2 emails an hour), so for the public you need your own email sender: see "Emails for everyone" below. Until that
    is set up, keep **Authentication → Sign In / Providers → Confirm email** off, so people can sign up and log in
@@ -80,6 +86,23 @@ This writes `extension/dist/pennywise-chromium-<version>.zip` (Chrome Web Store,
 add-ons) and `extension/dist/pennywise-firefox-<version>.zip` (Firefox Add-ons). Store texts, privacy answers and
 pictures are in `extension/store/`. To try it unpacked: open the browser's extensions page, turn on developer mode
 and load the folder `extension/dist/chromium`.
+
+## Pay with UPI and the remark model
+
+- `public/pay.html` (`js/pages/pay.js`, `js/pw-pay.js`): pay a UPI ID or a scanned QR code (UPI and Bharat QR). On a
+  phone it opens the person's UPI app with the payment filled in; on a computer it shows a QR code to scan. Then the
+  payment is added to the right category in one step (`pw_record_payment`, safe to retry: it is never added twice).
+  "Add one I paid" takes a payment made elsewhere, or a pasted bank SMS or UPI receipt, which it reads.
+- PennyWise never moves money and never sees a bank account or UPI PIN. It cannot read UPI or bank history (no UPI
+  app or bank offers that to other apps), so it knows only the payments made through it or added by hand. Many UPI
+  apps refuse links to personal UPI IDs (person to person); the QR code and "copy UPI ID" always work.
+- The remark model (`js/pw-remark.js` + `js/pw-remark-model.js`, built by `tools/remark-model/`) runs in the
+  browser: it reads a remark like "eggs", "uber to office" or "jio recharge" and picks a category from the person's
+  own list. It learns from the person's choices (`category_rules`), remembers payees, and asks when it is unsure.
+- Each month starts fresh: on the 1st (where the person lives) spending goes back to zero, and last month's numbers
+  stay in the monthly review (`pw_start_month` when a page opens, plus an hourly pg_cron job).
+- Tests: `tools/tests/unit.js` (UPI links, QR codes, bank messages, the model: `node tools/tests/unit.js`) and
+  `tools/db-test/` (the database part on an in-memory Postgres: `npm install && npm test` there).
 
 ## What changed in this copy
 

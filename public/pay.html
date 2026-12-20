@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay with UPI | PennyWise</title>
+  <meta name="description" content="Pay any UPI ID and say what it was for. PennyWise files the amount under the right budget category.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Pay with UPI | PennyWise">
+  <meta property="og:description" content="Pay any UPI ID and say what it was for. PennyWise files the amount under the right budget category.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/pay">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/pay.css">
+  <script src="js/pw-intro.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Pay</p>
+          <h1>Pay with UPI</h1>
+          <p class="lede">Pay any UPI ID and write what it was for. PennyWise files the amount under the right budget category by itself.</p>
+        </div>
+      </header>
+
+      <div class="split-wide enter">
+        <section class="card pay-card" aria-labelledby="payTitle">
+          <h2 class="sr-only" id="payTitle">New payment</h2>
+
+          <div class="notice is-warn" id="noBudgetNote" hidden>
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <span>Plan your budget first, so PennyWise has categories to file payments under. <a href="detail.html">Plan your budget</a></span>
+          </div>
+
+          <div id="formStep">
+            <div class="segmented pay-mode" role="radiogroup" aria-label="What would you like to do?">
+              <input type="radio" name="payMode" id="modePay" value="pay" checked><label for="modePay"><i class="fas fa-paper-plane" aria-hidden="true"></i> Pay now</label>
+              <input type="radio" name="payMode" id="modeAdd" value="add"><label for="modeAdd"><i class="fas fa-receipt" aria-hidden="true"></i> Add one I paid</label>
+            </div>
+
+            <form id="payForm" class="form-grid" novalidate data-pw-enhanced="1">
+              <div class="pw-field" id="pasteField" hidden>
+                <label for="pasteText">Paste the bank SMS or UPI receipt <span class="muted">(optional)</span></label>
+                <textarea id="pasteText" rows="3" maxlength="1200"
+                          placeholder="Sent Rs.500.00 from your bank A/C x1234 to ramesh@okaxis on 19-12-26. UPI Ref 434512345678"></textarea>
+                <span class="pw-help-text" id="pasteResult" aria-live="polite">PennyWise reads the amount, who was paid and the date from it. Nothing is sent anywhere.</span>
+              </div>
+
+              <div class="pw-field">
+                <label for="payeeVpa">UPI ID <span class="muted" id="vpaOptional" hidden>(optional)</span></label>
+                <div class="vpa-row">
+                  <input type="text" id="payeeVpa" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false"
+                         inputmode="email" placeholder="name@bank">
+                  <button class="btn btn-outline" type="button" id="scanBtn"><i class="fas fa-qrcode" aria-hidden="true"></i>Scan QR</button>
+                </div>
+                <span class="pw-error-text" id="payeeVpa-error"></span>
+                <div class="recent-payees" id="recentPayees" hidden></div>
+              </div>
+
+              <div class="form-grid two">
+                <div class="pw-field">
+                  <label for="payeeName">Name <span class="muted">(optional)</span></label>
+                  <input type="text" id="payeeName" maxlength="100" autocomplete="off" placeholder="Who you are paying">
+                </div>
+                <div class="pw-field">
+                  <label for="payAmount">Amount</label>
+                  <div class="money">
+                    <input type="number" id="payAmount" min="1" step="0.01" inputmode="decimal" placeholder="0">
+                  </div>
+                  <span class="pw-error-text" id="payAmount-error"></span>
+                </div>
+              </div>
+
+              <div class="pw-field">
+                <label for="payRemark">What is it for?</label>
+                <input type="text" id="payRemark" maxlength="50" autocomplete="off" placeholder="rent, eggs, petrol, Netflix...">
+                <span class="pw-help-text" id="remarkHelp">This note also goes to the person you pay.</span>
+              </div>
+
+              <div class="pw-field">
+                <label for="payCategory">Budget category</label>
+                <select id="payCategory"></select>
+                <p class="cat-why" id="catWhy" aria-live="polite"></p>
+                <div class="cat-sugg" id="catSugg"></div>
+                <span class="pw-error-text" id="payCategory-error"></span>
+              </div>
+
+              <div class="new-cat" id="newCat" hidden>
+                <div class="form-grid two">
+                  <div class="pw-field">
+                    <label for="newCatName">New category name</label>
+                    <input type="text" id="newCatName" maxlength="40" autocomplete="off" placeholder="Groceries">
+                    <span class="pw-error-text" id="newCatName-error"></span>
+                  </div>
+                  <div class="pw-field">
+                    <label for="newCatAmount">Monthly budget <span class="muted">(optional)</span></label>
+                    <div class="money">
+                      <input type="number" id="newCatAmount" min="0" step="1" inputmode="decimal" placeholder="0">
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <button class="btn btn-outline btn-sm" type="button" id="newCatSave"><i class="fas fa-plus" aria-hidden="true"></i>Add category</button>
+                  <button class="btn btn-ghost btn-sm" type="button" id="newCatCancel">Cancel</button>
+                </div>
+              </div>
+
+              <div class="pw-field" id="paidOnField" hidden>
+                <label for="paidOn">Paid on</label>
+                <input type="date" id="paidOn">
+                <span class="pw-error-text" id="paidOn-error"></span>
+              </div>
+
+              <div class="pay-actions" id="payActions"></div>
+            </form>
+          </div>
+
+          <div class="pay-step" id="confirmStep" hidden>
+            <p class="steps"><b>Step 2</b> of 2</p>
+            <h2 class="pay-step-title" id="confirmTitle">Pay in your UPI app</h2>
+            <p class="card-sub" id="confirmSub"></p>
+
+            <div class="qr-box" id="qrBox" hidden>
+              <div class="qr-code" id="qrCode" role="img" aria-label="QR code with this payment's details"></div>
+              <p class="qr-caption">Scan with any UPI app: Google Pay, PhonePe, Paytm, BHIM or your bank's app.</p>
+            </div>
+
+            <div class="row confirm-tools" id="confirmTools"></div>
+
+            <div class="confirm-ask">
+              <p class="confirm-q">Did the payment go through?</p>
+              <div class="row">
+                <button class="btn btn-primary" type="button" id="confirmYes"><i class="fas fa-check" aria-hidden="true"></i>Yes, it went through</button>
+                <button class="btn btn-outline" type="button" id="confirmNo">No, it did not</button>
+              </div>
+            </div>
+
+            <details class="why-refuse">
+              <summary>My UPI app refused or did nothing</summary>
+              <p>To stop fraud, many UPI apps refuse payments to a personal UPI ID when another app or a website opens them. Shops and businesses usually work. If yours refused, scan the QR code above with your UPI app, or copy the UPI ID and paste it there. Then come back and tap <b>Yes, it went through</b>: PennyWise still files it.</p>
+            </details>
+          </div>
+
+          <div class="pay-step" id="doneStep" hidden>
+            <div class="done-mark" aria-hidden="true"><i class="fas fa-check"></i></div>
+            <h2 class="pay-step-title" id="doneTitle">Saved</h2>
+            <p class="card-sub" id="doneSub"></p>
+            <div class="done-budget" id="doneBudget" hidden>
+              <div class="row done-budget-head"><span id="doneBudgetName"></span><span class="num" id="doneBudgetNums"></span></div>
+              <div class="pw-progress"><div class="pw-progress-bar" id="doneBudgetBar"></div></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" type="button" id="againBtn"><i class="fas fa-plus" aria-hidden="true"></i>Another payment</button>
+              <button class="btn btn-outline" type="button" id="undoBtn" hidden><i class="fas fa-rotate-left" aria-hidden="true"></i>Undo</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <section class="card" aria-labelledby="listTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="listTitle">This month's payments</h2>
+                <p class="card-sub" id="listSub">Change a category and PennyWise remembers it next time.</p>
+              </div>
+              <span class="pay-total num" id="monthTotal"></span>
+            </div>
+            <div class="pw-row-loader" id="listLoader" hidden><span class="pw-spinner" aria-hidden="true"></span><span>Loading...</span></div>
+            <ul class="pay-list" id="payList"></ul>
+            <p class="muted pay-empty" id="payEmpty" hidden>Nothing yet this month. Payments you make or add here show up in this list.</p>
+          </section>
+
+          <section class="card how" aria-labelledby="howTitle">
+            <h2 class="card-title" id="howTitle">How it works</h2>
+            <ol class="how-list">
+              <li><b>Who and how much.</b> Type or scan the UPI ID, the amount and what it is for.</li>
+              <li><b>PennyWise picks the category.</b> "rent" goes to Rent, "eggs" to groceries or food. Change it if it is wrong; it learns.</li>
+              <li><b>You pay in your UPI app</b> with your UPI PIN, as always.</li>
+              <li><b>It is filed.</b> The amount is added to that category's spending for this month.</li>
+            </ol>
+            <p class="how-safe"><i class="fas fa-lock" aria-hidden="true"></i>PennyWise never sees your bank account or UPI PIN, and cannot move money. Remarks are matched to categories on your device.</p>
+          </section>
+        </aside>
+      </div>
+
+      <div class="pw-modal" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+        <div class="pw-modal-content scan-content">
+          <div class="pw-modal-header">
+            <h2 class="pw-modal-title" id="scanTitle">Scan a UPI QR code</h2>
+            <button type="button" class="pw-modal-close" id="scanClose" aria-label="Close">&times;</button>
+          </div>
+          <div class="pw-modal-body">
+            <div class="scan-view" id="scanView">
+              <video id="scanVideo" playsinline muted></video>
+              <div class="scan-frame" aria-hidden="true"></div>
+            </div>
+            <p class="scan-status" id="scanStatus" aria-live="polite">Starting the camera...</p>
+            <label class="btn btn-outline btn-block scan-file" for="scanFile"><i class="fas fa-image" aria-hidden="true"></i>Choose a photo of a QR code</label>
+            <input type="file" id="scanFile" accept="image/*" class="sr-only">
+          </div>
+        </div>
+      </div>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/supabase/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
+  <script src="vendor/qr/qrcode.js"></script>
+  <script src="js/pw-remark.js"></script>
+  <script src="js/pw-remark-model.js"></script>
+  <script src="js/pw-pay.js"></script>
+  <script src="js/pw-native.js"></script>
+  <script src="js/pages/pay.js"></script>
+</body>
+</html>

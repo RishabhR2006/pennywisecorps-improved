@@ -616,6 +616,67 @@
     }
   }
 
+  /* The address that email links should be built on: this page on the website, or the website itself when
+     PennyWise runs as the phone app (the app's own pages are not on the web, so a link to them would not open). */
+  PW.linkBase = function () {
+    var cap = window.Capacitor;
+    if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) {
+      return (window.PW_CONFIG && window.PW_CONFIG.SITE_URL) || "https://pennywisecorps.pages.dev/";
+    }
+    return window.location.href;
+  };
+
+  /* Save a file the page made (data download, PDF). Browsers download it as before. Inside the phone app the web
+     view cannot download, so the Android app saves it into Downloads with PennyWise's own code, and the iPhone app
+     opens the share sheet (Save to Files, AirDrop, mail...). Resolves to { how: "download" | "downloads" | "shared" };
+     rejects with err.cancelled = true when the person closes the share sheet. */
+  function fileToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result).split(",")[1] || ""); };
+      reader.onerror = function () { reject(new Error("The file could not be read")); };
+      reader.readAsDataURL(blob);
+    });
+  }
+  function shareCancelled(err) {
+    var msg = String((err && (err.message || err.errorMessage)) || "");
+    if ((err && err.name === "AbortError") || /cancel/i.test(msg)) { var c = new Error("Cancelled"); c.cancelled = true; return c; }
+    return err;
+  }
+  PW.saveFile = function (blob, name) {
+    var cap = window.Capacitor;
+    var inApp = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
+    if (!inApp) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return Promise.resolve({ how: "download" });
+    }
+    var plugins = cap.Plugins || {};
+    var saver = plugins.PennyWiseUpi;
+    if (saver && typeof saver.saveFile === "function") {
+      return fileToBase64(blob).then(function (data) {
+        return saver.saveFile({ name: name, mime: blob.type, data: data });
+      }).then(function (r) {
+        return { how: r && r.saved ? "downloads" : "shared" };
+      });
+    }
+    var files = plugins.Filesystem, share = plugins.Share;
+    if (files && share && typeof files.writeFile === "function" && typeof share.share === "function") {
+      return fileToBase64(blob).then(function (data) {
+        return files.writeFile({ path: "exports/" + name, data: data, directory: "CACHE", recursive: true });
+      }).then(function (written) {
+        return share.share({ title: name, files: [written.uri], dialogTitle: "Save or send " + name });
+      }).then(function () { return { how: "shared" }; }, function (err) { throw shareCancelled(err); });
+    }
+    return Promise.reject(new Error("This app cannot save files on this phone. Open pennywisecorps.pages.dev in your browser to download it."));
+  };
+
   /* Send the visitor to log in and bring them back to this exact page afterwards. */
   PW.toLogin = function () {
     var here = PW.pageFile() + window.location.search + window.location.hash;

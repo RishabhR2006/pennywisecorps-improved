@@ -47,7 +47,7 @@
     }
     var btn = $("emailBtn");
     PW.setLoading(btn, true);
-    var res = await supabase.auth.updateUser({ email: email }, { emailRedirectTo: new URL("pf.html", window.location.href).href });
+    var res = await supabase.auth.updateUser({ email: email }, { emailRedirectTo: new URL("pf.html", PW.linkBase()).href });
     PW.setLoading(btn, false);
     if (res.error) {
       var t = res.error.message || "";
@@ -127,7 +127,26 @@
   });
 
   /* ------------------------------------------------------------ download my data */
-  var TABLES = ["budgets", "MonthlySummaries", "wishes", "aspirations", "bills"];
+  var TABLES = ["budgets", "MonthlySummaries", "wishes", "aspirations", "bills", "payments", "category_rules"];
+  var ORDER = { category_rules: ["updated_at", "kind", "key"] };   // others: created_at, then id
+  var PAGE = 1000;   // the database hands out at most 1000 rows at a time
+  async function allRows(table) {
+    var rows = [], from = 0, order = ORDER[table] || ["created_at", "id"];
+    for (;;) {
+      var q = supabase.from(table).select("*").eq("user_id", currentUser.id);
+      order.forEach(function (c) { q = q.order(c, { ascending: true }); });
+      var r = await q.range(from, from + PAGE - 1);
+      if (r.error) return { error: r.error };
+      rows = rows.concat(r.data || []);
+      if (!r.data || r.data.length < PAGE) return { data: rows };
+      from += PAGE;
+    }
+  }
+  // Tables added after launch (payments, remembered categories) may not exist yet in an older database.
+  var LATER = { payments: true, category_rules: true };
+  function tableMissing(e) {
+    return !!e && (e.code === "PGRST205" || e.code === "42P01" || /could not find the table|does not exist/i.test(e.message || ""));
+  }
   $("exportBtn").addEventListener("click", async function () {
     var btn = $("exportBtn");
     if (!currentUser) { PW.toLogin(); return; }
@@ -142,23 +161,25 @@
       if (prof.error) throw prof.error;
       out.profile = prof.data || null;
       for (var i = 0; i < TABLES.length; i++) {
-        var r = await supabase.from(TABLES[i]).select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
+        var r = await allRows(TABLES[i]);
+        if (r.error && LATER[TABLES[i]] && tableMissing(r.error)) { out[TABLES[i]] = []; continue; }
         if (r.error) throw r.error;
         out[TABLES[i]] = r.data || [];
       }
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "pennywise-data-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      PW.setDone(btn, "Downloaded", 3000);
+      var name = "pennywise-data-" + (function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })(new Date()) + ".json"; // today's date where the person is, not in UTC
     } catch (err) {
       PW.setLoading(btn, false);
       PW.toastError("Could not gather your data: " + (err.message || err) + ". Try again.");
+      return;
+    }
+    try {
+      var saved = await PW.saveFile(blob, name);
+      PW.setDone(btn, saved.how === "shared" ? "Ready" : "Downloaded", 3000);
+      if (saved.how === "downloads") PW.toast("Saved to your phone's Downloads folder as " + name + ".", "success", 4500);
+    } catch (err) {
+      PW.setLoading(btn, false);
+      if (!err || !err.cancelled) PW.toastError(err && err.message ? err.message : "Could not save the file. Try again.");
     }
   });
 
@@ -183,7 +204,7 @@
     PW._loggingOut = true;     // no "log in again" box for this sign-out
     try { await supabase.auth.signOut({ scope: "local" }); } catch (e) { /* the account is gone anyway */ }
     PW.clearPrivateData();
-    try { localStorage.removeItem("pw_forget_on_close"); sessionStorage.clear(); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem("pw_forget_on_close"); localStorage.removeItem("pennywise_had_login"); sessionStorage.clear(); } catch (e) { /* ignore */ }
     window.location.replace("Login.html?deleted=1");
   });
 

@@ -1,0 +1,205 @@
+# Held-out test remarks, written by hand to look like real UPI notes. Never used for training or tuning.
+# remark<TAB>kind
+eggs	groceries
+2 dozen eggs	groceries
+eggs and bread	groceries
+milk dec	groceries
+doodh ka hisaab	groceries
+sabzi	groceries
+sabji market	groceries
+veggies for week	groceries
+tomatoes onions	groceries
+fruits for home	groceries
+bananas	groceries
+dmart shopping	groceries
+blinkit order	groceries
+zepto	groceries
+instamart order	groceries
+kirana shop	groceries
+monthly ration	groceries
+atta 10kg	groceries
+rice bag	groceries
+chicken 1kg	groceries
+dal and oil	groceries
+bigbasket	groceries
+paneer	groceries
+groceris	groceries
+vegitables	groceries
+lunch	dining
+dinner with friends	dining
+team lunch	dining
+swiggy	dining
+zomato order	dining
+chai	dining
+coffee	dining
+starbucks	dining
+pizza	dining
+dominos	dining
+biryani	dining
+momos	dining
+canteen	dining
+mess fees	dining
+tiffin service	dining
+ice cream	dining
+juice	dining
+burger king	dining
+breakfast	dining
+snacks	dining
+rent	rent
+rent dec	rent
+house rent	rent
+room rent december	rent
+pg rent	rent
+flat rent share	rent
+kiraya	rent
+rent advance	rent
+maintenance	rent
+security deposit	rent
+ola	transport
+uber	transport
+auto	transport
+rapido	transport
+metro card recharge	transport
+bus pass	transport
+cab to office	transport
+parking	transport
+toll	transport
+fastag recharge	transport
+auto fare	transport
+petrol	fuel
+petrol 500	fuel
+diesel	fuel
+bike petrol	fuel
+fuel	fuel
+bike service	fuel
+car wash	fuel
+puncture	fuel
+flight tickets	travel
+train ticket	travel
+irctc	travel
+goa trip	travel
+hotel booking	travel
+redbus	travel
+oyo	travel
+airbnb	travel
+electricity bill	utilities
+current bill	utilities
+bescom	utilities
+water bill	utilities
+gas cylinder	utilities
+wifi bill	utilities
+broadband	utilities
+act fibernet	utilities
+dth recharge	utilities
+tata play	utilities
+jio recharge	phone
+airtel recharge	phone
+mobile recharge	phone
+recharge 299	phone
+postpaid bill	phone
+vi recharge	phone
+data pack	phone
+shirt	clothes
+jeans	clothes
+new shoes	clothes
+kurta	clothes
+saree	clothes
+myntra	clothes
+ajio order	clothes
+tailor	clothes
+socks	clothes
+amazon	shopping
+flipkart order	shopping
+earphones	shopping
+phone cover	shopping
+charger	shopping
+new laptop	shopping
+mixer grinder	shopping
+bedsheet	shopping
+backpack	shopping
+medicines	health
+medicine	health
+doctor fees	health
+apollo pharmacy	health
+blood test	health
+dentist	health
+hospital bill	health
+spectacles	health
+cough syrup	health
+gym	fitness
+gym fees jan	fitness
+cult fit	fitness
+yoga class	fitness
+badminton court	fitness
+protein powder	fitness
+swimming	fitness
+college fees	education
+tuition fees	education
+books	education
+stationery	education
+exam fee	education
+xerox	education
+udemy course	education
+coaching	education
+movie tickets	entertainment
+bookmyshow	entertainment
+pvr	entertainment
+concert	entertainment
+bowling	entertainment
+party	entertainment
+netflix	subscriptions
+spotify	subscriptions
+amazon prime	subscriptions
+youtube premium	subscriptions
+hotstar	subscriptions
+newspaper bill	subscriptions
+haircut	personal_care
+salon	personal_care
+parlour	personal_care
+facial	personal_care
+shampoo	personal_care
+nykaa	personal_care
+birthday gift	gifts
+gift	gifts
+temple	gifts
+donation	gifts
+wedding gift	gifts
+flowers	gifts
+diwali crackers	gifts
+emi	loans
+car emi	loans
+credit card bill	loans
+loan repayment	loans
+home loan emi	loans
+cred	loans
+sip	savings
+mutual fund	savings
+fd	savings
+groww	savings
+savings	savings
+gold	savings
+mom	family
+sent to dad	family
+pocket money	family
+my share	family
+bro	family
+returned money	family
+splitwise	family
+maid	home_services
+maid salary	home_services
+cook	home_services
+laundry	home_services
+ironing	home_services
+plumber	home_services
+electrician	home_services
+urban company	home_services
+lic premium	insurance
+health insurance	insurance
+car insurance	insurance
+insurance	insurance
+income tax	government
+passport fee	government
+traffic challan	government
+misc	other
+test	other
+others	other
