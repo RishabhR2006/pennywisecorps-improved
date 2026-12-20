@@ -762,8 +762,11 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (!q) { $("scanStatus").textContent = "That QR code is not a UPI payment code. Try another one."; return; }
     if (q.cu && q.cu !== "INR") { $("scanStatus").textContent = "That code asks for a currency other than rupees, which UPI does not support."; return; }
     closeScanner();
-    fillFromCode(q);
-    PW.toastSuccess("Scanned " + (q.pn || q.pa));
+    // with "Scan & pay" the camera opens before the categories have loaded: fill the form once they have
+    pageReady.then(function () {
+      fillFromCode(q);
+      PW.toastSuccess("Scanned " + (q.pn || q.pa));
+    });
   }
 
   function fillFromCode(q) {
@@ -967,6 +970,19 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   }
 
   /* ------------------------------------------------------------ start */
+  var markReady, pageReady = new Promise(function (r) { markReady = r; });
+
+  // "Scan & pay" on the Overview opens this page with ?scan=1: the camera starts straight away (rupees only, and not
+  // while a started payment is waiting to be confirmed: that question comes first).
+  function scanFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("scan") !== "1") return;
+    params.delete("scan");
+    var rest = params.toString();
+    history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
+    if (PW.currency() === "INR" && !PWPay.loadPending()) openScanner();
+  }
+
   async function init() {
     var u = await supabase.auth.getUser();
     var user = u.data && u.data.user;
@@ -986,6 +1002,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       addRadio.checked = true;
       setMode("add");
     }
+    scanFromUrl();
 
     // The new month (and repeating payments due) are handled by pw-everyday.js when the page opens, which also says
     // what happened to last month's leftover money; this page waits for it so the categories show this month.
@@ -996,7 +1013,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     } catch (e) {
       PW.toastError("Could not load your budget categories. Please refresh the page.");
     }
-    state.rules = await PWPay.loadRules(supabase);
+    try { state.rules = await PWPay.loadRules(supabase); } finally { markReady(); }
 
     loadPayments();
     prefillFromUrl();

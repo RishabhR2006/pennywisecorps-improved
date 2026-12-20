@@ -106,6 +106,8 @@ and load the folder `extension/dist/chromium`.
   (js/pw-sms.js; only senders like "HDFCBK", never people) and lists each payment; a sure category is filled in,
   otherwise the person says what it was for or picks one. Optional notification for each new bank payment.
   Details: mobile/README.md, "Bank SMS (Android)".
+- "Scan & pay" is the main button on the Overview (first and full width on phones): it opens Pay with UPI with
+  the camera already running (pay.html?scan=1).
 - A scanned QR code goes to the UPI app as written (a shop's merchant code, reference, mode and signature included),
   so the app sees what it would see if it scanned the code itself; PennyWise only adds what the code leaves out
   (amount, note), and nothing to a signed code. UPI IDs are sent with a plain "@", as UPI apps write them.

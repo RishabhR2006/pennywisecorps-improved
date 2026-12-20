@@ -336,3 +336,10 @@
 .notice a.btn-primary, .notice a.btn-primary:hover { color: var(--accent-ink); background: var(--accent); background-size: auto; }
 .notice a.btn-primary:hover { background: var(--accent-hover); }
 .sms-card + .card { margin-top: 16px; }
+
+/* Overview: "Scan & pay" first and full width on phones, the other two side by side under it */
+@media (max-width: 600px) {
+  .dash-hero .page-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+  .dash-hero .page-actions .btn { justify-content: center; }
+  .dash-hero .page-actions .btn-scan { grid-column: 1 / -1; order: -1; min-height: 52px; font-size: 16px; }
+}
