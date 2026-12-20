@@ -47,6 +47,17 @@
 
         </activity>
 
+        <!-- A new bank SMS: a notification offering to file the payment, only if the person turned that on. Only Android
+             itself can send this (BROADCAST_SMS). -->
+        <receiver
+            android:name=".SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -68,4 +79,12 @@
          exact alarms, so the notifications plugin's request for them is left out. Notifications themselves are
          asked for only when the person turns reminders on (Android 13 and later). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <!-- Bank SMS: asked for only when the person taps "Read bank messages" on the Import page. Messages are read on
+         the phone; only those from banks, cards and wallets (senders with a name, not phone numbers) are looked at, and
+         nothing is uploaded: the person picks which payments to save. Google Play allows these for apps that "track
+         and manage budget" (declared in the Play Console). A build without these two lines hides the feature. -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- Phones and tablets without SMS can still install PennyWise. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 </manifest>

@@ -2,7 +2,7 @@
    On the website this does nothing: PWNative.isApp is false and the pages use normal links.
    In the app it also gives the pages reminders (the official Capacitor local-notifications plugin, shown on the
    phone at their time, nothing sent anywhere), and on Android the app lock and home-screen shortcuts
-   (PennyWiseAppPlugin.java). */
+   (PennyWiseAppPlugin.java), and bank SMS read on the phone (PennyWiseSmsPlugin.java, rules in pw-sms.js). */
 (function (w) {
   "use strict";
   var cap = w.Capacitor;
@@ -23,6 +23,7 @@
   }
   var ln = isApp ? plugin("LocalNotifications") : null;
   var app = isApp && platform === "android" ? plugin("PennyWiseApp") : null;
+  var smsP = isApp && platform === "android" ? plugin("PennyWiseSms") : null;
 
   /* Reminders. Each one: { title, body, at: Date, extra: { go } }. IDs 1000 and up are PennyWise's. */
   var channelReady = null;
@@ -105,6 +106,22 @@
     takeLaunchAction: function () {
       if (!app) return Promise.resolve("");
       return app.takeLaunchAction().then(function (r) { return (r && r.action) || ""; }, function () { return ""; });
+    },
+    /* Bank SMS (Android app). null elsewhere. status() resolves { available, state, notify }; an older app without
+       the SMS part resolves { available: false }. */
+    sms: !smsP ? null : {
+      status: function () {
+        return smsP.status().then(function (r) { return r || { available: false }; }, function () { return { available: false }; });
+      },
+      ask: function () { return smsP.requestAccess(); },
+      /* messages received after "since" (ms), newest first: [{ id, from, body, at }] (banks only, never people) */
+      read: function (since, limit) {
+        return smsP.read({ since: Math.max(0, Math.floor(Number(since) || 0)), limit: limit || 1500 })
+          .then(function (r) { return (r && r.messages) || []; });
+      },
+      setNotify: function (on) { return smsP.setNotify({ on: !!on }); },
+      stop: function () { return smsP.stop(); },
+      openSettings: function () { return smsP.openSettings(); }
     },
     /* The app lock (Android): resolves { available, enabled } */
     lockAvailable: app ? function () { return app.lockStatus(); } : null,

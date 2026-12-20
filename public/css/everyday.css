@@ -172,6 +172,7 @@
 .import-table .desc { max-width: 340px; }
 .import-table .desc span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .import-table .desc small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-table .desc .line-date { display: none; }     /* phones only: the date column is folded in there */
 .import-table select { min-height: 36px; padding: 4px 30px 4px 10px; font-size: 13px; max-width: 170px; }
 .import-table .amt { text-align: right; white-space: nowrap; font-weight: 600; color: var(--ink); }
 .import-table .amt.is-in { color: var(--green-text); }
@@ -280,3 +281,58 @@
 }
 /* the names in "Coming up" are links: a full 44px tap area without changing the line height */
 .soon-main > a { display: inline-block; padding: 11px 0; margin: -11px 0; }
+
+/* Bank messages (Android app, Import page) */
+.sms-card .card-head { flex-wrap: wrap; }
+.sms-card .card-head > div:first-child { flex: 1 1 16em; }
+.sms-go { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; margin-top: 4px; }
+.sms-range { flex: 1 1 12em; max-width: 280px; }
+.sms-go .btn { flex: 0 0 auto; min-height: 44px; }
+.sms-card .form-message:not(:empty) { margin-top: 14px; }
+.sms-card .form-message .btn { margin-top: 10px; }
+.sms-notify { margin-top: 14px; border-top: 1px solid var(--line); }
+.sms-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sms-fine { display: flex; gap: 10px; flex: 1 1 18em; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.sms-fine > i { margin-top: 3px; color: var(--green-text); }
+.sms-foot .btn { min-height: 44px; }
+/* "What was it for?" under each payment found in a bank message */
+.import-table .desc .line-note { display: block; width: 100%; max-width: 260px; min-height: 40px; margin-top: 6px; padding: 6px 10px; font-size: 13.5px; }
+.import-table .desc .line-note::placeholder { color: var(--muted); }
+/* the overview's note about new payments in the bank messages */
+.sms-nudge { align-items: center; flex-wrap: wrap; margin-bottom: 18px; animation: sms-in var(--dur-slow, 400ms) var(--ease-out) both; }
+.sms-nudge > span { flex: 1 1 16em; }
+.sms-nudge .btn { margin-left: auto; min-height: 44px; }
+@keyframes sms-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) {
+  .sms-go .btn { width: 100%; }
+  .sms-range { max-width: none; }
+  .import-table .desc .line-note { max-width: 100%; min-height: 44px; }
+}
+/* Phones: each imported line is a small card (no sideways scrolling): name and amount, the date, the note box,
+   then the category picker across the full width */
+@media (max-width: 600px) {
+  .import-table, .import-table tbody { display: block; width: 100%; }
+  .import-table thead tr { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .import-table thead th { padding: 0; border: 0; }
+  .import-table thead th:not(:first-child) { display: none; }
+  .import-table thead th:first-child::after { content: "Tick all"; margin-left: 10px; font-size: 12.5px; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 500; vertical-align: middle; }
+  .import-table tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-areas: "box desc amt" "box cat ."; column-gap: 10px; row-gap: 4px; padding: 14px; border-top: 1px solid var(--line); }
+  .import-table td { display: block; padding: 0; border: 0; }
+  .import-table td:nth-child(1) { grid-area: box; padding-top: 2px; }
+  .import-table td:nth-child(2) { display: none; }          /* the date moves under the name */
+  .import-table .desc .line-date { display: inline; }
+  .import-table .desc small.line-date { display: block; }
+  .import-table td:nth-child(3) { grid-area: desc; }
+  .import-table td:nth-child(4) { grid-area: cat; margin-top: 6px; }
+  .import-table td:nth-child(5) { grid-area: amt; }
+  .import-table .desc { max-width: none; }
+  .import-table .desc .import-note { white-space: normal; overflow: visible; }
+  .import-table select { width: 100%; max-width: none; min-height: 44px; font-size: 14px; }
+  .import-table .desc .line-note { max-width: none; }
+  .import-table tr.is-dupe td:not(:first-child) { text-decoration: none; }
+  .import-table tr.is-dupe .desc > span, .import-table tr.is-dupe .amt { text-decoration: line-through; text-decoration-color: rgba(var(--tint), 0.3); }
+}
+/* a button inside a notice keeps its button look (notice links draw an underline) */
+.notice a.btn-primary, .notice a.btn-primary:hover { color: var(--accent-ink); background: var(--accent); background-size: auto; }
+.notice a.btn-primary:hover { background: var(--accent-hover); }
+.sms-card + .card { margin-top: 16px; }

@@ -441,7 +441,12 @@
     if (!N || !N.isApp) return;
     if (N.onNotificationTap) N.onNotificationTap(function (extra) { goAction(extra && extra.go); });
     if (N.takeLaunchAction) {
-      var check = function () { N.takeLaunchAction().then(function (a) { if (a) goAction(a === "pay" ? "pay.html" : a === "spending" ? "BudgetTrack.html" : a); }); };
+      var check = function () {
+        N.takeLaunchAction().then(function (a) {
+          if (a === "sms") { w.location.href = "import.html?sms=new"; return; }      // the "new bank payment" notification
+          if (a) goAction(a === "pay" ? "pay.html" : a === "spending" ? "BudgetTrack.html" : a);
+        });
+      };
       check();
       doc.addEventListener("visibilitychange", function () { if (!doc.hidden) check(); });
     }
@@ -458,6 +463,50 @@
       if (set.bills || set.repeats || set.evening) return N.notifications.permission(true);
     }, function () { /* older app */ });
     ready.then(function () { PW.scheduleReminders(); }, function () { PW.scheduleReminders(); });
+    if (N.sms && w.PWSms && /dashboard(\.html)?$/.test(w.location.pathname)) smsNudge(N.sms);
+  }
+
+  /* New payments in the bank SMS since the person last looked (Android app, only with "Tell me about new bank
+     payments" on): a note on the overview that opens the list. Payments already in PennyWise are not counted. */
+  function smsNudge(api) {
+    session().then(function (s) {
+      if (!s) return null;
+      var seen = 0;
+      try { seen = Number(localStorage.getItem("pw_sms_seen_" + s.user.id)) || 0; } catch (e) { seen = 0; }
+      if (!seen) return null;
+      return api.status().then(function (st) {
+        if (!st || !st.available || st.state !== "granted" || !st.notify) return null;
+        return api.read(seen, 500).then(function (msgs) {
+          var found = w.PWSms.readAll(msgs).payments;
+          if (!found.length) return null;
+          var from = new Date(found[found.length - 1].at.getTime() - 3600000).toISOString();
+          return s.client.from("payments").select("client_ref, upi_ref, amount, paid_at").gte("paid_at", from).limit(1000).then(function (r) {
+            var have = (r && !r.error && r.data) || [];
+            var fresh = found.filter(function (p) {
+              return !have.some(function (q) {
+                return q.client_ref === p.clientRef || (p.upiRef && q.upi_ref === p.upiRef) ||
+                  (Math.abs(Number(q.amount) - p.amount) < 0.005 && Math.abs(new Date(q.paid_at) - p.at) <= 45 * 60000);
+              });
+            });
+            if (fresh.length) showSmsNudge(fresh);
+          });
+        });
+      });
+    }).catch(function () { /* no note: the Import page still has them */ });
+  }
+  function showSmsNudge(list) {
+    var head = doc.querySelector(".app-main .page-head");
+    if (!head || doc.getElementById("smsNudge")) return;
+    var total = list.reduce(function (t, p) { return t + p.amount; }, 0);
+    var p = doc.createElement("p");
+    p.className = "notice is-accent sms-nudge";
+    p.id = "smsNudge";
+    p.setAttribute("role", "status");
+    p.innerHTML = '<i class="fas fa-comment-sms" aria-hidden="true"></i><span><strong>' + list.length + (list.length === 1 ? " new payment" : " new payments") +
+      "</strong> in your bank messages (" + PW.escapeHtml(money(total)) + "). Say what " + (list.length === 1 ? "it was" : "they were") + ' for and PennyWise files ' +
+      (list.length === 1 ? "it" : "them") + ".</span>" +
+      '<a class="btn btn-primary btn-sm" href="import.html?sms=new"><i class="fas fa-list-check" aria-hidden="true"></i>Sort ' + (list.length === 1 ? "it" : "them") + "</a>";
+    head.insertAdjacentElement("afterend", p);
   }
 
   /* ------------------------------------------------------------------ start */

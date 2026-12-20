@@ -270,6 +270,70 @@ eq("line ref: stable", S.lineRef(tx[0], 0), r1);
 eq("line ref: two identical lines differ", r1 !== r2, true);
 eq("line ref: shape", /^imp-[0-9a-f]{16}$/.test(r1), true);
 
+/* ---------------------------------------------------------------- bank SMS (Android app) */
+const PWSms = require(path.join(__dirname, "../../public/js/pw-sms.js"));
+const SAMPLES = require(path.join(__dirname, "bank-sms-samples.json"));
+SAMPLES.forEach((x) => {
+  const c = PWSms.classify(x.from, x.body);
+  eq("sms " + (x.spend ? "spend" : "left out") + ": " + x.note, c.spend, x.spend);
+  if (!x.spend && x.why) eq("sms why: " + x.note, c.why, x.why);
+  if (!x.spend) return;
+  const p = PWSms.read({ from: x.from, body: x.body, at: 1766220000000 });
+  const want = {}, got = {};
+  ["amount", "payee", "vpa", "ref", "kind", "remark"].forEach((k) => { if (x[k] != null) { want[k] = x[k]; got[k] = p[k]; } });
+  want.cardBill = !!x.cardBill; got.cardBill = p.cardBill;
+  eq("sms read: " + x.note, got, want);
+});
+eq("sms sender: new header", PWSms.senderId("JD-HDFCBK-S"), "HDFCBK");
+eq("sms sender: a phone number is never read", [PWSms.senderId("+919876543210"), PWSms.senderId("9876543210")], ["", ""]);
+eq("sms bank name", [PWSms.bankName("HDFCBK"), PWSms.bankName("SBICRD"), PWSms.bankName("SBIUPI"), PWSms.bankName("XYZBNK")], ["HDFC Bank", "SBI Card", "SBI", "XYZBNK"]);
+const smsT = 1766220000000;
+const many = PWSms.readAll([
+  { id: 1, from: "VM-HDFCBK", body: SAMPLES[0].body, at: smsT },
+  { id: 2, from: "VM-PAYTM", body: "Paid Rs.120 to Swiggy from Paytm Wallet. Txn ID 99887766.", at: smsT + 60000 },
+  { id: 3, from: "VM-HDFCBK", body: SAMPLES[0].body, at: smsT + 1000 },
+  { id: 4, from: "BZ-KOTAKB", body: SAMPLES.find((x) => x.why === "in").body, at: smsT },
+  { id: 5, from: "+919800000000", body: "Sent Rs.500 to you", at: smsT },
+  { id: 6, from: "VM-HDFCBK", body: "123456 is the OTP for Rs 99 at X on card XX1234", at: smsT }
+]);
+eq("sms readAll: one per UPI reference, newest first", many.payments.map((p) => p.id), ["2", "1"]);
+eq("sms readAll: same amount from two senders within 3 minutes is marked", [!!many.payments[0].twin, !!many.payments[1].twin], [true, false]);
+eq("sms readAll: counts what was left out (people are not counted)", many.skipped, { in: 1, other: 2 });
+eq("sms ref: stable per message", [PWSms.refFor({ from: "VM-HDFCBK", body: "x", at: 1 }) === PWSms.refFor({ from: "AD-HDFCBK", body: "x", at: 1 }),
+  PWSms.refFor({ from: "VM-HDFCBK", body: "x", at: 1 }) === PWSms.refFor({ from: "VM-HDFCBK", body: "x", at: 2 }), /^sms-[0-9a-f]{16}$/.test(PWSms.refFor({ from: "A", body: "x", at: 1 }))], [true, false, true]);
+
+// The app's notification rules (BankSms.java) must agree with these on every sample. Needs a Java kit (JDK 17+)
+// in PW_JDK or JAVA_HOME; skipped with a note otherwise.
+(function javaAgrees() {
+  const { execFileSync } = require("child_process");
+  const os = require("os");
+  const fsx = require("fs");
+  const homes = [process.env.PW_JDK, process.env.JAVA_HOME, path.join(os.homedir(), ".jdks", "jdk-21.0.13.1+2")].filter(Boolean);
+  const bin = homes.map((h) => path.join(h, "bin")).find((b) => fsx.existsSync(path.join(b, process.platform === "win32" ? "javac.exe" : "javac")));
+  if (!bin) { console.log("NOTE  BankSms.java not checked (no Java kit found)"); return; }
+  const tmp = fsx.mkdtempSync(path.join(os.tmpdir(), "pw-banksms-"));
+  try {
+    const src = path.join(__dirname, "../../mobile/android/app/src/main/java/com/pennywisecorps/app/BankSms.java");
+    try { execFileSync(path.join(bin, "javac"), ["-d", tmp, src, path.join(__dirname, "java", "BankSmsCheck.java")], { stdio: "pipe" }); }
+    catch (e) { console.log("NOTE  BankSms.java not checked (javac in " + bin + " failed; Java 17+ needed)"); return; }
+    const extra = [["VM-HDFCBK", "Rs 99.50 debited from A/c XX1234 on 20-12-26"], ["VM-HDFCBK", "\u20B9 1,00,000 spent on HDFC Bank Card XX1234 at TANISHQ on 20-12-26"]];
+    const all = SAMPLES.map((x) => [x.from, x.body]).concat(extra);
+    const input = path.join(tmp, "in.txt");
+    fsx.writeFileSync(input, all.map((m) => Buffer.from(m[0]).toString("base64") + "\t" + Buffer.from(m[1]).toString("base64")).join("\n"));
+    const lines = execFileSync(path.join(bin, "java"), ["-cp", tmp, "com.pennywisecorps.app.BankSmsCheck", input], { encoding: "utf8" }).trim().split(/\r?\n/);
+    let same = 0;
+    all.forEach((m, i) => {
+      const js = PWSms.classify(m[0], m[1]);
+      const j = lines[i].split("\t");
+      const jv = [j[0] === "true", j[0] === "true" ? Number(j[1]) : 0, j[0] === "true" ? "" : j[2], j[0] === "true" ? j[3] : ""];
+      const wv = [js.spend, js.spend ? js.amount : 0, js.spend ? "" : js.why, js.spend ? js.bank : ""];
+      if (JSON.stringify(jv) === JSON.stringify(wv)) same++;
+      else eq("app and website agree: " + m[1].slice(0, 50), jv, wv);
+    });
+    eq("app (Java) and website read all " + all.length + " sample messages the same way", same, all.length);
+  } finally { fsx.rmSync(tmp, { recursive: true, force: true }); }
+})();
+
 /* ---------------------------------------------------------------- speed */
 const t0 = Date.now();
 for (let i = 0; i < 2000; i++) PWRemark.resolve("eggs and bread " + i, { categories: MINE, model: MODEL });

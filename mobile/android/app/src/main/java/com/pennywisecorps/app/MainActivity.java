@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PennyWiseUpiPlugin.class);
         // The app lock (fingerprint, face or phone PIN) and the home-screen shortcuts.
         registerPlugin(PennyWiseAppPlugin.class);
+        // Bank SMS read on the phone (Import page) and the "new bank payment" notification (SmsReceiver).
+        registerPlugin(PennyWiseSmsPlugin.class);
         super.onCreate(savedInstanceState);
 
         // The phone's Back button goes to the previous PennyWise page, and closes the app only on the first page.

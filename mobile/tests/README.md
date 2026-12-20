@@ -35,6 +35,12 @@ adb install -r tests\fake-upi\app\build\outputs\apk\two\debug\app-two-debug.apk
 node tests\device-test.js tests\out
 ```
 
+Bank SMS: `node tests\\sms-device-test.js tests\\out` (22 checks) needs an emulator with a "Google APIs" image (not
+"Google Play"), because it adds test messages to the phone's SMS inbox as root. It checks the SMS permission
+question, which messages the app reads (banks with an amount only, never people), the "new bank payment"
+notification for a live SMS (and none for a person's SMS or an OTP), what tapping it opens, switching it off, and
+"Stop reading my messages". Its test messages are removed at the end.
+
 It needs a debug build (Android lets tools look inside the pages of debug builds only). It wipes the PennyWise
 app's data on that phone at the start, sets a throwaway screen-lock PIN for the lock checks and removes it at the
 end, and leaves a few screenshots in the folder given. Use a test phone or emulator, not your own phone.

@@ -42,8 +42,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *               With the lock on, PennyWise asks for it when the app starts and when it comes back after a minute
  *               or more away. The app is also hidden from screenshots and from the recent-apps screen
  *               (FLAG_SECURE). PennyWise never sees the fingerprint or PIN: Android checks them.
- * Shortcuts     takeLaunchAction()      { action: "quick" | "pay" | "spending" | "" }, once: which home-screen
- *               shortcut (long-press the app icon) opened the app. See res/xml/shortcuts.xml.
+ * Shortcuts     takeLaunchAction()      { action: "quick" | "pay" | "spending" | "sms" | "" }, once: which home-screen
+ *               shortcut (long-press the app icon) opened the app (res/xml/shortcuts.xml), or "sms" when it was
+ *               the "new bank payment" notification (SmsReceiver).
  */
 @CapacitorPlugin(name = "PennyWiseApp")
 public class PennyWiseAppPlugin extends Plugin {
@@ -93,6 +94,7 @@ public class PennyWiseAppPlugin extends Plugin {
         if (a.equals(pkg + ".QUICK")) launchAction = "quick";
         else if (a.equals(pkg + ".PAY")) launchAction = "pay";
         else if (a.equals(pkg + ".SPENDING")) launchAction = "spending";
+        else if (a.equals(pkg + ".SMS")) launchAction = "sms";          // the "new bank payment" notification
     }
 
     @PluginMethod

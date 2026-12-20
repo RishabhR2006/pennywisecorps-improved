@@ -12,15 +12,34 @@ What the app adds to the website:
 | Learns by itself whether the payment went through | Yes, from the UPI app's answer (when the UPI app gives one; otherwise it asks) | No (iPhone apps do not get an answer back), so it asks | No, so it asks |
 | Save "Download my data" and the spending PDF | Into Downloads (Android 9 and older: share menu) | Share sheet (Save to Files, AirDrop, mail) | Normal download |
 | Share a bank SMS or UPI receipt to PennyWise to add it | Yes (Share > PennyWise) | No (paste it in "Add one I paid") | Paste it in "Add one I paid" |
+| Read the bank's payment SMS and list them to sort into categories | Yes (Import page, after the person taps "Read bank messages"; optional notification for each new one) | No (iPhones do not let apps read SMS) | No |
 | Scan a UPI QR code | Yes | Yes | Yes |
 | Reminders (bill due, repeating payment, evening check) | Phone notifications, set on the phone | Phone notifications (not yet built or run on an iPhone) | A calendar file (.ics) |
 | App lock (fingerprint, face or phone PIN) | Yes, after a minute away; hidden from screenshots while on | Not yet | No |
 | Home-screen shortcuts (long-press the icon) | Add spending, Pay with UPI, Spending | No | No |
 
 PennyWise never sees a bank account, card or UPI PIN and cannot move money: the person's own UPI app does the
-payment. The app asks only for the camera (to scan UPI QR codes, after the person taps Scan QR) and, once, for
-permission to show reminders (the person can say no). It does not read
-SMS, contacts or anything else, and it is excluded from phone backups (the log-in session stays on the phone).
+payment. The app asks for the camera (to scan UPI QR codes, after the person taps Scan QR), once for permission to
+show reminders (the person can say no), and on Android for SMS only when the person taps "Read bank messages" on
+the Import page. It does not read contacts or anything else, and it is excluded from phone backups (the log-in
+session stays on the phone).
+
+### Bank SMS (Android)
+
+* `PennyWiseSmsPlugin.java` reads the SMS inbox on the phone and hands the page only messages from senders with a
+  name (banks, cards, wallets: "JD-HDFCBK-S"), never from phone numbers, and only ones that mention an amount.
+* `../public/js/pw-sms.js` decides which are money going out (UPI, card, ATM, e-mandate) and reads the amount, who
+  was paid, the note when the bank includes one (most do not), the UPI reference and the time. OTPs, reminders
+  ("will be debited"), requests, failed payments and money coming in are left out. The Import page lists them:
+  a sure category is filled in (a note in the message, or a payee like "Swiggy"); otherwise the person types what it
+  was for or picks a category. Payments already in PennyWise (same message, same UPI reference, or the same amount
+  within 45 minutes of one added in PennyWise) are not added twice.
+* `SmsReceiver.java` + `BankSms.java`: with "Tell me about new bank payments" on, each new bank SMS about money
+  going out shows a notification ("₹120.00 paid · HDFC Bank"; "New bank payment" on the lock screen). Tapping it
+  opens the list. `BankSms.java` has the same rules as `pw-sms.js`; `tools/tests/unit.js` checks they agree on
+  every message in `tools/tests/bank-sms-samples.json` (needs a Java kit; skipped with a note otherwise).
+* READ_SMS and RECEIVE_SMS are restricted on Google Play: see the Play Console step below. A build without the two
+  `<uses-permission>` lines for SMS in `AndroidManifest.xml` hides the feature by itself.
 
 ## Folders
 
@@ -88,6 +107,14 @@ build below, where that is switched off.
    * Financial features declaration: personal budgeting / expense tracking; the app does not offer loans, accounts or
      payments itself (payments are made in the person's UPI app).
    * Camera permission: used only to scan UPI QR codes.
+   * SMS permissions (App content > Sensitive app permissions > SMS and Call Log): declare READ_SMS and RECEIVE_SMS
+     under the exception for **SMS-based money management** (apps that track and manage budget). Describe the use:
+     reads bank and card transaction SMS on the device to list the person's spending for budgeting; nothing is
+     uploaded; only after the person taps "Read bank messages". Google may ask for a short video of the feature and
+     reviews it by hand; if it says no, remove the two SMS permission lines and the `SmsReceiver` entry from
+     `AndroidManifest.xml` and publish without it (the Import page then shows only statements).
+   * Data safety, with SMS: add "SMS or MMS" under messages, processed on the device only, not collected or shared
+     (only the payments the person chooses are saved, as financial info).
    * Content rating questionnaire, target audience (18+ is simplest), store listing text and screenshots.
 5. New personal developer accounts must first run a closed test (at least 12 testers for 14 days) before the app
    can go to production. Play Console shows the current rule when you start.

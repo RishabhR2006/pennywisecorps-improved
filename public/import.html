@@ -81,6 +81,37 @@
         <li id="step3"><span>3</span>Done</li>
       </ol>
 
+      <section class="card enter sms-card" id="smsCard" hidden aria-labelledby="smsTitle">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="smsTitle">Your bank messages</h2>
+            <p class="card-sub">Your bank texts you whenever money leaves your account or card. PennyWise reads those texts and lists each payment, including ones made straight from Google Pay or by card, for you to sort into categories.</p>
+          </div>
+          <span class="privacy-pill"><i class="fas fa-lock" aria-hidden="true"></i>Read on this phone, never uploaded</span>
+        </div>
+        <div class="sms-go">
+          <div class="pw-field sms-range">
+            <label for="smsRange">How far back</label>
+            <select id="smsRange">
+              <option value="new" id="smsNewOpt" hidden disabled>New since you last checked</option>
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 3 months</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="smsRead" data-magnetic><i class="fas fa-comment-sms" aria-hidden="true"></i>Read bank messages</button>
+        </div>
+        <p class="form-message" id="smsMsg" role="status" aria-live="polite"></p>
+        <div class="setting-row sms-notify">
+          <div><strong>Tell me about new bank payments</strong><p>A notification when your bank texts about money going out. Tap it to file the payment.</p></div>
+          <input type="checkbox" class="switch" role="switch" id="smsNotify" aria-label="Tell me about new bank payments">
+        </div>
+        <div class="sms-foot">
+          <p class="sms-fine"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Only messages from banks, cards and wallets are looked at, never messages from people. OTPs, reminders, requests and money coming in are left out.</span></p>
+          <button type="button" class="btn btn-ghost btn-sm" id="smsStop" hidden><i class="fas fa-ban" aria-hidden="true"></i>Stop reading my messages</button>
+        </div>
+      </section>
+
       <section class="card enter" id="pickCard" aria-labelledby="pickTitle">
         <div class="card-head">
           <div>
@@ -177,6 +208,7 @@
   <script src="js/pw-remark.js"></script>
   <script src="js/pw-remark-model.js"></script>
   <script src="js/pw-pay.js"></script>
+  <script src="js/pw-sms.js"></script>
   <script src="js/pages/import.js"></script>
   <script src="js/pw-native.js"></script>
   <script src="js/pw-everyday.js"></script>

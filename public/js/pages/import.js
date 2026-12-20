@@ -1,4 +1,6 @@
-/* import.html: add spending from a bank or card statement (CSV, Excel, PDF), read on this device.
+/* import.html: add spending from a bank or card statement (CSV, Excel, PDF), read on this device, or (Android app)
+   from the bank SMS on the phone (js/pw-sms.js decides which messages are payments; PennyWiseSmsPlugin.java reads
+   them, only from banks, never from people).
    The file never leaves the browser: it is turned into lines here (js/pw-logic.js reads dates, amounts, columns and
    UPI narrations), each line gets a category from the remark model, and only the lines the person keeps are sent,
    through pw_import_payments (this month: into the budget; earlier months: history only; already there: skipped).
@@ -9,10 +11,12 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   "use strict";
   var L = window.PWLogic, S = L.statement;
   var MAX_BYTES = 10 * 1024 * 1024;
-  var state = { user: null, budgets: [], rules: { remark: {}, payee: {} }, lines: [], credits: 0, file: null, pdfData: null };
+  var state = { user: null, budgets: [], rules: { remark: {}, payee: {} }, lines: [], credits: 0, file: null, pdfData: null,
+                source: "", smsSkipped: null, smsHidden: 0 };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return PW.escapeHtml(s); }
   function money(n) { return PW.money(n, Number(n) % 1 ? 2 : 0); }
+  function fmtTime(d) { return d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).replace(/\s?(am|pm)$/i, function (m) { return " " + m.trim().toLowerCase(); }); }
   function fmtDate(d) { return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" }); }
   function monthNo(d) { return d.getFullYear() * 12 + d.getMonth(); }
   function spendBudgets() { return state.budgets.filter(function (b) { return L.isSpendCategory(b.category); }); }
@@ -181,17 +185,20 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     state.credits = credits;
     return out;
   }
-  function guessAll() {
+  function guessLine(l) {
+    if (l.picked) return;
     var cats = spendBudgets(), names = cats.map(function (b) { return b.category; });
-    state.lines.forEach(function (l) {
-      if (l.picked) return;
-      var text = [l.remark, l.payee].filter(Boolean).join(" ");
-      var res = window.PWRemark && names.length ? PWRemark.resolve(text, { categories: names, rules: state.rules, payee: l.vpa, model: window.PW_REMARK_MODEL }) : null;
-      var row = res && res.category ? cats.filter(function (b) { return b.category === res.category; })[0] : null;
-      l.budgetId = row ? row.id : ""; l.category = row ? row.category : ""; l.sure = !!(res && res.sure);
-      if (!row) l.include = false;
-    });
+    var text = [l.remark, l.payee].filter(Boolean).join(" ");
+    var res = window.PWRemark && names.length && text ? PWRemark.resolve(text, { categories: names, rules: state.rules, payee: l.vpa, model: window.PW_REMARK_MODEL }) : null;
+    var row = res && res.category ? cats.filter(function (b) { return b.category === res.category; })[0] : null;
+    // A bank message has no note most of the time: PennyWise asks rather than guesses (a sure match, like a
+    // payee chosen before or "Swiggy", is still filled in).
+    if (l.sms && !(res && res.sure)) row = null;
+    l.budgetId = row ? row.id : ""; l.category = row ? row.category : ""; l.sure = !!(res && res.sure && row);
+    if (!row) l.include = false;
+    else if (l.sms && !l.held) l.include = true;
   }
+  function guessAll() { state.lines.forEach(guessLine); }
   /* Lines that are already in PennyWise. Sure: the same line imported before, or the same UPI reference. Likely: the
      same amount within a day and a word in common (the note or payee), e.g. "Swiggy" typed in by hand. Same amount
      within a day with nothing in common is only pointed out, and stays ticked. */
@@ -203,37 +210,49 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   }
   function overlap(a, b) { for (var k in a) if (b[k]) return true; return false; }
   function markDuplicates(existing) {
-    var used = {};
+    var used = {}, sureHit = {};
     var thisMonth = monthNo(new Date());
-    state.lines.forEach(function (l) {
-      l.note = ""; l.noteKind = ""; l.dupe = false;
-      var hit = null, sure = false, maybe = null;
-      for (var i = 0; i < existing.length && !hit; i++) {
+    // First the sure matches for every line (the same line or message, the same UPI reference), so a "looks like"
+    // match for one line can never take the payment that another line surely is.
+    state.lines.forEach(function (l, k) {
+      for (var i = 0; i < existing.length; i++) {
         var p = existing[i];
         if (used[p.id]) continue;
-        if (p.client_ref === l.ref || (l.upiRef && p.upi_ref && p.upi_ref === l.upiRef)) { hit = p; sure = true; }
+        if (p.client_ref === l.ref || (l.upiRef && p.upi_ref && p.upi_ref === l.upiRef)) { used[p.id] = true; sureHit[k] = p; break; }
       }
+    });
+    state.lines.forEach(function (l, k) {
+      l.note = ""; l.noteKind = ""; l.dupe = false; l.sureDupe = false; l.held = false;
+      var hit = sureHit[k] || null, sure = !!hit, maybe = null;
       var mine = words([l.payee, l.remark, l.vpa, l.desc].join(" "));
       for (var j = 0; j < existing.length && !hit; j++) {
         var q = existing[j];
         if (used[q.id] || Math.abs(Number(q.amount) - l.amount) > 0.005) continue;
         if (Math.abs(new Date(q.paid_at) - l.paidAt) > 36 * 3600000) continue;
         if (l.upiRef && q.upi_ref) continue;                       // both have UPI references, and they differ
-        if (overlap(mine, words([q.remark, q.payee_name, q.payee_vpa, q.category].join(" ")))) hit = q;
+        // a bank SMS has the exact time: the same amount within 45 minutes is the payment already added
+        if (l.exact && Math.abs(new Date(q.paid_at) - l.paidAt) <= 45 * 60000) hit = q;
+        else if (overlap(mine, words([q.remark, q.payee_name, q.payee_vpa, q.category].join(" ")))) hit = q;
         else if (!maybe) maybe = q;
       }
       var what = function (x) { return money(x.amount) + (x.remark ? " \u201c" + x.remark + "\u201d" : "") + " on " + fmtDate(new Date(x.paid_at)); };
       if (hit) {
         used[hit.id] = true;
-        l.include = false; l.dupe = true; l.noteKind = "is-dupe";
+        l.include = false; l.dupe = true; l.sureDupe = sure; l.noteKind = "is-dupe";
         l.note = (sure ? "Already in PennyWise: " : "Looks like what you added: ") + what(hit);
+      } else if (l.twin) {
+        l.include = false; l.held = true; l.noteKind = "is-maybe";
+        l.note = "Probably the same payment as the " + l.twin.bank + " message at " + fmtTime(l.twin.at) + ". Tick it if it was not.";
+      } else if (l.cardBill) {
+        l.include = false; l.held = true; l.noteKind = "is-maybe";
+        l.note = "Looks like a credit card bill. Card spends are counted when they happen, so this is left out. Tick it to add it anyway.";
       } else if (maybe) {
         l.noteKind = "is-maybe";
         l.note = "Same amount as " + what(maybe) + ". Untick it if that was this payment.";
       } else if (monthNo(l.date) < thisMonth) {
         l.noteKind = "is-history"; l.note = "Earlier month: saved to history, this month's budget does not change";
       }
-      if (!l.note && !l.budgetId) { l.noteKind = "is-bad"; l.note = "Pick a category to include it"; }
+      if (!l.note && !l.budgetId) { l.noteKind = "is-bad"; l.note = l.sms ? "What was it for? Pick a category to add it" : "Pick a category to include it"; }
     });
   }
 
@@ -245,9 +264,14 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       return '<tr class="' + (l.include ? "" : "is-skip") + (l.dupe ? " is-dupe" : "") + '" data-i="' + i + '">' +
         '<td><input type="checkbox" class="line-box" ' + (l.include ? "checked " : "") + 'aria-label="Include ' + esc(l.payee || l.remark || "this line") + ", " + esc(money(l.amount)) + '"></td>' +
         "<td>" + esc(fmtDate(l.date)) + "</td>" +
-        '<td class="desc"><span title="' + esc(l.desc) + '">' + esc(l.payee || l.remark || l.desc) + "</span>" +
-        (l.remark && l.remark !== l.payee ? "<small>" + esc(l.remark) + "</small>" : "") +
-        (l.note ? '<small class="import-note ' + l.noteKind + '">' + esc(l.note) + "</small>" : "") + "</td>" +
+        (l.sms
+          ? '<td class="desc"><span title="' + esc(l.desc) + '">' + esc(l.payee || l.vpa || "Payment from " + l.bank) + "</span>" +
+            "<small>" + esc(l.bank) + " \u00b7 " + "<span class=\"line-date\">" + esc(fmtDate(l.date)) + ", </span>" + esc(fmtTime(l.date)) + "</small>" +
+            '<label class="sr-only" for="note' + i + '">What was it for</label><input type="text" class="line-note" id="note' + i + '" maxlength="50" autocomplete="off" enterkeyhint="done" placeholder="What was it for?" value="' + esc(l.remark) + '">'
+          : '<td class="desc"><span title="' + esc(l.desc) + '">' + esc(l.payee || l.remark || l.desc) + "</span>" +
+            '<small class="line-date">' + esc(fmtDate(l.date)) + "</small>" +
+            (l.remark && l.remark !== l.payee ? "<small>" + esc(l.remark) + "</small>" : "")) +
+        '<small class="import-note ' + l.noteKind + '"' + (l.note ? "" : " hidden") + ">" + esc(l.note) + "</small></td>" +
         '<td><label class="sr-only" for="cat' + i + '">Category</label><select id="cat' + i + '" class="line-cat' + (l.budgetId && !l.sure && !l.picked ? " is-unsure" : "") + '">' + opts + "</select></td>" +
         '<td class="amt num">' + esc(money(l.amount)) + "</td></tr>";
     }).join("");
@@ -282,10 +306,30 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       if (!b) l.include = false;
       tr.querySelector(".line-box").checked = l.include;
       var note = tr.querySelector(".import-note.is-bad");
-      if (note && b) note.remove();
+      if (note && b) note.hidden = true;
     }
     tr.classList.toggle("is-skip", !l.include);
     count();
+  });
+  var noteTimer = null;
+  $("lineRows").addEventListener("input", function (e) {
+    if (!e.target.classList.contains("line-note")) return;
+    var tr = e.target.closest("tr"), l = state.lines[+tr.dataset.i];
+    l.remark = e.target.value.replace(/\s+/g, " ").trim().slice(0, 50);
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () {
+      if (l.picked || l.dupe || l.held) return;
+      var had = l.budgetId;
+      guessLine(l);
+      var sel = tr.querySelector("select");
+      sel.value = l.budgetId; sel.classList.toggle("is-unsure", false);
+      tr.querySelector(".line-box").checked = l.include;
+      tr.classList.toggle("is-skip", !l.include);
+      var note = tr.querySelector(".import-note");
+      if (l.budgetId && note.classList.contains("is-bad")) { note.hidden = true; }
+      else if (!l.budgetId) { note.className = "import-note is-bad"; note.textContent = "What was it for? Pick a category to add it"; note.hidden = false; }
+      if (had !== l.budgetId) count();
+    }, 250);
   });
   $("allBox").addEventListener("change", function () {
     var on = this.checked;
@@ -297,6 +341,8 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   function reset() {
     state.lines = []; state.file = null; state.pdfData = null;
     $("reviewCard").hidden = true; $("doneCard").hidden = true; $("pickCard").hidden = false;
+    $("smsCard").hidden = !state.smsOn; smsSay("");
+    state.source = ""; state.smsHidden = 0; state.smsSkipped = null;
     $("pdfPassForm").hidden = true; $("pdfPass").value = "";
     $("fileInput").value = "";
     $("dropTitle").textContent = "Drop the file here, or tap to choose it";
@@ -359,25 +405,57 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       return;
     }
     if (!lines.length) { say("No spending found in that statement" + (state.credits ? " (only money coming in)." : "."), "warn"); return; }
+    state.source = "file";
+    review(lines);
+  }
+
+  /* Both ways in (a statement, bank messages) end here: categories, duplicates, then the list to check. */
+  function review(lines) {
+    var sms = state.source === "sms";
     state.lines = lines.sort(function (a, b) { return b.date - a.date; });
     guessAll();
     var from = new Date(Math.min.apply(null, lines.map(function (l) { return l.paidAt; })) - 2 * 86400000).toISOString();
     var to = new Date(Math.max.apply(null, lines.map(function (l) { return l.paidAt; })) + 2 * 86400000).toISOString();
-    supabase.from("payments").select("id, client_ref, upi_ref, amount, remark, paid_at").gte("paid_at", from).lte("paid_at", to).limit(5000)
+    supabase.from("payments").select("id, client_ref, upi_ref, amount, remark, payee_name, payee_vpa, category, paid_at").gte("paid_at", from).lte("paid_at", to).limit(5000)
       .then(function (res) { return res.error ? [] : res.data || []; }, function () { return []; })
       .then(function (existing) {
         markDuplicates(existing);
+        if (sms) {
+          // payments already saved (same message, or same UPI reference) are not shown again
+          var all = state.lines.length;
+          state.lines = state.lines.filter(function (l) { return !l.sureDupe; });
+          state.smsHidden = all - state.lines.length;
+          lines = state.lines;
+          if (!lines.length) {
+            PW.setLoading($("smsRead"), false);
+            smsSay(state.smsHidden === 1 ? "The payment in your bank messages is already in PennyWise." : "All " + state.smsHidden + " payments in your bank messages are already in PennyWise.", "good");
+            return;
+          }
+        }
         var first = lines[lines.length - 1].date, last = lines[0].date;
-        $("reviewSub").textContent = lines.length + (lines.length === 1 ? " line" : " lines") + " of spending from " + fmtDate(first) + " to " + fmtDate(last) + " in " + state.file.name + ".";
+        $("reviewSub").textContent = sms
+          ? lines.length + (lines.length === 1 ? " payment" : " payments") + " in your bank messages" + (+first === +last || fmtDate(first) === fmtDate(last) ? " on " + fmtDate(first) : " from " + fmtDate(first) + " to " + fmtDate(last)) + ". Say what each was for, or pick a category."
+          : lines.length + (lines.length === 1 ? " line" : " lines") + " of spending from " + fmtDate(first) + " to " + fmtDate(last) + " in " + state.file.name + ".";
         var dupes = lines.filter(function (l) { return l.dupe; }).length;
         var noCat = lines.filter(function (l) { return !l.budgetId; }).length;
         var guessed = lines.some(function (l) { return l.guessed; });
-        $("importSummary").innerHTML =
-          (dupes ? "<span><strong>" + dupes + "</strong> already in PennyWise, left out</span>" : "") +
-          (noCat ? "<span><strong>" + noCat + "</strong> need a category</span>" : "") +
-          (state.credits ? "<span><strong>" + state.credits + "</strong> lines of money coming in (salary, refunds) are not spending, so they are left out</span>" : "") +
-          (guessed ? "<span>The file did not say which lines were money out, so every line is treated as spending. Untick any that are not.</span>" : "");
+        var sk = state.smsSkipped || { in: 0, other: 0 };
+        $("importSummary").innerHTML = sms
+          ? (state.smsHidden ? "<span><strong>" + state.smsHidden + "</strong> already in PennyWise, not shown</span>" : "") +
+            (dupes ? "<span><strong>" + dupes + "</strong> look like ones you added, left out</span>" : "") +
+            (noCat ? "<span><strong>" + noCat + "</strong> need a category</span>" : "") +
+            (sk.in ? "<span><strong>" + sk.in + "</strong> " + (sk.in === 1 ? "message" : "messages") + " about money coming in, left out</span>" : "") +
+            (sk.other ? "<span><strong>" + sk.other + "</strong> other bank " + (sk.other === 1 ? "message" : "messages") + " (OTPs, reminders, offers, failed payments) left out</span>" : "")
+          : (dupes ? "<span><strong>" + dupes + "</strong> already in PennyWise, left out</span>" : "") +
+            (noCat ? "<span><strong>" + noCat + "</strong> need a category</span>" : "") +
+            (state.credits ? "<span><strong>" + state.credits + "</strong> lines of money coming in (salary, refunds) are not spending, so they are left out</span>" : "") +
+            (guessed ? "<span>The file did not say which lines were money out, so every line is treated as spending. Untick any that are not.</span>" : "");
+        $("lineRows").closest("table").querySelector("caption").textContent = sms ? "Payments found in your bank messages" : "Lines found in the statement";
+        $("startOver").lastChild.textContent = sms ? "Start over" : "Another file";
+        $("importBtn").innerHTML = '<i class="fas fa-' + (sms ? "check" : "file-import") + '" aria-hidden="true"></i>' + (sms ? "Add to spending" : "Import");
         render();
+        PW.setLoading($("smsRead"), false);
+        $("smsCard").hidden = true;
         $("pickCard").hidden = true;
         $("reviewCard").hidden = false;
         step(2);
@@ -399,7 +477,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     for (var i = 0; i < picked.length; i += 200) {
       if (label) label.lastChild.textContent = "Importing " + Math.min(i + 200, picked.length) + " of " + picked.length;
       var batch = picked.slice(i, i + 200).map(function (l) {
-        return { ref: l.ref, budget: l.budgetId, amount: l.amount, remark: l.remark || l.category, payee_name: l.payee || null,
+        return { ref: l.ref, budget: l.budgetId, amount: l.amount, remark: (l.remark || (l.sms ? l.payee : "") || l.category).slice(0, 140), payee_name: l.payee || null,
                  payee_vpa: l.vpa || null, upi_ref: l.upiRef || null, paid_at: l.paidAt.toISOString() };
       });
       var res;
@@ -423,7 +501,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     var learned = 0;
     picked.forEach(function (l) {
       if (!l.picked || learned >= 25) return;
-      var key = PWRemark.key(l.remark || "");
+      var key = PWRemark.key(l.remark || (l.sms ? l.payee : "") || "");
       if (key) { learned++; PWPay.saveRule(supabase, "remark", key, l.category); }
       if (l.vpa) PWPay.saveRule(supabase, "payee", PWRemark.payeeKey(l.vpa), l.category);
     });
@@ -432,12 +510,139 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (result.history) bits.push(result.history + " saved to history (earlier months)");
     if (result.duplicate) bits.push(result.duplicate + " were already there");
     if (result.error.length) bits.push(result.error.length + " could not be added (" + result.error.slice(0, 2).join("; ") + ")");
-    $("doneTitle").textContent = (result.added + result.history) ? "Imported " + (result.added + result.history) + (result.added + result.history === 1 ? " line" : " lines") : "Nothing new to add";
+    var n = result.added + result.history, unit = state.source === "sms" ? (n === 1 ? " payment" : " payments") : (n === 1 ? " line" : " lines");
+    $("doneTitle").textContent = n ? (state.source === "sms" ? "Added " : "Imported ") + n + unit : "Nothing new to add";
     $("doneText").textContent = bits.join(", ") + ".";
     $("reviewCard").hidden = true;
     $("doneCard").hidden = false;
     step(3);
     if (result.added) window.dispatchEvent(new CustomEvent("pw:payment", { detail: { imported: result.added } }));
+  });
+
+  /* ---------------------------------------------------------------- bank messages (Android app) */
+  function smsApi() { return window.PWNative && window.PWNative.sms; }
+  function seenKey() { return "pw_sms_seen" + (state.user ? "_" + state.user.id : ""); }
+  function getSeen() { try { return Number(localStorage.getItem(seenKey())) || 0; } catch (e) { return 0; } }
+  function setSeen(ms) { try { localStorage.setItem(seenKey(), String(ms)); } catch (e) { /* private mode */ } }
+  function smsSay(text, kind, html) {
+    var m = $("smsMsg");
+    if (!m) return;
+    m.className = "form-message" + (text ? " notice " + (kind === "bad" ? "is-danger" : kind === "warn" ? "is-warn" : "is-good") : "");
+    if (html) m.innerHTML = html; else m.textContent = text || "";
+  }
+  function smsDenied() {
+    smsSay("x", "warn", "<span>SMS access is off for PennyWise. To read your bank messages, allow SMS in the phone\u2019s settings: Apps, PennyWise, Permissions, SMS.</span> " +
+      '<button type="button" class="btn btn-outline btn-sm" id="smsSettings"><i class="fas fa-gear" aria-hidden="true"></i>Open settings</button>');
+  }
+  function showSmsState(st) {
+    $("smsNotify").checked = !!st.notify;
+    $("smsStop").hidden = st.state !== "granted";
+    if (getSeen()) { $("smsNewOpt").hidden = false; $("smsNewOpt").disabled = false; }
+  }
+  // SMS access, asked for only now (after the card above has said what it is for)
+  function smsAccess() {
+    var api = smsApi();
+    return api.status().then(function (st) {
+      if (st.state === "granted" || st.state === "denied" || !st.available) return st;
+      return api.ask();
+    });
+  }
+  function notifyOn(on) {
+    var api = smsApi(), N = window.PWNative;
+    var ok = !on ? Promise.resolve(true) : smsAccess().then(function (st) {
+      if (st.state !== "granted") { smsDenied(); return false; }
+      if (!N.notifications) return true;
+      return N.notifications.permission(true).then(function (p) { return p === "granted"; }, function () { return true; });
+    });
+    return ok.then(function (allowed) {
+      return api.setNotify(on && allowed).then(function (st) {
+        $("smsNotify").checked = !!st.notify;
+        $("smsStop").hidden = st.state !== "granted";
+        if (on && allowed === false && st.state === "granted") smsSay("Notifications are off for PennyWise, so it cannot tell you about new payments. Allow them in the phone\u2019s settings to use this.", "warn");
+        return st;
+      });
+    });
+  }
+  function readSms(range) {
+    var api = smsApi(), btn = $("smsRead");
+    if (!api || btn.classList.contains("is-loading")) return;
+    smsSay("");
+    PW.setLoading(btn, true);
+    var firstTime = !getSeen();
+    smsAccess().then(function (st) {
+      if (!st || st.state !== "granted") { PW.setLoading(btn, false); smsDenied(); return; }
+      var started = Date.now();
+      var since = range === "new" && getSeen() ? getSeen() : started - Number(range || 30) * 86400000;
+      return api.read(since, 3000).then(function (msgs) {
+        setSeen(started);
+        showSmsState(st);
+        // the first time, PennyWise also offers to tell about new payments as they come (switch below)
+        var after = firstTime && !st.notify ? notifyOn(true).catch(function () { /* ignore */ }) : Promise.resolve();
+        return after.then(function () { gotSms(msgs, range); });
+      });
+    }).catch(function (e) {
+      PW.setLoading(btn, false);
+      if (e && e.code === "NO_ACCESS") smsDenied();
+      else smsSay("PennyWise could not read your messages" + (e && e.message ? " (" + e.message + ")" : "") + ". Try again.", "bad");
+    });
+  }
+  function gotSms(msgs, range) {
+    var res = PWSms.readAll(msgs);
+    state.smsSkipped = res.skipped;
+    if (!res.payments.length) {
+      PW.setLoading($("smsRead"), false);
+      smsSay(range === "new" ? "No new payments in your bank messages since you last checked."
+        : "No payments found in your bank messages from the last " + (range === "90" ? "3 months." : range + " days."), "warn");
+      return;
+    }
+    var now = new Date();
+    state.source = "sms";
+    review(res.payments.map(function (p) {
+      return {
+        ref: p.clientRef, date: p.at, paidAt: p.at > now ? new Date(now.getTime() - 60000) : p.at, exact: true, sms: true,
+        amount: p.amount, desc: p.body, payee: p.payee, vpa: p.vpa, upiRef: p.upiRef, remark: p.remark || "",
+        bank: p.bank, kind: p.kind, cardBill: p.cardBill, twin: p.twin ? { bank: p.twin.bank, at: p.twin.at } : null,
+        budgetId: "", category: "", sure: false, picked: false, include: true, note: "", noteKind: ""
+      };
+    }));
+  }
+  function smsSetup() {
+    var api = smsApi();
+    if (!api) return;
+    api.status().then(function (st) {
+      if (!st || !st.available) return;
+      state.smsOn = true;
+      // in the app this page also reads the bank messages
+      var h1 = document.querySelector(".page-head h1"), lede = document.querySelector(".page-head .lede");
+      if (h1) h1.textContent = "Add from your bank";
+      if (lede) lede.textContent = "Read the payment messages your bank sends to this phone, or add weeks at once from a statement. PennyWise sorts each payment into a category and skips anything already added.";
+      $("smsCard").hidden = !$("reviewCard").hidden || !$("doneCard").hidden;
+      $("step1").lastChild.textContent = "Choose what to read";
+      showSmsState(st);
+      if (getSeen()) $("smsRange").value = "new";
+      // opened from the "new bank payment" notification or the overview
+      var want = new URLSearchParams(location.search).get("sms");
+      if (want && st.state === "granted") readSms(want === "new" && getSeen() ? "new" : "30");
+    });
+  }
+  $("smsRead").addEventListener("click", function () { readSms($("smsRange").value); });
+  $("smsNotify").addEventListener("change", function () {
+    var sw = this;
+    sw.disabled = true;
+    notifyOn(sw.checked).then(function () { sw.disabled = false; }, function () { sw.disabled = false; sw.checked = false; });
+  });
+  $("smsStop").addEventListener("click", function () {
+    var api = smsApi();
+    api.stop().then(function (r) {
+      $("smsNotify").checked = false;
+      $("smsStop").hidden = true;
+      if (r && r.later) smsSay("Done. PennyWise will not tell you about new payments, and gives back SMS access when you next close the app.", "good");
+      else if (r && r.settings) smsSay("Turn off SMS for PennyWise in the settings that just opened. New payments are no longer shown.", "good");
+      else smsSay("Done. PennyWise is not reading your messages.", "good");
+    });
+  });
+  $("smsMsg").addEventListener("click", function (e) {
+    if (e.target.closest("#smsSettings") && smsApi()) smsApi().openSettings();
   });
 
   /* ---------------------------------------------------------------- wiring */
@@ -463,5 +668,6 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     var pic = $("profilePicture");
     if (res[2].data && pic && res[2].data.avatar_base64 && res[2].data.avatar_base64 !== "PFP.png") pic.src = res[2].data.avatar_base64;
     if (!spendBudgets().length) say("Make your budget plan first, so the lines have categories to go into.", "warn");
+    smsSetup();
   });
 })();
