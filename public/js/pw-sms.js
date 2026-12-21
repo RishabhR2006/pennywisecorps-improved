@@ -7,6 +7,9 @@
    and reads the amount, who was paid, the reference and the time. OTPs, reminders ("will be debited", "is due"),
    payment requests, failed payments and money coming in are left out.
 
+   It also spots bills that are due ("Total Amt Due Rs 12,345 ... Due Date 05-Jan-27", "Your Airtel bill of Rs 599 is
+   due on 25-Dec"), so they can be added to Bills and recharges with the amount and the date (readBills).
+
    Nothing here leaves the phone: the person checks the list and picks what to save.
    The app's "new bank payment" notification uses the same rules in Java (BankSms.java); tools/tests/unit.js
    runs both on the same sample messages.
@@ -57,7 +60,8 @@
   var FAILED = /\b(?:failed|failure|declined|unsuccessful|not successful|not been successful|could not be (?:processed|completed)|was not processed|timed out)\b/i;
   var REQUEST = /\b(?:has|have) requested\b|\brequested (?:money|payment|rs)\b|\b(?:collect|payment|money) request\b|\brequest(?:ing)? (?:for )?rs\b/i;
   // things that have not happened yet ("will be debited on 22-12", "to be paid by")
-  var LATER = /\b(?:will|shall|would|to|may|might|can|could)\s+(?:soon\s+)?be\s+(?:auto[- ]?)?(?:debited|deducted|charged|paid|sent|transferred|withdrawn|processed|presented|reversed|refunded|credited|collected)\b/gi;
+  // and "ignore if already paid" in a reminder
+  var LATER = /\b(?:will|shall|would|to|may|might|can|could)\s+(?:soon\s+)?be\s+(?:auto[- ]?)?(?:debited|deducted|charged|paid|sent|transferred|withdrawn|processed|presented|reversed|refunded|credited|collected)\b|\b(?:if|once)\s+(?:already\s+|not\s+(?:yet\s+)?)?(?:been\s+)?paid\b|\balready\s+paid\b/gi;
   var OUT = /\b(?:debited|spent|withdrawn|sent|paid|transferred|purchased|deducted|charged)\b|\bdr\.?(?=\s+(?:from|to|a\/c|ac)\b)|\bdebit(?:ed)?\s+(?:of|for|by|with)\b/i;
   var IN = /\b(?:credited|received|deposited|refund(?:ed)?|reversed|reversal|cashback)\b|\bcr\.?(?=\s+(?:to|in|a\/c|ac)\b)/i;
   var STRONG = /\b(?:debited|spent|withdrawn)\b|\b(?:sent|paid|transferred)\s+rs\b/i;
@@ -231,5 +235,146 @@
     return "sms-" + ("0000000" + h1.toString(16)).slice(-8) + ("0000000" + h2.toString(16)).slice(-8);
   }
 
-  return { senderId: senderId, bankName: bankName, classify: classify, read: read, readAll: readAll, refFor: refFor, norm: norm };
+  /* ---------------------------------------------------------------- bills that are due */
+  var MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  function monthOf(word) {
+    var w = String(word || "").toLowerCase().replace(/\.$/, "");
+    if (w.length < 3) return -1;
+    for (var i = 0; i < 12; i++) if (MONTHS[i].indexOf(w) === 0 || (w === "sept" && i === 8)) return i;
+    return -1;
+  }
+  // "05-Jan-27", "05/01/2027", "5 Jan 2027", "Jan 5, 2027", "2027-01-05", "05JAN27", "25-Dec" (no year: the next one)
+  var DATE_AT = /^\W{0,4}(?:date\W{0,3})?(?:(\d{4})-(\d{1,2})-(\d{1,2})\b|(\d{1,2})[-\/. ](\d{1,2})(?:[-\/. ](\d{2,4}))?\b|(\d{1,2})(?:st|nd|rd|th)?[-\/ ]?([A-Za-z]{3,9}\.?)(?:[-\/, ]{0,2}(\d{4}|\d{2}))?(?![A-Za-z0-9])|([A-Za-z]{3,9}\.?)[ -](\d{1,2})(?:st|nd|rd|th)?(?:,?[ -]?(\d{4}))?\b)/;
+  function dateAt(text, sentAt) {
+    var m = text.match(DATE_AT);
+    if (!m) return null;
+    var d, mo, y;
+    if (m[1]) { y = +m[1]; mo = +m[2] - 1; d = +m[3]; }
+    else if (m[4]) { d = +m[4]; mo = +m[5] - 1; y = m[6] ? +m[6] : null; }
+    else if (m[7]) { d = +m[7]; mo = monthOf(m[8]); y = m[9] ? +m[9] : null; }
+    else { mo = monthOf(m[10]); d = +m[11]; y = m[12] ? +m[12] : null; }
+    if (mo < 0 || mo > 11 || d < 1 || d > 31) return null;
+    var sent = new Date(sentAt);
+    if (y !== null && y < 100) y += 2000;
+    if (y === null) {                                 // no year: the first such date from a fortnight before the message
+      y = sent.getFullYear();
+      if (new Date(y, mo, d) < new Date(sent.getFullYear(), sent.getMonth(), sent.getDate() - 15)) y++;
+    }
+    var out = new Date(y, mo, d);
+    if (out.getMonth() !== mo) return null;           // 31 Feb
+    var days = (out - new Date(sent.getFullYear(), sent.getMonth(), sent.getDate())) / 86400000;
+    return days >= -5 && days <= 80 ? out : null;      // a due date near the message, not an old statement period
+  }
+  var DUE_KEY = /\b(?:(?:payment\s*)?due\s*(?:date|dt\.?|on|by|before)?|payable\s*(?:on|by|before)?|pay(?:ment)?\s*(?:by|before)|last\s*date(?:\s*(?:of|for)\s*payment)?|on\s*or\s*before|(?:will|shall)\s*be\s*(?:auto[- ]?)?(?:debited|deducted|presented|collected)\s*(?:on|by)?)\b[\s:.-]*(?:is\b|on\b|by\b)?\s*/gi;
+  function dueDateOf(t, sentAt) {
+    DUE_KEY.lastIndex = 0;
+    var m;
+    while ((m = DUE_KEY.exec(t))) {
+      var d = dateAt(t.slice(m.index + m[0].length, m.index + m[0].length + 30), sentAt);
+      if (d) return { date: d, auto: /debited|deducted|presented|collected/i.test(m[0]) };
+      if (DUE_KEY.lastIndex === m.index) DUE_KEY.lastIndex++;
+    }
+    return null;
+  }
+  // the amount to pay: "Total Amt Due Rs 12,345" before anything else; never a balance, a limit or a fee
+  function billAmounts(t) {
+    var re = /\bRs (\d[\d,]*(?:\.\d{1,2})?)/g, m, total = null, first = null, min = null;
+    while ((m = re.exec(t))) {
+      var before = t.slice(Math.max(0, m.index - 40), m.index), v = toAmount(m[1]);
+      if (!v) continue;
+      if (/\bmin(?:imum)?\.?\s*(?:amt\.?|amount)?\s*(?:due|payable)?\W{0,4}(?:is\W{0,3}|of\W{0,3})?$/i.test(before)) { if (min === null) min = v; continue; }
+      if (/(?:avl|avail(?:able)?|bal(?:ance)?|limit|lmt|late\s*(?:payment\s*)?(?:fee|charges?)|fee|charges?|cashback|reward|save|off|discount|upto|up to)\W*(?:[a-z.]{0,10}\W*){0,2}$/i.test(before)) continue;
+      if (/\btotal\b[^.]{0,25}$/i.test(before) && total === null) total = v;
+      if (first === null) first = v;
+    }
+    var amount = total !== null ? total : first;
+    return amount ? { amount: amount, min: min !== null && min < amount ? min : null } : null;
+  }
+  var PROVIDERS = [
+    [/^(?:AIRTEL|AIRTL|ARTL)/, "Airtel", ""], [/^(?:JIO|RJIL)/, "Jio", ""], [/^(?:VICARE|VFCARE|VIINFO|VODAFN|VILCRE)/, "Vi", "mobile"],
+    [/^BSNL/, "BSNL", ""], [/^ACT/, "ACT Fibernet", "network"], [/^HATH/, "Hathway", "network"], [/^EXCIT/, "Excitel", "network"],
+    [/^(?:TATAPL|TATASK|TSKY)/, "Tata Play", "network"], [/^BESCOM/, "BESCOM", "electricity"], [/^(?:TATAPW|TPWR|TPDDL)/, "Tata Power", "electricity"],
+    [/^ADANI/, "Adani Electricity", "electricity"], [/^(?:MSEDCL|MAHADS|MSEB)/, "MSEDCL", "electricity"], [/^BSES/, "BSES", "electricity"],
+    [/^(?:TNEB|TANGED)/, "TNEB", "electricity"], [/^KSEB/, "KSEB", "electricity"], [/^CESC/, "CESC", "electricity"], [/^TORPWR/, "Torrent Power", "electricity"],
+    [/^BWSSB/, "BWSSB", "water"], [/^(?:MGL|MAHGAS)/, "Mahanagar Gas", "gas"], [/^IGL/, "IGL", "gas"], [/^(?:INDANE|IOCL)/, "Indane", "gas"],
+    [/^(?:LICIND|LICHFL|LIC)/, "LIC", "insurance"]
+  ];
+  var KINDS = {   // bills.bill_type, its emoji, and a name when the sender gives nothing better
+    card: ["custom", "\uD83D\uDCB3", "Credit card"], emi: ["custom", "\uD83C\uDFE6", "Loan EMI"], insurance: ["custom", "\uD83D\uDEE1\uFE0F", "Insurance premium"],
+    electricity: ["electricity", "\u26A1", "Electricity bill"], water: ["water", "\uD83D\uDCA7", "Water bill"], gas: ["custom", "\uD83D\uDD25", "Gas bill"],
+    network: ["network", "\uD83D\uDCF6", "Internet bill"], mobile: ["mobile", "\uD83D\uDCF1", "Mobile bill"], other: ["custom", "\uD83D\uDCB0", "Bill"]
+  };
+  var PAID = /\b(?:received|has been paid|have been paid|paid successfully|successfully paid|is paid|was paid|thank you for (?:your |the )?payment|payment (?:is |was |has been )?(?:successful|credited|realised|realized|processed|posted))\b/i;
+  var BILLISH = /\b(?:bills?|statement|premium|emi|instal?ments?|dues?|outstanding|payable|renewal)\b/i;
+  var NOT_BILL = /\b(?:sip|mutual fund|systematic investment|recharge (?:of|for) rs|recharged|plan expires?|validity|cashback offer|loan (?:offer|approved)|pre[- ]?approved|apply now|kyc)\b/i;
+  function kindOf(t, id) {
+    var p = null;
+    for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i][0].test(id)) { p = PROVIDERS[i]; break; }
+    var isBank = bankName(id) !== id;
+    var kind =
+      /\bemi\b|\bloan\b|\binstal?ments?\b/i.test(t) ? "emi" :
+      (isBank || /\bcredit\s*card\b/i.test(t)) && /\b(?:credit\s*card|card\b[^.]{0,25}(?:x+|\*+|ending(?:\s*(?:with|in))?)\s*\d{4}|statement|min(?:imum)?\s*(?:amt|amount)?\s*due)/i.test(t) ? "card" :
+      p && p[2] ? p[2] :
+      /\bpremium\b|\bpolicy\b|\binsurance\b/i.test(t) ? "insurance" :
+      /\belectricity\b|\bpower\b|\bkwh\b|\bconsumer\s*(?:no|number)\b|\bunits\b/i.test(t) ? "electricity" :
+      /\bwater\b/i.test(t) ? "water" :
+      /\b(?:gas|png|lpg)\b/i.test(t) ? "gas" :
+      /\b(?:broadband|fib(?:er|re)(?:net)?|wi-?fi|internet|dth|xstream)\b/i.test(t) ? "network" :
+      /\b(?:postpaid|mobile|airtel|jio|vodafone|bsnl)\b|\bvi\b/i.test(t) || p ? "mobile" : "other";
+    return { kind: kind, provider: p ? p[1] : "", isBank: isBank };
+  }
+
+  /* One message -> a bill that is due, or null. Result: { kind, type, emoji, name, amount, min, due (Date), dueYmd,
+     auto (paid by auto-debit), sender, at (Date), text } */
+  function readBill(msg) {
+    var id = senderId(msg && msg.from);
+    if (!id) return null;
+    var t = norm(msg && msg.body);
+    if (!t || FAILED.test(t) || NOT_BILL.test(t)) return null;
+    if (OTP.test(t) && OTP_CODE.test(t)) return null;
+    if (classify(msg.from, msg.body).spend) return null;             // money already gone: a payment, not a bill
+    if (PAID.test(t.replace(/\bnot\s+(?:yet\s+)?(?:been\s+)?received\b/gi, " "))) return null;
+    if (!BILLISH.test(t)) return null;
+    var at = Number(msg.at) || Date.now();
+    var due = dueDateOf(t, at);
+    if (!due) return null;
+    var amt = billAmounts(t);
+    if (!amt) return null;
+    var k = kindOf(t, id), info = KINDS[k.kind];
+    var last4 = (t.match(/\b(?:card|a\/?c|acct|account|loan|policy)\b[^.]{0,25}?(?:x+|\*+|ending(?:\s*(?:with|in))?\s*|no\.?\s*[x*]*)(\d{4})\b/i) || [])[1] || "";
+    var bank = k.isBank ? bankName(id) : "", name;
+    if (k.kind === "card") name = (bank && bank !== "your bank" ? (/card$/i.test(bank) ? bank : bank + " credit card") : "Credit card") + (last4 ? " x" + last4 : "");
+    else if (k.kind === "emi") name = (bank && bank !== "your bank" ? bank + " loan EMI" : "Loan EMI") + (last4 ? " x" + last4 : "");
+    else if (k.provider) name = k.provider + (k.kind === "mobile" ? " postpaid" : k.kind === "network" && !/fib|play/i.test(k.provider) ? " internet" : k.kind === "insurance" ? " premium" : k.kind === "gas" && !/gas/i.test(k.provider) ? " gas" : k.kind === "electricity" && !/power|electric/i.test(k.provider) ? " electricity" : "");
+    else name = info[2];
+    var d = due.date;
+    return {
+      kind: k.kind, type: info[0], emoji: info[1], name: name.slice(0, 60), amount: amt.amount, min: amt.min,
+      due: d, dueYmd: d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2),
+      auto: due.auto, sender: id, at: new Date(at), text: t
+    };
+  }
+
+  /* Many messages -> bills due from today on, newest message first, each bill once (a statement and its reminder). */
+  function readBills(msgs, now) {
+    var today = new Date(now || Date.now()); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var seen = {}, out = [];
+    (msgs || []).slice().sort(function (a, b) { return (Number(b && b.at) || 0) - (Number(a && a.at) || 0); }).forEach(function (m) {
+      var b = readBill(m);
+      if (!b || b.due < today) return;
+      var key = b.kind + "|" + b.name.toLowerCase() + "|" + b.dueYmd, had = seen[key];
+      if (had) {                                       // an older message for the same bill: keep what the newer one left out
+        if (!had.min && b.min) had.min = b.min;
+        return;
+      }
+      seen[key] = b;
+      b.clientRef = refFor(m);
+      out.push(b);
+    });
+    out.sort(function (a, b) { return a.due - b.due; });
+    return out;
+  }
+
+  return { senderId: senderId, bankName: bankName, classify: classify, read: read, readAll: readAll, refFor: refFor, norm: norm,
+           readBill: readBill, readBills: readBills };
 });

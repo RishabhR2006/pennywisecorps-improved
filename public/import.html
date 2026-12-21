@@ -113,6 +113,21 @@
         </div>
       </section>
 
+      <section class="card enter bills-found" id="billsCard" hidden aria-labelledby="billsTitle">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="billsTitle">Bills due</h2>
+            <p class="card-sub" id="billsSub">Your messages mention these bills. Add them to Bills and recharges to see them on the Overview and get a reminder before each is due.</p>
+          </div>
+        </div>
+        <ul class="bill-found-list" id="billsList"></ul>
+        <div class="import-bar">
+          <p id="billsCount"></p>
+          <button type="button" class="btn btn-primary" id="billsAdd"><i class="fas fa-file-invoice" aria-hidden="true"></i>Add to my bills</button>
+        </div>
+        <p class="form-message" id="billsMsg" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="card enter" id="pickCard" aria-labelledby="pickTitle">
         <div class="card-head">
           <div>

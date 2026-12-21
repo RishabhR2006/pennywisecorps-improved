@@ -156,6 +156,69 @@ eq("quick: no amount", pq("eggs"), [null, "eggs"]);
 eq("quick: empty", pq("   "), [null, ""]);
 eq("quick: 5km is not 5000", pq("cab 5km 140"), [140, "cab 5km"]);
 eq("quick: zero is no amount", pq("0 eggs"), [null, "eggs"]);
+eq("quick: lunch for 300 (no trailing for)", pq("lunch for 300"), [300, "lunch"]);
+eq("quick: rupees only", pq("taxi 500 rupees only"), [500, "taxi"]);
+eq("quick: I spent ... on the", pq("I spent 300 on the movie"), [300, "movie"]);
+eq("quick: one word kept", pq("for 300"), [300, "for"]);
+
+/* ---------------------------------------------------------------- voice: spoken numbers */
+const sp = (t) => { const r = L.parseQuick(L.spokenText(t)); return [r.amount, r.remark]; };
+eq("voice: two hundred for lunch", sp("two hundred for lunch"), [200, "lunch"]);
+eq("voice: and, rupees", sp("Two hundred and fifty rupees for lunch"), [250, "lunch"]);
+eq("voice: fifteen hundred", sp("fifteen hundred groceries"), [1500, "groceries"]);
+eq("voice: lakh and thousand", sp("two lakh fifty thousand rent deposit"), [250000, "rent deposit"]);
+eq("voice: 1.5 lakh", sp("1.5 lakh bike"), [150000, "bike"]);
+eq("voice: 2 thousand", sp("2 thousand shoes"), [2000, "shoes"]);
+eq("voice: words kept when digits are there", sp("one plus charger 999"), [999, "one plus charger"]);
+eq("voice: a hundred", sp("a hundred chai"), [100, "chai"]);
+eq("voice: twenty-five", sp("twenty-five rupees samosa"), [25, "samosa"]);
+eq("voice: two fifty (Indian pairs)", sp("two fifty for petrol"), [250, "petrol"]);
+eq("voice: one twenty five", sp("one twenty five chai"), [125, "chai"]);
+eq("voice: nine ninety nine", sp("nine ninety nine headphones"), [999, "headphones"]);
+eq("voice: twelve fifty", sp("twelve fifty dinner"), [1250, "dinner"]);
+eq("voice: two fifty thousand", sp("two fifty thousand car"), [250000, "car"]);
+eq("voice: sentence", sp("I paid two thousand five hundred for the electricity bill"), [2500, "electricity bill"]);
+eq("voice: one coffee for eighty", sp("one coffee for eighty"), [80, "1 coffee"]);
+eq("voice: Devanagari digits", L.spokenText("\u0969\u096b\u0966 \u0926\u0942\u0927"), "350 \u0926\u0942\u0927");
+eq("voice: words that are not numbers", L.spokenText("a lot of fun"), "a lot of fun");
+eq("voice: hundred alone stays", L.spokenText("hundred"), "hundred");
+eq("voice: full stop kept", L.spokenText("eighty."), "80.");
+eq("voice: empty", L.spokenText("  "), "");
+
+/* ---------------------------------------------------------------- year in review */
+{
+  const today = new Date(2026, 11, 21, 15);
+  const months = [{ month_year: "2026-01-01", total_expense: 30000, total_income: 60000, budget_variance: 2000 },
+    { month_year: "2026-03-01", total_expense: 52300.5, total_income: 60000, budget_variance: -4000 },
+    { month_year: "2026-06-01", total_expense: 21000, total_income: 60000, budget_variance: 500 },
+    { month_year: "2026-12-01", total_expense: 34300, total_income: 60000, budget_variance: 7700 },
+    { month_year: "2025-12-01", total_expense: 99999 }, { month_year: "2027-01-01", total_expense: 5 }];
+  const P = (a, c, w, d, extra) => Object.assign({ amount: a, category: c, payee_name: w, paid_at: new Date(Date.UTC(2026, 11, d, 6, 30)).toISOString() }, extra || {});
+  const pays = [P(250, "Transport", "Indian Oil", 1, { method: "upi" }), P(120, "Food", "Chai Point", 2, { method: "upi" }), P(80, "Food", "chai point", 4),
+    P(5000, "Rent", "Mr Rao", 5), P(60000, "Income", "Salary", 1), P(2000, "Goal Savings", "Goa trip", 6),
+    P(300, "Food", "", 8, { remark: "lunch", client_ref: "cash-1" }), P(90, "Food", "Chai Point", 8),
+    P(700, "Food", "Old", 1, { paid_at: "2025-12-30T06:00:00.000Z" }), P(0, "Food", "zero", 3), P(-5, "Food", "minus", 3)];
+  const r = L.yearReview(2026, months, pays, today);
+  eq("year: months of this year only, totals", [r.recorded, r.finished, r.spent, r.average], [4, 3, 137600.5, 34400.13]);
+  eq("year: income and kept", [r.income, r.kept], [240000, 102399.5]);
+  eq("year: under budget counts finished months only", [r.judged, r.under], [3, 2]);
+  eq("year: biggest and quietest month", [r.biggestMonth.name, r.biggestMonth.spent, r.quietestMonth.name], ["March", 52300.5, "June"]);
+  eq("year: entries leave out income, goals, other years, zero and minus", [r.entries, r.entriesTotal, r.goals, r.goalCount], [6, 5840, 2000, 1]);
+  eq("year: categories, largest first", r.byCategory.map(c => c.category + " " + c.amount), ["Rent 5000", "Food 590", "Transport 250"]);
+  eq("year: places seen twice or more, any case, the first spelling", r.places, [{ what: "Chai Point", count: 3, amount: 290 }]);
+  eq("year: biggest payment", [r.biggest.amount, r.biggest.what], [5000, "Mr Rao"]);
+  eq("year: busiest day (5 Dec 2026 is a Saturday)", r.busiestDay, "Saturday");
+  eq("year: days with no spending since the first entry", [r.noSpendDays, r.daysSinceFirst], [16, 21]);
+  eq("year: cash and UPI counts", [r.cash, r.upi], [1, 2]);
+  eq("year: the month in progress is marked", [r.months[11].now, r.months[11].done, r.months[10].done], [true, false, true]);
+  const past = L.yearReview(2025, months, pays, today);
+  eq("year: a past year counts to 31 Dec", [past.recorded, past.spent, past.entries, past.current], [1, 99999, 1, false]);
+  eq("year: a past year with under a week of entries gives no 'no spending' count", past.noSpendDays, null);
+  const none = L.yearReview(2024, [], [], today);
+  eq("year: nothing recorded", [none.recorded, none.spent, none.entries, none.biggestMonth, none.busiestDay, none.kept], [0, 0, 0, null, null, null]);
+  const one = L.yearReview(2026, [{ month_year: "2026-12-01", total_expense: 100, total_income: 0, budget_variance: 0 }], [], today);
+  eq("year: one month: no quietest month, no income -> no 'kept'", [one.quietestMonth, one.kept], [null, null]);
+}
 
 /* ---------------------------------------------------------------- safe to spend */
 const B = [{ category: "Rent", amount: 15000, spent: 15000 }, { category: "Food", amount: 8000, spent: 3000 },
@@ -302,6 +365,30 @@ eq("sms readAll: counts what was left out (people are not counted)", many.skippe
 eq("sms ref: stable per message", [PWSms.refFor({ from: "VM-HDFCBK", body: "x", at: 1 }) === PWSms.refFor({ from: "AD-HDFCBK", body: "x", at: 1 }),
   PWSms.refFor({ from: "VM-HDFCBK", body: "x", at: 1 }) === PWSms.refFor({ from: "VM-HDFCBK", body: "x", at: 2 }), /^sms-[0-9a-f]{16}$/.test(PWSms.refFor({ from: "A", body: "x", at: 1 }))], [true, false, true]);
 
+/* ---------------------------------------------------------------- bills due, from SMS */
+const BILLS = require(path.join(__dirname, "bill-sms-samples.json")).samples;
+BILLS.forEach((x) => {
+  const b = PWSms.readBill({ from: x.from, body: x.body, at: new Date(x.sent).getTime() });
+  if (x.expect === null) { eq("bill left out: " + x.body.slice(0, 60), b, null); return; }
+  const got = {}; Object.keys(x.expect).forEach((k) => { got[k] = b ? b[k] : undefined; });
+  eq("bill read: " + x.body.slice(0, 60), got, x.expect);
+});
+eq("a bill reminder that says \"ignore if already paid\" is not a payment", PWSms.classify("AD-AIRTEL", BILLS[6].body).spend, false);
+{
+  const at = (d) => new Date(d).getTime();
+  const card = BILLS[0], remind = BILLS[14], air = BILLS[6];
+  const list = PWSms.readBills([
+    { from: card.from, body: card.body, at: at(card.sent) },
+    { from: remind.from, body: remind.body, at: at(remind.sent) },          // the same card bill again, later
+    { from: air.from, body: air.body, at: at(air.sent) }                    // due 25 Dec: already past on 31 Dec
+  ], at("2026-12-31T10:00:00"));
+  eq("readBills: one per bill, only ones still due, soonest first", list.map((b) => [b.name, b.dueYmd]), [["HDFC Bank credit card x1234", "2027-01-05"]]);
+  eq("readBills: keeps the newest message for a bill", list[0].at.getTime(), at(remind.sent));
+  eq("readBills: the minimum due from the statement is kept when the reminder leaves it out", [list[0].amount, list[0].min], [12345, 620]);
+  const two = PWSms.readBills([{ from: air.from, body: air.body, at: at(air.sent) }, { from: card.from, body: card.body, at: at(card.sent) }], at("2026-12-20T10:00:00"));
+  eq("readBills: soonest due first", two.map((b) => b.dueYmd), ["2026-12-25", "2027-01-05"]);
+}
+
 // The app's notification rules (BankSms.java) must agree with these on every sample. Needs a Java kit (JDK 17+)
 // in PW_JDK or JAVA_HOME; skipped with a note otherwise.
 (function javaAgrees() {
@@ -317,7 +404,7 @@ eq("sms ref: stable per message", [PWSms.refFor({ from: "VM-HDFCBK", body: "x", 
     try { execFileSync(path.join(bin, "javac"), ["-d", tmp, src, path.join(__dirname, "java", "BankSmsCheck.java")], { stdio: "pipe" }); }
     catch (e) { console.log("NOTE  BankSms.java not checked (javac in " + bin + " failed; Java 17+ needed)"); return; }
     const extra = [["VM-HDFCBK", "Rs 99.50 debited from A/c XX1234 on 20-12-26"], ["VM-HDFCBK", "\u20B9 1,00,000 spent on HDFC Bank Card XX1234 at TANISHQ on 20-12-26"]];
-    const all = SAMPLES.map((x) => [x.from, x.body]).concat(extra);
+    const all = SAMPLES.map((x) => [x.from, x.body]).concat(extra, BILLS.map((x) => [x.from, x.body]));
     const input = path.join(tmp, "in.txt");
     fsx.writeFileSync(input, all.map((m) => Buffer.from(m[0]).toString("base64") + "\t" + Buffer.from(m[1]).toString("base64")).join("\n"));
     const lines = execFileSync(path.join(bin, "java"), ["-cp", tmp, "com.pennywisecorps.app.BankSmsCheck", input], { encoding: "utf8" }).trim().split(/\r?\n/);
@@ -333,6 +420,43 @@ eq("sms ref: stable per message", [PWSms.refFor({ from: "VM-HDFCBK", body: "x", 
     eq("app (Java) and website read all " + all.length + " sample messages the same way", same, all.length);
   } finally { fsx.rmSync(tmp, { recursive: true, force: true }); }
 })();
+
+/* ---------------------------------------------------------------- repeating charges in the spending (findRepeats) */
+{
+  const L2 = require(path.join(__dirname, "../../public/js/pw-logic.js"));
+  const NOW = new Date(2026, 11, 21, 12, 0);
+  const at = (m, d, h) => new Date(2026, m - 1, d, h || 10, 0).toISOString();
+  const pay = (o) => Object.assign({ client_ref: "x-" + Math.random().toString(36).slice(2, 10), budget_id: "b-ent", category: "Entertainment" }, o);
+  const P = [
+    ...[[10, 5], [11, 5], [12, 5]].map(([m, d]) => pay({ amount: 649, payee_name: "NETFLIX", payee_vpa: "netflix@icici", paid_at: at(m, d) })),
+    ...[[10, 1], [11, 1], [12, 1]].map(([m, d]) => pay({ amount: 15000, payee_name: "Mr Rao", remark: "rent", paid_at: at(m, d), budget_id: "b-rent", category: "Rent" })),
+    ...[[10, 10, 119], [11, 10, 129], [12, 10, 129]].map(([m, d, a]) => pay({ amount: a, payee_name: "Spotify India", payee_vpa: "spotify.in@hdfcbank", paid_at: at(m, d) })),
+    ...[[8, 15], [10, 15], [11, 15]].map(([m, d]) => pay({ amount: 399, payee_name: "Reliance Jio", payee_vpa: "jio@sbi", paid_at: at(m, d) })),
+    ...Array.from({ length: 60 }, (_, i) => pay({ amount: 40, payee_vpa: "tea.stall@okaxis", payee_name: "Tea stall", paid_at: new Date(NOW - (i + 1) * 864e5).toISOString() })),
+    ...[[10, 3, 812], [10, 20, 233], [11, 4, 1290], [11, 25, 455], [12, 6, 640]].map(([m, d, a]) => pay({ amount: a, payee_vpa: "grocer@ybl", paid_at: at(m, d) })),
+    ...[[9, 1], [10, 1]].map(([m, d]) => pay({ amount: 1500, payee_name: "Cult Fit", payee_vpa: "cult@axl", paid_at: at(m, d) })),
+    ...[[10, 12], [11, 12], [11, 14], [12, 12]].map(([m, d]) => pay({ amount: 1200, payee_name: "BESCOM", payee_vpa: "bescom@okhdfc", paid_at: at(m, d) })),
+    ...[[10, 20], [11, 20], [12, 20]].map(([m, d]) => pay({ amount: 500, client_ref: "rep-abc-2026" + m, payee_name: "SIP", paid_at: at(m, d) }))
+  ];
+  const found = L2.findRepeats(P, [], NOW);
+  eq("findRepeats: monthly charges found, biggest first", found.map((x) => [x.name, x.amount, x.day, x.count]),
+    [["Mr Rao", 15000, 1, 3], ["Netflix", 649, 5, 3], ["Reliance Jio", 399, 15, 3], ["Spotify India", 129, 10, 3]]);
+  eq("findRepeats: left out: daily tea, odd grocery amounts, a stopped gym, a bill paid twice in a month, repeats already", found.some((x) => /Tea|grocer|Cult|Bescom|Sip/i.test(x.name)), false);
+  const nf = found.find((x) => x.name === "Netflix");
+  eq("findRepeats: UPI ID, category and the next date", [nf.vpa, nf.budgetId, nf.category, nf.next.getFullYear() + "-" + (nf.next.getMonth() + 1) + "-" + nf.next.getDate()], ["netflix@icici", "b-ent", "Entertainment", "2027-1-5"]);
+  eq("findRepeats: a price rise counts as the same charge, the newest price is used", found.find((x) => /Spotify/.test(x.name)).amounts, [119, 129, 129]);
+  eq("findRepeats: already a repeating payment (same UPI ID, or same name and amount) is left out",
+    L2.findRepeats(P, [{ name: "Netflix", amount: 649, payee_vpa: "netflix@icici" }, { name: "Spotify", amount: 129 }], NOW).map((x) => x.name), ["Mr Rao", "Reliance Jio"]);
+  eq("findRepeats: a \"Rent\" repeating payment covers the rent paid to Mr Rao (the note says rent)", L2.findRepeats(P, [{ name: "Rent", amount: 15000, remark: "rent" }], NOW).some((x) => x.name === "Mr Rao"), false);
+  eq("findRepeats: same category and amount counts as already there", L2.findRepeats(P, [{ name: "House", amount: 15000, budget_id: "b-rent" }], NOW).some((x) => x.name === "Mr Rao"), false);
+  eq("findRepeats: same category, different amount is not", L2.findRepeats(P, [{ name: "Maid", amount: 4000, budget_id: "b-rent" }], NOW).some((x) => x.name === "Mr Rao"), true);
+  eq("findRepeats: a name match needs a near amount", L2.findRepeats(P, [{ name: "Netflix", amount: 199 }], NOW).some((x) => x.name === "Netflix"), true);
+  eq("findRepeats: \"Not a repeat\" hides it", L2.findRepeats(P, [], NOW, ["v:netflix@icici", "n:rao"]).map((x) => x.name), ["Reliance Jio", "Spotify India"]);
+  eq("findRepeats: nothing to go on, nothing found", [L2.findRepeats([], [], NOW).length, L2.findRepeats(null, null, NOW).length], [0, 0]);
+  eq("findRepeats: names: ALL CAPS tidied, brand spelling kept", L2.findRepeats([18, 48].map((d) => pay({ amount: 199, payee_name: "JioHotstar", payee_vpa: "hs@paytm", paid_at: new Date(NOW - d * 864e5).toISOString() })).concat([18, 48].map((d) => pay({ amount: 99, payee_name: "AMAZON PRIME", payee_vpa: "prime@apl", paid_at: new Date(NOW - d * 864e5).toISOString() }))), [], NOW).map((x) => x.name), ["JioHotstar", "Amazon Prime"]);
+  eq("findRepeats: two payments a month apart are enough", L2.findRepeats([pay({ amount: 299, payee_vpa: "prime@apl", paid_at: at(11, 18) }), pay({ amount: 299, payee_vpa: "prime@apl", paid_at: at(12, 18) })], [], NOW).map((x) => [x.name, x.day]), [["Prime", 18]]);
+  eq("findRepeats: future-dated and zero amounts are ignored", L2.findRepeats([pay({ amount: 299, payee_vpa: "a@b", paid_at: at(11, 18) }), pay({ amount: 299, payee_vpa: "a@b", paid_at: at(12, 28) })], [], NOW).length, 0);
+}
 
 /* ---------------------------------------------------------------- Split a bill (pw-split.js) */
 const SP = require(path.join(__dirname, "../../public/js/pw-split.js"));
@@ -378,6 +502,78 @@ eq("split: a person listed twice counts once", SP.shareOf({ amount: 100, mode: "
     ok = moves.length <= 5 && Object.values(left).every((v) => v === 0) && moves.every((m) => m.amount > 0 && Number.isInteger(m.amount));
   }
   eq("split plan: 200 random trips all settle exactly in 5 payments or fewer", ok, true);
+}
+
+/* ---------------------------------------------------------------- category alerts mid-month (categoryAlerts) */
+{
+  const L3 = require(path.join(__dirname, "../../public/js/pw-logic.js"));
+  const D15 = new Date(2026, 11, 15, 12, 0);                       // 15 Dec: 17 days left, today counts
+  const B = [
+    { id: "b-food", category: "Food", amount: 12000, spent: 9000 },          // 75%: no "high", but runs out on the 20th
+    { id: "b-rent", category: "Rent", amount: 18000, spent: 18000 },         // paid: nothing
+    { id: "b-tr", category: "Transport", amount: 4000, spent: 4600 },        // 600 over
+    { id: "b-ent", category: "Entertainment", amount: 3000, spent: 2550 },   // 85% half way through
+    { id: "b-shop", category: "Shopping", amount: 5000, spent: 2600 },       // 52%, only 2 spends: no pace
+    { id: "b-emi", category: "EMI", amount: 10000, spent: 9000 },            // one bill (a 9000 repeat): only "over" counts
+    { id: "b-loan", category: "Loan", amount: 10000, spent: 10500 },         // one bill, but 500 over
+    { id: "b-gro", category: "Groceries", amount: 6000, spent: 3100 },       // would run out on the 30th: too close to call
+    { id: "b-util", category: "Utilities", amount: 3000, spent: 1800 },      // 60% but mostly repeats: no pace
+    { id: "b-inc", category: "Income", amount: 60000, spent: 60000 },
+    { id: "b-none", category: "Gifts", amount: 0, spent: 500 }
+  ];
+  const R = [{ budget_id: "b-rent", category: "Rent", amount: 18000 }, { budget_id: "b-emi", category: "EMI", amount: 9000 },
+             { budget_id: "b-loan", category: "Loan", amount: 9000 }, { budget_id: "b-util", category: "Utilities", amount: 1500, active: false }];
+  const pays = (id, n, ref) => Array.from({ length: n }, (_, i) => ({ budget_id: id, client_ref: (ref || "pw-") + id + i }));
+  const P = [...pays("b-food", 5), ...pays("b-shop", 2), ...pays("b-gro", 4), ...pays("b-util", 3, "rep-"), ...pays("b-util", 1)];
+  const A = L3.categoryAlerts(B, R, P, D15);
+  eq("categoryAlerts: over first (most over first), then 80% used early, then running out", A.map((a) => [a.category, a.level]),
+    [["Transport", "over"], ["Loan", "over"], ["Entertainment", "high"], ["Food", "pace"]]);
+  const by = (c) => A.find((a) => a.category === c);
+  eq("categoryAlerts: the numbers", [by("Transport").over, by("Transport").daysLeft, by("Entertainment").left, by("Entertainment").perDay, by("Food").perDay, by("Food").runOut.getDate()],
+    [600, 17, 450, 26.47, 176.47, 20]);
+  const money = (n) => "₹" + n, day = (d) => d.getDate() + " Dec";
+  eq("alertText: over", L3.alertText(by("Transport"), money, day), { title: "Transport is ₹600 over its budget", line: "₹4600 spent of ₹4000, with 16 days left." });
+  eq("alertText: high", L3.alertText(by("Entertainment"), money, day), { title: "Entertainment is 85% used with 16 days left", line: "₹450 left: about ₹26.47 a day to make it last." });
+  eq("alertText: pace", L3.alertText(by("Food"), money, day), { title: "At this pace, Food runs out around 20 Dec", line: "₹9000 of ₹12000 used. To make it last: about ₹176.47 a day." });
+  const lastDay = L3.categoryAlerts([{ id: "x", category: "Food", amount: 100, spent: 150 }], [], [], new Date(2026, 11, 31, 20, 0));
+  eq("alertText: on the last day", L3.alertText(lastDay[0], money, day).line, "₹150 spent of ₹100, on the last day of the month.");
+  const nextToLast = L3.categoryAlerts([{ id: "x", category: "Food", amount: 100, spent: 150 }], [], [], new Date(2026, 11, 30, 20, 0));
+  eq("alertText: the day before, 1 day left", L3.alertText(nextToLast[0], money, day).line, "₹150 spent of ₹100, with 1 day left.");
+  // early in the month: no pace guesses yet, but 80% used on the 5th is worth saying
+  const D5 = new Date(2026, 11, 5, 9, 0);
+  eq("categoryAlerts: 5 Dec, 75% used: too early to call", L3.categoryAlerts([{ id: "b-food", category: "Food", amount: 12000, spent: 9000 }], [], P, D5), []);
+  eq("categoryAlerts: 5 Dec, 84% used: high", L3.categoryAlerts([{ id: "b-food", category: "Food", amount: 12000, spent: 10000 }], [], P, D5).map((a) => a.level), ["high"]);
+  // late in the month, 90% used is on track
+  eq("categoryAlerts: 29 Dec, 90% used: fine", L3.categoryAlerts([{ id: "b-food", category: "Food", amount: 12000, spent: 10800 }], [], P, new Date(2026, 11, 29, 9)), []);
+  // a repeat matched by the category name (no budget_id), and paise rounding is not "over"
+  eq("categoryAlerts: a repeat found by name makes it one bill", L3.categoryAlerts([{ id: "k", category: "Rent", amount: 18000, spent: 16500 }], [{ category: "rent ", amount: 16500 }], [], D15), []);
+  eq("categoryAlerts: 40 paise over is not over", L3.categoryAlerts([{ id: "k", category: "Food", amount: 100, spent: 100.4 }], [], [], D15), []);
+  eq("categoryAlerts: no budgets", L3.categoryAlerts(null, null, null, D15), []);
+}
+
+/* ---------------------------------------------------------------- Hindi (quick add, voice, remarks) */
+{
+  const HC = ["Food", "Rent", "Transport", "Entertainment", "Shopping"];
+  const cat = (t, opts) => PWRemark.resolve(t, Object.assign({ categories: HC, model: MODEL }, opts || {})).category;
+  eq("hi quick: 120 दूध", L.parseQuick("120 दूध"), { amount: 120, remark: "दूध" });
+  eq("hi quick: 120 रुपये का दूध", L.parseQuick("120 रुपये का दूध").remark, "दूध");
+  eq("hi quick: दूध के लिए 120", L.parseQuick("दूध के लिए 120").remark, "दूध");
+  eq("hi quick: 120रु दूध", L.parseQuick("120रु दूध"), { amount: 120, remark: "दूध" });
+  eq("hi voice: एक सौ बीस", L.spokenText("दूध एक सौ बीस रुपये"), "दूध 120 रुपये");
+  eq("hi voice: पचास", L.spokenText("ऑटो पचास"), "ऑटो 50");
+  eq("hi voice: हज़ार typed with a separate dot", L.spokenText("दो हज\u093cार किराया"), "2000 किराया");
+  eq("hi voice: Hindi digits and full stop", L.spokenText("१२० दूध।"), "120 दूध।");
+  eq("hi remark: दूध", cat("दूध"), "Food");
+  eq("hi remark: पेट्रोल", cat("पेट्रोल"), "Transport");
+  eq("hi remark: मकान का किराया", cat("मकान का किराया"), "Rent");
+  eq("hi remark: सब्ज़ी", cat("सब्ज़ी"), "Food");
+  eq("hi remark: फिल्म", cat("फिल्म"), "Entertainment");
+  eq("hi remark: the dot does not change the key", PWRemark.key("सब्ज़ी"), PWRemark.key("सब्जी"));
+  const code = PWRemark.key("अमूल");
+  eq("hi remark: an unknown word gets a steady code", /^hx[0-9a-z]+$/.test(code) && code === PWRemark.key("अमूल"), true);
+  eq("hi remark: filler alone has no key", PWRemark.key("का"), "");
+  eq("hi remark: a taught Hindi word is remembered", cat("अमूल", { rules: { remark: { [code]: "Food" } } }), "Food");
+  eq("hi remark: a Hindi category name", PWRemark.resolve("खाना", { categories: ["खाना", "Rent"], model: MODEL }).category, "खाना");
 }
 
 /* ---------------------------------------------------------------- speed */

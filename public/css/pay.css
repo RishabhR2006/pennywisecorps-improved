@@ -106,3 +106,24 @@
 
 .new-cat { padding: 16px; border-radius: var(--radius); border: 1px dashed var(--line-strong); background: var(--surface-2); display: grid; gap: 12px; animation: pw-rise var(--dur) var(--ease-out) both; }
 .new-cat[hidden] { display: none; }
+
+/* ---------- Get paid: the person's own QR code ---------- */
+.get-panel { display: grid; gap: 4px; }
+.get-qr { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 6px 0 0; }
+.get-qr-code { width: min(240px, 66vw); aspect-ratio: 1; padding: 12px; background: #fff; border-radius: var(--radius); box-shadow: 0 10px 30px rgba(var(--shadow-rgb), calc(0.25 * var(--shadow-k))); }
+.get-qr-code svg { display: block; width: 100%; height: 100%; }
+.get-qr figcaption { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.get-qr figcaption strong { font-size: 17px; }
+.get-vpa { color: var(--muted); font-size: 14px; word-break: break-all; }
+.get-amt { margin-top: 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.get-how { text-align: center; max-width: 44ch; margin: 0 auto; }
+.get-tools { justify-content: center; }
+@media (max-width: 600px) {
+  .get-fields { grid-template-columns: minmax(0, 1fr); }
+  .get-tools .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* three choices on a phone: drop the icons so each label stays on one line */
+@media (max-width: 440px) {
+  .pay-mode label { padding-inline: 4px; white-space: nowrap; }
+  .pay-mode label i { display: none; }
+}

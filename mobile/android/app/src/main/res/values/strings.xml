@@ -1,13 +1,22 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">PennyWise</string>
-    <string name="title_activity_main">PennyWise</string>
-    <string name="package_name">com.pennywisecorps.app</string>
-    <string name="custom_url_scheme">com.pennywisecorps.app</string>
+    <string name="app_name" translatable="false">PennyWise</string>
+    <string name="title_activity_main" translatable="false">PennyWise</string>
+    <string name="package_name" translatable="false">com.pennywisecorps.app</string>
+    <string name="custom_url_scheme" translatable="false">com.pennywisecorps.app</string>
     <string name="shortcut_quick_short">Add spending</string>
     <string name="shortcut_quick_long">Add spending in one line</string>
     <string name="shortcut_pay_short">Pay with UPI</string>
     <string name="shortcut_pay_long">Pay with UPI</string>
     <string name="shortcut_spending_short">Spending</string>
     <string name="shortcut_spending_long">See your spending</string>
+    <string name="widget_label">PennyWise today</string>
+    <string name="widget_description">What you can spend today, with Scan &amp; pay and Add</string>
+    <string name="widget_title">Safe to spend today</string>
+    <string name="widget_empty_value" translatable="false">–</string>
+    <string name="widget_empty_sub">Open PennyWise to see what you can spend today.</string>
+    <string name="widget_locked_sub">Hidden while the app lock is on. Open PennyWise to see it.</string>
+    <string name="widget_stale_sub">Open PennyWise to bring this up to date.</string>
+    <string name="widget_scan">Scan &amp; pay</string>
+    <string name="widget_add">Add</string>
 </resources>

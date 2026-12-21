@@ -419,7 +419,9 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     var box = $("doneBudget");
     if (!b) { box.hidden = true; return; }
     var spent = Number(b.spent) || 0, planned = Number(b.amount) || 0;
-    $("doneBudgetName").textContent = b.category + " this month";
+    var nm = $("doneBudgetName");                 // the name and " this month" apart, so a translation keeps the name as it is
+    nm.textContent = b.category;
+    nm.appendChild(document.createTextNode(" this month"));
     $("doneBudgetNums").textContent = planned ? inr(spent) + " of " + inr(planned) : inr(spent) + " spent";
     var pct = planned ? Math.min(100, (spent / planned) * 100) : 100;
     var bar = $("doneBudgetBar");
@@ -549,7 +551,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     var all = [];
     function page(from) {
       return supabase.from("payments")
-        .select("id, budget_id, category, amount, remark, payee_name, payee_vpa, method, upi_status, paid_at")
+        .select("id, budget_id, category, amount, remark, payee_name, payee_vpa, method, upi_status, paid_at, client_ref")
         .gte("paid_at", monthStart().toISOString())
         .order("paid_at", { ascending: false })
         .order("id", { ascending: false })
@@ -589,13 +591,14 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (state.historyMissing) el.empty.textContent = "Your payment list will show here soon. Payments you add still go into your budget.";
     el.list.innerHTML = state.payments.map(function (p) {
       var who = p.payee_name || p.payee_vpa || p.remark || "Payment";
-      var meta = [p.remark && p.remark !== who ? "\u201c" + p.remark + "\u201d" : "", friendlyDate(p.paid_at)].filter(Boolean).join(" \u00b7 ");
+      var cash = /^cash-/.test(p.client_ref || "");
+      var meta = [p.remark && p.remark !== who ? "\u201c" + p.remark + "\u201d" : "", cash ? "Paid in cash" : "", friendlyDate(p.paid_at)].filter(Boolean).join(" \u00b7 ");
       var opts = state.budgets.map(function (b) {
         return '<option value="' + esc(b.id) + '"' + (b.id === p.budget_id ? " selected" : "") + ">" + esc(b.category) + "</option>";
       }).join("");
       if (!p.budget_id || !budgetById(p.budget_id)) opts = '<option value="" selected disabled>' + esc(p.category) + " (removed)</option>" + opts;
       return '<li class="pay-item" data-id="' + esc(p.id) + '">' +
-        '<span class="pay-ico"><i class="fas ' + (METHOD_ICON[p.method] || "fa-receipt") + '" aria-hidden="true"></i></span>' +
+        '<span class="pay-ico"><i class="fas ' + (cash ? "fa-money-bill-wave" : METHOD_ICON[p.method] || "fa-receipt") + '" aria-hidden="true"></i></span>' +
         '<div class="pay-main"><div class="pay-who" title="' + esc(p.payee_vpa || "") + '">' + esc(who) + "</div>" +
         '<div class="pay-meta">' + esc(meta) + "</div>" +
         '<div class="pay-cat"><label class="sr-only" for="cat-' + esc(p.id) + '">Category</label>' +
@@ -806,11 +809,15 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     var upi = params.get("upi");
     var q = upi ? PWPay.parseQr(upi) : (params.get("pa") ? PWPay.parseQr("upi://pay?" + window.location.search.slice(1)) : null);
     if (q) fillFromCode(q);
+    // "Pay with UPI" from a shared budget: the amount and what it is for (no UPI ID: the person types it)
+    var am0 = Number(params.get("am")), tn0 = params.get("tn");
+    if (!q && am0 > 0 && am0 <= 100000000) el.amount.value = String(Math.round(am0 * 100) / 100);
+    if (!q && tn0 && !el.remark.value) el.remark.value = PWPay.cleanNote(tn0).slice(0, 50);
     var text = params.get("text");
     if (text) takeShared(text);
     var rep = params.get("rep");
     if (rep && /^[0-9a-f-]{36}$/i.test(rep)) state.repeatId = rep;   // paying a repeating payment (see afterSave)
-    if (upi || params.get("pa") || text || rep) history.replaceState(null, "", window.location.pathname);
+    if (upi || params.get("pa") || text || rep || am0 > 0 || tn0) history.replaceState(null, "", window.location.pathname);
   }
 
   function takeShared(text) {

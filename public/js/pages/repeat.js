@@ -1,12 +1,15 @@
 /* repeat.html: payments that come back every month (table repeats; the server adds "auto" ones on their day,
    "ask" ones wait for a tap). Also opened from Bills and Streaming with the details filled in:
-   repeat.html?name=Electricity&amount=1200&day=5&source=bill#add */
+   repeat.html?name=Electricity&amount=1200&day=5&source=bill#add
+   "Found in your spending": payments of the last 6 months that look monthly (PWLogic.findRepeats). "Not a repeat" is
+   remembered on this device as a scrambled code (no names or UPI IDs), in "pennywise_repeat_no_<account id>". */
 var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, window.PW_CONFIG.SUPABASE_ANON_KEY);
 
 (function () {
   "use strict";
   var L = window.PWLogic;
-  var state = { user: null, repeats: [], budgets: [], added: {}, editing: null, rules: { remark: {}, payee: {} }, picked: false, prefill: null };
+  var state = { user: null, repeats: [], budgets: [], added: {}, editing: null, rules: { remark: {}, payee: {} }, picked: false, prefill: null,
+                payments: null, found: [] };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return PW.escapeHtml(s); }
   function money(n) { return PW.money(n, Number(n) % 1 ? 2 : 0); }
@@ -45,7 +48,72 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     state.rules = res[3];
     render();
     loadAvatar();
+    findCharges();
   }
+
+  /* ---------------------------------------------------------------- found in your spending */
+  function noKey() { return "pennywise_repeat_no_" + state.user.id; }
+  function scramble(k) {                        // FNV-1a: the same code for the same payee, not readable
+    var h = 0x811c9dc5;
+    for (var i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619) >>> 0;
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  function dismissed() {
+    try { var v = JSON.parse(localStorage.getItem(noKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  async function loadPayments() {
+    var since = new Date(now().getTime() - 190 * 86400000).toISOString(), rows = [];
+    for (var from = 0; from < 4000; from += 1000) {
+      var r = await supabase.from("payments").select("amount, payee_name, payee_vpa, remark, paid_at, budget_id, category, client_ref")
+        .gte("paid_at", since).order("paid_at", { ascending: false }).range(from, from + 999);
+      if (r.error) return null;
+      rows = rows.concat(r.data || []);
+      if (!r.data || r.data.length < 1000) break;
+    }
+    return rows;
+  }
+  async function findCharges() {
+    if (!L.findRepeats || !$("dbNotice").hidden) return;
+    if (!state.payments) state.payments = await loadPayments();
+    if (!state.payments) { $("foundCard").hidden = true; return; }
+    var no = {}; dismissed().forEach(function (k) { no[k] = true; });
+    state.found = L.findRepeats(state.payments, state.repeats, now()).filter(function (s) { return !no[scramble(s.key)]; }).slice(0, 8);
+    renderFound();
+  }
+  function renderFound() {
+    var list = state.found, card = $("foundCard");
+    card.hidden = !list.length;
+    if (!list.length) { $("foundList").innerHTML = ""; return; }
+    $("foundSub").textContent = (list.length === 1 ? "This looks like it comes" : "These look like they come") +
+      " back every month. Add " + (list.length === 1 ? "it" : "them") + ", and PennyWise reminds you and keeps the money aside.";
+    $("foundList").innerHTML = list.map(function (s, i) {
+      var last = s.last.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      return '<li class="row-item" style="--i:' + i + '">' +
+        '<span class="row-icon" aria-hidden="true"><i class="fas fa-rotate"></i></span>' +
+        '<span style="min-width:0"><span class="row-title">' + esc(s.name) + "</span>" +
+        '<span class="row-sub"><span>Around the ' + esc(ordinal(s.day)) + "</span><span>Paid " + s.count + " times, last on " + esc(last) + "</span>" +
+        (s.category ? "<span>" + esc(s.category) + "</span>" : "") + "</span></span>" +
+        '<span class="row-end"><span class="row-amount num">' + esc(money(s.amount)) + "</span>" +
+        '<button type="button" class="btn btn-primary btn-sm" data-found-add="' + i + '" aria-label="Add ' + esc(s.name) + ' as a repeating payment"><i class="fas fa-plus" aria-hidden="true"></i>Add</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-found-no="' + i + '" aria-label="' + esc(s.name) + ' is not a repeating payment">Not a repeat</button></span></li>';
+    }).join("");
+  }
+  $("foundList").addEventListener("click", function (e) {
+    var add = e.target.closest("[data-found-add]"), no = e.target.closest("[data-found-no]");
+    if (add) {
+      var s = state.found[Number(add.getAttribute("data-found-add"))]; if (!s) return;
+      openForm(null, { name: s.name, amount: s.amount, day: s.day, vpa: s.vpa, budgetId: s.budgetId, source: "manual", found: true,
+                       paidThisMonth: s.last >= new Date(now().getFullYear(), now().getMonth(), 1) });
+    } else if (no) {
+      var t = state.found[Number(no.getAttribute("data-found-no"))]; if (!t) return;
+      var keep = dismissed(); keep.push(scramble(t.key));
+      try { localStorage.setItem(noKey(), JSON.stringify(keep.slice(-300))); } catch (err) { /* storage off: hidden until reload */ }
+      state.found = state.found.filter(function (x) { return x !== t; });
+      renderFound();
+      PW.toast(t.name + " will not be suggested again.", "info");
+      var next = $("foundList").querySelector("button") || $("addBtn"); if (next) next.focus();
+    }
+  });
   function loadAvatar() {
     supabase.from("profiles").select("avatar_base64").eq("id", state.user.id).maybeSingle().then(function (r) {
       var pic = $("profilePicture");
@@ -160,6 +228,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   }
   function openForm(r, prefill) {
     state.editing = r || null;
+    state.fromFound = !r && prefill && prefill.found ? prefill : null;
     state.picked = !!r;
     fillSelects(r);
     $("repeatModalTitle").textContent = r ? "Change " + r.name : "Add a repeating payment";
@@ -175,7 +244,13 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     $("rMsg").textContent = ""; $("rMsg").className = "form-message";
     $("rVpa").closest(".pw-field").hidden = PW.currency() !== "INR";
     if (!spendBudgets().length) { $("rMsg").className = "form-message notice is-warn"; $("rMsg").innerHTML = 'Make your budget plan first, so repeating payments have categories to go into. <a href="detail.html">Plan your budget</a>'; }
-    guessCategory();
+    if (!r && prefill && prefill.budgetId && spendBudgets().some(function (b) { return b.id === prefill.budgetId; })) {
+      $("rCategory").value = prefill.budgetId;          // the category those payments are already in
+      state.picked = true;
+      var cat = spendBudgets().filter(function (b) { return b.id === prefill.budgetId; })[0];
+      $("rWhy").className = "cat-why is-sure";
+      $("rWhy").innerHTML = '<i class="fas fa-check" aria-hidden="true"></i>Same as those payments: ' + esc(cat.category);
+    } else guessCategory();
     syncNow();
     modal.classList.add("is-open");
     $("addBtn").setAttribute("aria-expanded", "true");
@@ -240,6 +315,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       row.source = state.prefill && state.prefill.source ? state.prefill.source : "manual";
       var passed = Math.min(day, lastDay()) < now().getDate();
       if (passed) { if ($("rNowAdd").checked) addNow = true; else row.last_month = curMonth(); }
+      else if (state.fromFound && state.fromFound.paidThisMonth) row.last_month = curMonth();   // found: this month's is already in the spending
     }
     PW.setLoading(btn, true);
     var res = state.editing
@@ -308,5 +384,5 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       history.replaceState(null, "", location.pathname);
     }
   });
-  window.addEventListener("pw:payment", load);
+  window.addEventListener("pw:payment", function () { state.payments = null; load(); });
 })();

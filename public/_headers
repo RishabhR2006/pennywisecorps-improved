@@ -2,6 +2,9 @@
 # Cloudflare Pages reads this file when the site is published; server.js reads the same file for local runs,
 # so both always send the same headers. Rules apply top to bottom; "! Name" removes a header an earlier rule set.
 #
+# Permissions-Policy: the microphone is allowed for this site itself only (quick add's "Say it" button; the
+# browser still asks the person first), the camera only on the Pay page, everything else is off.
+#
 # Content-Security-Policy: everything comes from this site itself (libraries and fonts are in /vendor and /css),
 # and the pages may only talk to this site and the one Supabase project in js/config.js. No inline scripts.
 # If the Supabase project ever changes, change it here too (both the https:// and the wss:// address).
@@ -11,7 +14,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
-  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()
+  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(self), midi=(), payment=(), serial=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Origin-Agent-Cluster: ?1
@@ -24,11 +27,11 @@
 # a UPI QR code. Every other page keeps the camera switched off.
 /pay
   ! Permissions-Policy
-  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(self), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()
+  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(self), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(self), midi=(), payment=(), serial=(), usb=()
 
 /pay.html
   ! Permissions-Policy
-  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(self), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()
+  Permissions-Policy: accelerometer=(), autoplay=(self), bluetooth=(), camera=(self), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(self), midi=(), payment=(), serial=(), usb=()
 
 # Pages are never kept in the browser cache (so Back after logging out cannot bring one up), but scripts,
 # styles, fonts, pictures and videos may be cached and are checked for changes on each visit.

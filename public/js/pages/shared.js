@@ -167,7 +167,8 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       : moves.length ? moves.map(function (x) {
           return "<li><strong>" + esc(x.from === state.user.id ? "You" : x.fromName) + "</strong>" + (x.from === state.user.id ? " pay " : " pays ") +
             "<strong>" + esc(x.to === state.user.id ? "you" : x.toName) + '</strong> <span class="arrow" aria-hidden="true">\u2192</span> <strong class="num">' + esc(money(x.amount)) + "</strong>" +
-            (x.from === state.user.id && h.currency === "INR" ? ' <a class="link small" href="pay.html?tn=' + encodeURIComponent(h.name + " share") + "&am=" + encodeURIComponent(x.amount) + '">Pay with UPI</a>' : "") + "</li>";
+            (x.from === state.user.id && h.currency === "INR" ? ' <a class="link small" href="pay.html?tn=' + encodeURIComponent(h.name + " share") + "&am=" + encodeURIComponent(x.amount) + '">Pay with UPI</a>' : "") +
+            (x.to === state.user.id && h.currency === "INR" ? ' <a class="link small" href="pay.html?get=1&tn=' + encodeURIComponent(h.name + " share") + "&am=" + encodeURIComponent(x.amount) + '">Show my QR code</a>' : "") + "</li>";
         }).join("")
       : "<li>Everyone has paid the same. Nothing to settle.</li>";
 

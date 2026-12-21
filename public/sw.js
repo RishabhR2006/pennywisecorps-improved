@@ -12,7 +12,7 @@ var CORE = [
   "/css/app.css", "/css/fonts.css", "/css/pay.css", "/css/everyday.css", "/css/split.css",
   "/js/pw-theme.js", "/js/pw-intro.js", "/js/pw-ui.js", "/js/pw-craft.js", "/js/config.js", "/js/pw-everyday.js",
   "/js/pw-logic.js", "/js/pw-remark.js", "/js/pw-remark-model.js", "/js/pw-pay.js", "/js/pw-film.js",
-  "/js/pw-split.js", "/js/pw-pdf.js", "/js/pages/split.js", "/vendor/qr/qrcode.js",
+  "/js/pw-split.js", "/js/pw-pdf.js", "/js/pages/split.js", "/vendor/qr/qrcode.js", "/js/pw-i18n.js", "/js/i18n/hi.js",
   "/vendor/supabase/supabase.js", "/vendor/fontawesome/css/all.min.css",
   "/img/favicon.svg", "/img/icon-192.png", "/manifest.webmanifest"
 ];

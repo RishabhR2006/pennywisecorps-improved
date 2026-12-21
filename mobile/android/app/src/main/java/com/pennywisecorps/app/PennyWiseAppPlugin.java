@@ -1,6 +1,8 @@
 package com.pennywisecorps.app;
 
+import android.app.Activity;
 import android.app.KeyguardManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -9,6 +11,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
+import android.speech.RecognizerIntent;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -22,6 +25,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResult;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
@@ -32,7 +36,10 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.util.ArrayList;
 
 /**
  * The phone app's own extras that the website does not need.
@@ -45,6 +52,13 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * Shortcuts     takeLaunchAction()      { action: "quick" | "pay" | "spending" | "sms" | "" }, once: which home-screen
  *               shortcut (long-press the app icon) opened the app (res/xml/shortcuts.xml), or "sms" when it was
  *               the "new bank payment" notification (SmsReceiver).
+ * Voice         voiceStatus()           { available }: the phone has voice typing (Google's, or another app's)
+ *               listen({ lang, prompt }) { text }: opens the phone's voice typing and gives back the words it heard.
+ *               PennyWise never records anything itself and needs no microphone permission: the voice typing app
+ *               listens (on the phone when it can, PREFER_OFFLINE) and hands back only the words. Rejects with
+ *               CANCELLED when the person closes it, NO_VOICE when the phone has none.
+ * Widget        setWidget({ title, value, sub, scan, add, lockedSub, staleSub }) the home-screen widget's text
+ *               (TodayWidget), worked out by the Overview; clearWidget() at log-out.
  */
 @CapacitorPlugin(name = "PennyWiseApp")
 public class PennyWiseAppPlugin extends Plugin {
@@ -94,6 +108,7 @@ public class PennyWiseAppPlugin extends Plugin {
         if (a.equals(pkg + ".QUICK")) launchAction = "quick";
         else if (a.equals(pkg + ".PAY")) launchAction = "pay";
         else if (a.equals(pkg + ".SPENDING")) launchAction = "spending";
+        else if (a.equals(pkg + ".SCAN")) launchAction = "scan";        // the widget's Scan & pay
         else if (a.equals(pkg + ".SMS")) launchAction = "sms";          // the "new bank payment" notification
     }
 
@@ -102,6 +117,96 @@ public class PennyWiseAppPlugin extends Plugin {
         JSObject out = new JSObject();
         out.put("action", launchAction);
         launchAction = "";
+        call.resolve(out);
+    }
+
+    // ------------------------------------------------------------------ home-screen widget
+
+    private static String clip(String s, int max) {
+        if (s == null) return "";
+        s = s.trim();
+        return s.length() > max ? s.substring(0, max) : s;
+    }
+
+    @PluginMethod
+    public void setWidget(PluginCall call) {
+        SharedPreferences.Editor e = getContext().getSharedPreferences(TodayWidget.PREFS, Context.MODE_PRIVATE).edit();
+        e.putString("title", clip(call.getString("title", ""), 60));
+        e.putString("value", clip(call.getString("value", ""), 32));
+        e.putString("sub", clip(call.getString("sub", ""), 120));
+        String[] optional = { "scan", "add", "lockedSub", "staleSub" };
+        for (String k : optional) {
+            String s = call.getString(k, null);
+            if (s != null && !s.trim().isEmpty()) e.putString(k, clip(s, k.endsWith("Sub") ? 120 : 24));
+            else e.remove(k);
+        }
+        e.putLong("at", System.currentTimeMillis());
+        e.apply();
+        TodayWidget.refresh(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void clearWidget(PluginCall call) {
+        getContext().getSharedPreferences(TodayWidget.PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+        TodayWidget.refresh(getContext());
+        call.resolve();
+    }
+
+    // ------------------------------------------------------------------ voice (quick add)
+
+    private Intent voiceIntent(String lang, String prompt) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        if (lang != null && lang.matches("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*")) i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        if (prompt != null && !prompt.isEmpty()) i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt.length() > 80 ? prompt.substring(0, 80) : prompt);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        return i;
+    }
+
+    private boolean hasVoice() {
+        try {
+            return !getContext().getPackageManager().queryIntentActivities(voiceIntent(null, null), 0).isEmpty();
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    @PluginMethod
+    public void voiceStatus(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("available", hasVoice());
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void listen(PluginCall call) {
+        if (!hasVoice()) {
+            call.reject("This phone has no voice typing", "NO_VOICE");
+            return;
+        }
+        String lang = call.getString("lang", "en-IN");
+        try {
+            startActivityForResult(call, voiceIntent(lang, call.getString("prompt", "")), "listenDone");
+        } catch (ActivityNotFoundException | SecurityException e) {
+            call.reject("Voice typing could not be opened", "NO_VOICE");
+        }
+    }
+
+    @ActivityCallback
+    private void listenDone(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        Intent data = result.getData();
+        if (result.getResultCode() != Activity.RESULT_OK || data == null) {
+            call.reject("Closed", "CANCELLED");
+            return;
+        }
+        ArrayList<String> heard = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        String text = heard != null && !heard.isEmpty() && heard.get(0) != null ? heard.get(0).trim() : "";
+        if (text.length() > 300) text = text.substring(0, 300);
+        JSObject out = new JSObject();
+        out.put("text", text);
         call.resolve(out);
     }
 
@@ -273,6 +378,7 @@ public class PennyWiseAppPlugin extends Plugin {
             if (on) getActivity().getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         });
+        TodayWidget.refresh(getContext());                      // the widget hides its amounts while the lock is on
     }
 
     private int dp(float v) {

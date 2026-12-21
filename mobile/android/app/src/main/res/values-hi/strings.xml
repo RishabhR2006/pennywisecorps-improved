@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Hindi, used when the phone itself is set to Hindi. Inside the app the language is chosen on Profile;
+     the widget then shows the words the app sends it. -->
+<resources>
+    <string name="shortcut_quick_short">खर्च जोड़ें</string>
+    <string name="shortcut_quick_long">एक लाइन में खर्च जोड़ें</string>
+    <string name="shortcut_pay_short">UPI से भुगतान</string>
+    <string name="shortcut_pay_long">UPI से भुगतान करें</string>
+    <string name="shortcut_spending_short">खर्च</string>
+    <string name="shortcut_spending_long">अपना खर्च देखें</string>
+    <string name="widget_label">PennyWise आज</string>
+    <string name="widget_description">आज आप कितना खर्च कर सकते हैं, साथ में स्कैन करके भुगतान और जोड़ें</string>
+    <string name="widget_title">आज इतना खर्च कर सकते हैं</string>
+    <string name="widget_empty_sub">आज कितना खर्च कर सकते हैं, यह देखने के लिए PennyWise खोलें।</string>
+    <string name="widget_locked_sub">ऐप लॉक चालू है, इसलिए छिपा है। देखने के लिए PennyWise खोलें।</string>
+    <string name="widget_stale_sub">इसे ताज़ा करने के लिए PennyWise खोलें।</string>
+    <string name="widget_scan">स्कैन करके भुगतान</string>
+    <string name="widget_add">जोड़ें</string>
+</resources>

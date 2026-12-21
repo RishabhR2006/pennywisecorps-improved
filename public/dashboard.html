@@ -164,6 +164,24 @@
           </div>
         </section>
 
+        <section class="card alerts-card section-tight" id="alertsCard" hidden aria-labelledby="alertsTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="alertsTitle"><i class="fas fa-bell" aria-hidden="true"></i>Heads-up</h2>
+              <p class="card-sub" id="alertsSub">Categories to keep an eye on this month</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="BudgetTrack.html#move"><i class="fas fa-right-left" aria-hidden="true"></i>Move money</a>
+          </div>
+          <ul class="alert-list" id="alertList" aria-live="polite"></ul>
+        </section>
+
+        <section class="cash-invite year-invite section-tight" id="yearInvite" hidden aria-label="Year in review">
+          <span class="cash-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
+          <p>Your <span id="yearInviteYear">year</span> in review is ready: month by month, where it went, and a picture to share.</p>
+          <a class="btn btn-outline btn-sm" id="yearInviteGo" href="year.html">See your year</a>
+          <button type="button" class="icon-btn" id="yearInviteHide" aria-label="Hide this"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </section>
+
         <div class="today-row section-tight" id="todayRow">
           <section class="card safe-card" aria-labelledby="safeTitle" aria-describedby="safeNote">
             <div class="card-head">
@@ -205,6 +223,29 @@
             </ul>
           </section>
         </div>
+
+        <section class="card cash-card section-tight" id="cashCard" hidden aria-labelledby="cashTitle">
+          <div class="cash-main">
+            <span class="cash-icon" aria-hidden="true"><i class="fas fa-wallet"></i></span>
+            <div class="cash-text">
+              <h2 class="card-title" id="cashTitle">Cash in hand</h2>
+              <p class="cash-value num" id="cashValue" aria-live="polite"></p>
+              <p class="cash-note" id="cashNote"></p>
+            </div>
+            <ul class="cash-recent" id="cashRecent" aria-label="Recent cash"></ul>
+          </div>
+          <div class="cash-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="cashIn" aria-haspopup="dialog"><i class="fas fa-money-bill-wave" aria-hidden="true"></i>Took out cash</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cashSpent"><i class="fas fa-cart-shopping" aria-hidden="true"></i>Paid in cash</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cashCount" aria-haspopup="dialog"><i class="fas fa-calculator" aria-hidden="true"></i>Count my cash</button>
+          </div>
+        </section>
+        <section class="cash-invite section-tight" id="cashInvite" hidden aria-label="Cash in hand">
+          <span class="cash-icon" aria-hidden="true"><i class="fas fa-wallet"></i></span>
+          <p>Carry cash? Tell PennyWise how much you have, and what you pay in cash comes off it.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="cashStart" aria-haspopup="dialog">Track my cash</button>
+          <button type="button" class="icon-btn" id="cashHide" aria-label="Hide this for now"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </section>
 
         <div class="split-wide section-tight">
           <section class="card glance" aria-labelledby="glanceTitle">
@@ -299,6 +340,33 @@
 
       <script src="js/pages/dashboard.1.js"></script>
 
+      <div class="pw-modal" id="cashModal" role="dialog" aria-modal="true" aria-labelledby="cashModalTitle">
+        <div class="pw-modal-content">
+          <div class="pw-modal-header">
+            <h2 class="pw-modal-title" id="cashModalTitle">Took out cash</h2>
+            <button type="button" class="pw-modal-close" aria-label="Close dialog">&times;</button>
+          </div>
+          <form class="pw-modal-body form-grid" id="cashForm" novalidate data-pw-offline-ok>
+            <p class="card-sub" id="cashFormLede"></p>
+            <div class="pw-field">
+              <label for="cashAmount" id="cashAmountLabel">How much?</label>
+              <div class="money"><input type="number" id="cashAmount" min="0" step="0.01" inputmode="decimal" placeholder="2000" autocomplete="off" aria-describedby="cashAmount-error"></div>
+              <span class="pw-error-text" id="cashAmount-error"></span>
+            </div>
+            <div class="pw-field" id="cashNoteField">
+              <label for="cashWhy">Note <span class="muted">(optional)</span></label>
+              <input type="text" id="cashWhy" maxlength="60" placeholder="ATM, HDFC" autocomplete="off">
+            </div>
+            <p class="form-message" id="cashMsg" role="status" aria-live="polite"></p>
+          </form>
+          <div class="pw-modal-footer">
+            <span style="flex:1"></span>
+            <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+            <button type="submit" form="cashForm" class="btn btn-primary" id="cashSave">Save</button>
+          </div>
+        </div>
+      </div>
+
       <footer class="app-foot">
         <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
         <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
@@ -314,6 +382,9 @@
   <script src="js/pages/dashboard.3.js"></script>
   <script src="js/pw-logic.js"></script>
     <script src="js/pages/dashboard.today.js"></script>
+    <script src="js/pages/dashboard.cash.js"></script>
+    <script src="js/pages/dashboard.alerts.js"></script>
+    <script src="js/pages/dashboard.year.js"></script>
     <script src="js/pw-sms.js"></script>
     <script src="js/pw-native.js"></script>
     <script src="js/pw-everyday.js"></script>

@@ -33,8 +33,48 @@
    "month payment purchase purchases stuff things items item total amount money cash new old")
     .split(" ").forEach(function (w) { WEAK[w] = 1; });
 
+  /* Remarks typed in Hindi: everyday words become the English word the model knows ("दूध" -> "milk"),
+     words like "का" or "रुपये" are dropped, and any other Hindi word becomes a steady code ("hx" + letters)
+     so a category the person picks for it is still remembered. Written without the nukta dot: "सब्ज़ी" and
+     "सब्जी" are the same word. */
+  var HINDI = {};
+  var HINDI_DROP = {};
+  ("दूध=milk दही=curd पनीर=paneer घी=ghee अंडे=eggs अंडा=eggs अण्डे=eggs सब्जी=vegetables सब्जियां=vegetables " +
+   "सब्जियाँ=vegetables फल=fruits किराना=groceries राशन=groceries आटा=atta दाल=dal चावल=rice चीनी=sugar नमक=salt " +
+   "तेल=oil मसाला=masala मसाले=masala ब्रेड=bread बिस्कुट=biscuits नमकीन=namkeen साबुन=soap मांस=meat चिकन=chicken " +
+   "मटन=mutton मछली=fish खाना=food नाश्ता=breakfast चाय=tea कॉफी=coffee काफी=coffee समोसा=samosa मिठाई=sweets " +
+   "पिज्जा=pizza बर्गर=burger जूस=juice होटल=restaurant रेस्टोरेंट=restaurant ढाबा=dhaba स्नैक्स=snacks टिफिन=tiffin " +
+   "कैंटीन=canteen मेस=mess पेट्रोल=petrol डीजल=diesel ऑटो=auto ओटो=auto रिक्शा=rickshaw बस=bus टैक्सी=taxi कैब=cab " +
+   "मेट्रो=metro ट्रेन=train रेल=train टिकट=ticket फ्लाइट=flight पार्किंग=parking टोल=toll किराया=rent मकान=house " +
+   "हॉस्टल=hostel बिजली=electricity पानी=water गैस=gas सिलेंडर=cylinder इंटरनेट=internet वाईफाई=wifi रिचार्ज=recharge " +
+   "मोबाइल=mobile फोन=phone डीटीएच=dth कामवाली=maid नौकरानी=maid धोबी=laundry प्लंबर=plumber मिस्त्री=repair " +
+   "मरम्मत=repair दवाई=medicine दवा=medicine दवाइयां=medicine दवाइयाँ=medicine डॉक्टर=doctor डाक्टर=doctor " +
+   "अस्पताल=hospital केमिस्ट=chemist क्लिनिक=clinic फीस=fees स्कूल=school कॉलेज=college कालेज=college ट्यूशन=tuition " +
+   "किताब=books किताबें=books कॉपी=notebook स्टेशनरी=stationery कपड़े=clothes कपडे=clothes कपड़ा=clothes कपडा=clothes " +
+   "जूते=shoes जूता=shoes साड़ी=saree साडी=saree कुर्ता=kurta फिल्म=movie पिक्चर=movie मूवी=movie सिनेमा=cinema " +
+   "पार्टी=party नाई=haircut सैलून=salon शैम्पू=shampoo तोहफा=gift गिफ्ट=gift शगुन=gift दान=donation पूजा=puja " +
+   "मंदिर=temple शादी=wedding जिम=gym ईएमआई=emi लोन=loan कर्ज=loan बीमा=insurance टैक्स=tax अखबार=newspaper " +
+   "नेटफ्लिक्स=netflix नकद=cash भुगतान=payment पैसे=money बिल=bill")
+    .split(" ").forEach(function (p) { var i = p.indexOf("="); HINDI[hindiKey(p.slice(0, i))] = p.slice(i + 1); });
+  ("का की के को में मे से पर और या लिए लिये दिया दिए दी किया किए किये है हैं था थे थी वाला वाले वाली रुपये रुपए " +
+   "रुपया रुपयों रु रू सिर्फ केवल आज कल अभी महीने महीना मैंने मेरा मेरी मेरे हमने")
+    .split(" ").forEach(function (w) { HINDI_DROP[hindiKey(w)] = 1; });
+  function hindiKey(w) {
+    var s = String(w);
+    if (s.normalize) s = s.normalize("NFC");
+    return s.replace(/[\u093c\u200c\u200d]/g, "");
+  }
+  function hindiWords(s) {
+    if (!/[\u0900-\u097f]/.test(s)) return s;
+    return s.replace(/[\u0900-\u0963\u0970-\u097f\u200c\u200d]+/g, function (w) {
+      var k = hindiKey(w);
+      if (!k || HINDI_DROP[k]) return " ";
+      return " " + (HINDI[k] || "hx" + fnv1a(k).toString(36)) + " ";
+    });
+  }
+
   function clean(text) {
-    var s = String(text == null ? "" : text).toLowerCase();
+    var s = hindiWords(String(text == null ? "" : text)).toLowerCase();
     if (s.normalize) s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
     return s.replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
   }
@@ -70,7 +110,7 @@
   /* Hashed feature indexes for a remark: whole words, word pairs and 3-5 letter pieces of each word
      (the pieces let "vegetable" learn from "vegetables" and survive small typos). */
   function features(text, dim) {
-    var toks = tokens(text);
+    var toks = tokens(text).filter(function (t) { return !/^hx[0-9a-z]+$/.test(t); });
     var seen = {}, list = [];
     function add(name) {
       var ix = fnv1a(name) % dim;

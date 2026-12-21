@@ -49,12 +49,21 @@
   PW.clearPrivateData = function () {
     try {
       Object.keys(localStorage).forEach(function (k) {
+        if (k === "pw_theme") return;                 // light or dark: a choice for this device, not private
         if (/^pw(_|[A-Z])/.test(k) || k === "selectedWish" || k === "selectedAspiration" || /^sb-.*-auth-token$/.test(k)) {
           localStorage.removeItem(k);
         }
       });
       sessionStorage.removeItem("pw_return_to");
     } catch (e) { /* storage blocked */ }
+    // The Android app's home-screen widget shows what can be spent today: blank it too.
+    try {
+      var cap = window.Capacitor, app = cap && cap.Plugins ? cap.Plugins.PennyWiseApp : null;
+      if (app && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && typeof app.clearWidget === "function") {
+        var done = app.clearWidget();
+        if (done && typeof done.catch === "function") done.catch(function () { /* older app */ });
+      }
+    } catch (e) { /* older app */ }
   };
 
   /* Idle lock: when "Keep me logged in" was NOT ticked, 15 minutes without a click, key press, scroll or touch

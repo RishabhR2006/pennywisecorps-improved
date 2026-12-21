@@ -180,6 +180,7 @@
 .import-note.is-dupe { color: var(--gold-text); }
 .import-note.is-history { color: var(--cyan); }
 .import-note.is-bad { color: var(--danger-text); }
+.import-note.is-cash { color: var(--green-text); }
 .import-bar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 14px 12px 18px; border-radius: var(--radius-lg); background: var(--raised); border: 1px solid var(--line-strong);
   box-shadow: 0 18px 40px -18px rgba(var(--shadow-rgb), calc(0.8 * var(--shadow-k))); }
@@ -220,13 +221,86 @@
 .setting-row strong { color: var(--ink); font-weight: 600; font-size: 14.5px; }
 .install-steps { margin: 8px 0 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
 
+/* ---------- Overview: heads-up (category alerts) ---------- */
+.alerts-card .card-title i { color: var(--gold-text); margin-right: 8px; font-size: 0.85em; }
+.alert-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.alert-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 200px) 32px; gap: 14px; align-items: center;
+  padding: 12px 0; border-top: 1px solid var(--line);
+}
+.alert-row:first-child { border-top: 0; padding-top: 2px; }
+.alert-ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; border: 1px solid transparent; }
+.alert-row.is-over .alert-ico { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-line); }
+.alert-row.is-high .alert-ico { background: var(--gold-soft); color: var(--gold-text); border-color: var(--gold-line); }
+.alert-row.is-pace .alert-ico { background: var(--cyan-soft); color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 35%, transparent); }
+.alert-text { min-width: 0; display: grid; gap: 2px; }
+.alert-title { color: var(--ink); font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.alert-line { color: var(--ink-2); font-size: 13px; line-height: 1.45; }
+.alert-meter { position: relative; height: 8px; border-radius: 999px; background: rgba(var(--tint), 0.08); overflow: visible; }
+.alert-meter > span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--gold); }
+.alert-row.is-over .alert-meter > span { background: var(--danger); }
+.alert-row.is-pace .alert-meter > span { background: var(--cyan); }
+.alert-meter > i { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--ink); opacity: 0.75; transform: translateX(-1px); }
+.alert-row .icon-btn { width: 32px; height: 32px; border-color: transparent; }
+.alert-row .icon-btn:hover { border-color: var(--line-strong); }
+
+/* ---------- Overview: cash in hand ---------- */
+.cash-card { display: grid; gap: 14px; }
+.cash-main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px 20px; align-items: start; }
+.cash-icon {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--green-soft); color: var(--green-text); border: 1px solid var(--green-line); font-size: 17px;
+}
+.cash-text { min-width: 0; }
+.cash-value {
+  font-family: var(--display); font-size: clamp(28px, 1.6vw + 16px, 38px); font-weight: 600; letter-spacing: -0.04em;
+  line-height: 1.05; color: var(--ink); margin-top: 6px; min-height: 1em;
+}
+.cash-card.is-below .cash-value { color: var(--danger-text); }
+.cash-note { margin-top: 6px; color: var(--ink-2); font-size: 13.5px; line-height: 1.5; max-width: 46ch; }
+.cash-recent { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-width: 0; }
+.cash-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cash-line:last-child { border-bottom: 0; }
+.cash-what { display: grid; min-width: 0; }
+.cash-name { color: var(--ink); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cash-when { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cash-amt { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cash-amt.is-in { color: var(--green-text); }
+.cash-amt.is-out { color: var(--ink-2); }
+.cash-line .icon-btn { width: 32px; height: 32px; border-color: transparent; }
+.cash-line .icon-btn:hover { border-color: var(--line-strong); }
+.cash-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cash-invite {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--radius);
+  border: 1px dashed var(--line-strong); background: rgba(var(--tint), 0.02);
+}
+.cash-invite .cash-icon { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
+.cash-invite p { flex: 1; min-width: 0; color: var(--ink-2); font-size: 14px; line-height: 1.45; margin: 0; }
+.cash-invite .btn { flex-shrink: 0; }
+.year-invite .cash-icon { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
+
 /* ---------- layout on smaller screens ---------- */
+/* Tap targets: 44 px on touch screens and anything narrower than a laptop (app.css does the same for .btn-sm) */
+@media (pointer: coarse), (max-width: 1023.98px) {
+  .icon-btn, .alert-row .icon-btn, .cash-line .icon-btn { width: 44px; height: 44px; }
+  .alert-row { grid-template-columns: auto minmax(0, 1fr) minmax(120px, 200px) 44px; }
+  .cash-line { grid-template-columns: minmax(0, 1fr) auto 44px; padding: 2px 0; }
+}
 @media (max-width: 1100px) {
   .today-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .today-row .safe-card { grid-column: 1 / -1; }
 }
+@media (max-width: 900px) {
+  .alert-row { grid-template-columns: auto minmax(0, 1fr) 44px; }
+  .alert-meter { grid-column: 2 / 3; grid-row: 2; }
+  .cash-main { grid-template-columns: auto minmax(0, 1fr); }
+  .cash-recent { grid-column: 1 / -1; }
+}
 @media (max-width: 760px) {
   .today-row, .house-hero { grid-template-columns: minmax(0, 1fr); }
+  .cash-invite { flex-wrap: wrap; }
+  .cash-invite p { flex-basis: calc(100% - 100px); }
+  .cash-actions .btn { flex: 1 1 auto; }
   .form-row, .form-row.three, .radio-cards, .radio-cards.three { grid-template-columns: minmax(0, 1fr); }
   .row-item { grid-template-columns: auto minmax(0, 1fr); }
   .row-end { grid-column: 1 / -1; justify-content: flex-start; padding-left: 54px; }
@@ -343,3 +417,93 @@
   .dash-hero .page-actions .btn { justify-content: center; }
   .dash-hero .page-actions .btn-scan { grid-column: 1 / -1; order: -1; min-height: 52px; font-size: 16px; }
 }
+
+/* ---------- Bills due, found in the bank messages (import.html, Android app) ---------- */
+.bill-found-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 8px; }
+.bill-found { position: relative; }
+.bill-found input { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.bill-found label { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 10px 16px 10px 48px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); cursor: pointer; transition: border-color var(--fast), background-color var(--fast); }
+.bill-found label:hover { border-color: var(--line-strong); }
+.bill-found input:checked + label { border-color: var(--accent-line, var(--accent)); background: var(--accent-soft); }
+.bill-found input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bill-found.is-off label { cursor: default; opacity: 0.75; }
+.bf-emoji { font-size: 22px; line-height: 1; text-align: center; }
+.bf-main { display: grid; gap: 2px; min-width: 0; }
+.bf-main strong { font-size: 15px; overflow-wrap: anywhere; }
+.bf-main span { font-size: 13px; color: var(--ink-2); }
+.bf-amt { font-weight: 700; font-size: 15.5px; white-space: nowrap; }
+.bills-found .import-bar { position: static; margin-top: 12px; }
+.bills-found .form-message:not(:empty) { margin-top: 12px; }
+.bills-found + .card, .sms-card + .bills-found { margin-top: 16px; }
+@media (max-width: 420px) {
+  .bill-found label { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; padding-right: 12px; }
+}
+
+/* Repeating payments: found in your spending */
+.found-card { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--surface); }
+.found-card .card-title i { color: var(--accent); margin-right: 8px; font-size: 0.9em; }
+
+/* ==========================================================================
+   Year in review (year.html, js/pages/year.js)
+   ========================================================================== */
+.year-months, .year-grid, .year-share { margin-top: var(--gap); }
+.stat-value.is-bad { color: var(--danger-text); }
+.year-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.year-bar { display: grid; grid-template-rows: auto 170px auto; gap: 6px; justify-items: center; min-width: 0; }
+.year-bar-val { height: 16px; line-height: 16px; font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.year-bar-track { position: relative; width: 100%; max-width: 48px; height: 170px; border-radius: 10px; background: rgba(var(--tint), 0.06); overflow: hidden; }
+.year-bar-fill { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h, 0%); border-radius: 10px; background: var(--muted);
+  transform-origin: bottom; animation: year-grow var(--dur-slow) var(--ease-out) both; }
+.year-bar.is-under .year-bar-fill { background: var(--green); }
+.year-bar.is-over .year-bar-fill { background: var(--danger); }
+.year-bar.is-now .year-bar-fill { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.34) 0 4px, transparent 4px 9px); }
+.year-bar.is-empty .year-bar-track { background: transparent; border: 1px dashed var(--line-strong); }
+.year-bar.is-future .year-bar-track { background: rgba(var(--tint), 0.025); }
+.year-bar-name { font-size: 12.5px; color: var(--ink-2); }
+.year-bar.is-future .year-bar-name, .year-bar.is-empty .year-bar-name { color: var(--muted); }
+@keyframes year-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.year-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; font-size: 12.5px; color: var(--muted); }
+.year-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.year-legend span::before { content: ""; width: 10px; height: 10px; border-radius: 3px; }
+.year-legend .is-under::before { background: var(--green); }
+.year-legend .is-over::before { background: var(--danger); }
+.year-legend .is-now::before { background-color: var(--muted); background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.5) 0 2px, transparent 2px 4px); }
+.year-note { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.year-note:empty { display: none; }
+.year-note.is-bad { color: var(--danger-text); }
+.year-cat-list, .year-fact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.year-cat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.year-cat-name { min-width: 0; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.year-cat-amt { white-space: nowrap; font-size: 14px; color: var(--ink-2); }
+.year-cat-amt small { margin-left: 4px; font-size: 12.5px; color: var(--muted); }
+.year-cat-meter { display: block; height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(var(--tint), 0.07); overflow: hidden; }
+.year-cat-meter span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.year-cat.is-rest .year-cat-meter span { background: var(--muted); }
+.year-none { font-size: 14px; color: var(--muted); }
+.year-fact { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; }
+.year-fact-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.year-fact-title { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.year-fact-line { margin-top: 2px; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.year-share-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 32px; align-items: center; }
+.year-share-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; border-radius: 16px; border: 1px solid var(--line);
+  box-shadow: 0 22px 50px -26px rgba(0, 0, 0, 0.55); }
+.year-share-side { display: grid; gap: 8px; justify-items: start; align-content: center; }
+.year-amounts { min-height: 44px; margin-top: 6px; }
+.year-share-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .year-bar-fill { animation: none; } }
+@media (max-width: 760px) {
+  .year-share-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .year-share-preview { max-width: 340px; width: 100%; justify-self: center; }
+}
+/* phones: one row a month, so the amounts can be read */
+@media (max-width: 600px) {
+  .year-bars { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .year-bar { grid-template-columns: 34px minmax(0, 1fr) 64px; grid-template-rows: auto; align-items: center; justify-items: stretch; gap: 10px; }
+  .year-bar-name { grid-column: 1; grid-row: 1; }
+  .year-bar-track { grid-column: 2; grid-row: 1; height: 12px; max-width: none; border-radius: 99px; }
+  .year-bar-fill { top: 0; right: auto; width: var(--h, 0%); height: auto; border-radius: 99px; transform-origin: left; animation-name: year-grow-x; }
+  .year-bar-val { grid-column: 3; grid-row: 1; height: auto; text-align: right; font-size: 12.5px; }
+  .year-bar.is-empty .year-bar-track { border-radius: 99px; }
+}
+@keyframes year-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }

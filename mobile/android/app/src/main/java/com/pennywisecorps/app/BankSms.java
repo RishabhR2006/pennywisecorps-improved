@@ -35,7 +35,7 @@ final class BankSms {
     private static final Pattern RS = Pattern.compile("\\b(?:rs|inr)\\s*[.:]?\\s*(?=\\d)", CI);
     private static final Pattern FAILED = Pattern.compile("\\b(?:failed|failure|declined|unsuccessful|not successful|not been successful|could not be (?:processed|completed)|was not processed|timed out)\\b", CI);
     private static final Pattern REQUEST = Pattern.compile("\\b(?:has|have) requested\\b|\\brequested (?:money|payment|rs)\\b|\\b(?:collect|payment|money) request\\b|\\brequest(?:ing)? (?:for )?rs\\b", CI);
-    private static final Pattern LATER = Pattern.compile("\\b(?:will|shall|would|to|may|might|can|could)\\s+(?:soon\\s+)?be\\s+(?:auto[- ]?)?(?:debited|deducted|charged|paid|sent|transferred|withdrawn|processed|presented|reversed|refunded|credited|collected)\\b", CI);
+    private static final Pattern LATER = Pattern.compile("\\b(?:will|shall|would|to|may|might|can|could)\\s+(?:soon\\s+)?be\\s+(?:auto[- ]?)?(?:debited|deducted|charged|paid|sent|transferred|withdrawn|processed|presented|reversed|refunded|credited|collected)\\b|\\b(?:if|once)\\s+(?:already\\s+|not\\s+(?:yet\\s+)?)?(?:been\\s+)?paid\\b|\\balready\\s+paid\\b", CI);
     private static final Pattern OUT = Pattern.compile("\\b(?:debited|spent|withdrawn|sent|paid|transferred|purchased|deducted|charged)\\b|\\bdr\\.?(?=\\s+(?:from|to|a/c|ac)\\b)|\\bdebit(?:ed)?\\s+(?:of|for|by|with)\\b", CI);
     private static final Pattern IN = Pattern.compile("\\b(?:credited|received|deposited|refund(?:ed)?|reversed|reversal|cashback)\\b|\\bcr\\.?(?=\\s+(?:to|in|a/c|ac)\\b)", CI);
     private static final Pattern STRONG = Pattern.compile("\\b(?:debited|spent|withdrawn)\\b|\\b(?:sent|paid|transferred)\\s+rs\\b", CI);

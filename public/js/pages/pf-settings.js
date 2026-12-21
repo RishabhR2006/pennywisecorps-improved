@@ -152,7 +152,7 @@
     $("remindWeb").hidden = app;
     if (!app) return;
     var s = PW.reminderSettings();
-    $("remBills").checked = !!s.bills; $("remRepeats").checked = !!s.repeats; $("remEvening").checked = !!s.evening;
+    $("remBills").checked = !!s.bills; $("remRepeats").checked = !!s.repeats; $("remEvening").checked = !!s.evening; $("remAlerts").checked = s.alerts !== false;
     $("remAt").value = s.eveningAt || "21:00"; $("remAt").disabled = !s.evening;
     if (N.lockAvailable) {
       N.lockAvailable().then(function (r) {
@@ -165,7 +165,7 @@
   }
   async function reschedule(okText) {
     var N = window.PWNative, s = PW.reminderSettings();
-    if (s.bills || s.repeats || s.evening) {
+    if (s.bills || s.repeats || s.evening || s.alerts) {
       var p = await N.notifications.permission(true).catch(function () { return "denied"; });
       if (p !== "granted") {
         say("Notifications are turned off for PennyWise. Turn them on in your phone's Settings, under Apps, PennyWise, Notifications.", "bad");
@@ -175,7 +175,7 @@
     var n = await PW.scheduleReminders();
     say(typeof n === "number" ? okText + (n ? " " + n + (n === 1 ? " reminder is" : " reminders are") + " set for the next few weeks." : "") : okText, "good");
   }
-  [["remBills", "bills"], ["remRepeats", "repeats"], ["remEvening", "evening"]].forEach(function (pair) {
+  [["remBills", "bills"], ["remRepeats", "repeats"], ["remEvening", "evening"], ["remAlerts", "alerts"]].forEach(function (pair) {
     $(pair[0]).addEventListener("change", function () {
       var patch = {}; patch[pair[1]] = this.checked;
       PW.reminderSettings(patch);

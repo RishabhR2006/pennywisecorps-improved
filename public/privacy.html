@@ -64,10 +64,14 @@
       <li><strong>Your account:</strong> your email address, a username, your first and last name, and your password.
       The password is never stored as you typed it; only a scrambled form (a hash) that cannot be turned back.</li>
       <li><strong>Profile details you choose to add:</strong> gender, date of birth, job, organisation, monthly salary or pocket money
-      and a profile photo.</li>
+      and a profile photo. If you set up "Get paid", also your own UPI ID and the name on it, to put in your QR code.
+      Only you can read them; the QR code is made on your device.</li>
       <li><strong>Your money records:</strong> budget categories and amounts, what you spent, monthly summaries,
       wishes and long-term goals, bills (name, amount, due date, payment link and notes), and repeating payments (name,
       amount, day of the month, category, and the UPI ID to pay, if you add one).</li>
+      <li><strong>Cash in hand, if you use it:</strong> the cash you took out or received (amount, date and an optional
+      note) and the corrections you make after counting your cash. What you pay in cash is saved as ordinary spending,
+      marked as paid in cash.</li>
       <li><strong>Your settings:</strong> the currency PennyWise shows, what happens to money left at the end of the
       month, and how much of it went to a wish or goal.</li>
       <li><strong>Shared budgets you are in:</strong> the shared budget's name, the name you use in it, its categories,
@@ -86,8 +90,15 @@
     <h2>What stays only on your device</h2>
     <p>The category guesser (which reads a remark such as "eggs" and picks Groceries) runs on your device, so your
     remarks are not sent anywhere to be guessed. Scan QR uses your camera only while the scanner is open, and the
-    picture never leaves your device. A payment you have started but not yet confirmed is kept on your device for up
+    picture never leaves your device. The picture of your year (Year in review) is drawn on your device too, and
+    shows amounts only if you tick "Show amounts". A payment you have started but not yet confirmed is kept on your device for up
     to 24 hours, so it is not lost if you switch apps.</p>
+    <p><strong>Saying it instead of typing.</strong> The microphone button in quick add is the one place where
+    something leaves your device to be read: turning speech into words is done by your browser's speech service
+    (Chrome sends the sound to Google, Edge to Microsoft, Safari to Apple), or in the Android app by your phone's
+    voice typing, which works on the phone when it can. PennyWise never records anything and only gets the words,
+    which go into the box for you to check; nothing is saved until you press Save. The first time, the button says
+    this and asks. If you never tap it, nothing is heard.</p>
     <p>A bank statement you import is opened and read inside your browser or the app. The file is never uploaded:
     only the lines you tick are saved, like any spending you add yourself. Spending you add while offline waits on
     your device until you are back online. The calendar file for your bills and repeating payments is made on your
@@ -98,10 +109,15 @@
     inside your browser, so what you type there does not leave your device. Logging out removes all of it from that
     browser.</p>
     <p>Split a bill works on your device too. The names, amounts and UPI IDs you type there, and the PDF it makes, are
-    not uploaded. Group plans are the one thing kept after you log out, so a trip plan is not lost when you are logged
+    not uploaded. Group plans are kept after you log out, so a trip plan is not lost when you are logged
     out for being idle. They are saved under your account on that browser or phone only: someone else who logs in
     there cannot open them. They are removed when you delete the plan or your PennyWise account. If you tap "Add my
     share to my spending", that one amount is saved as a payment, like any spending you add.</p>
+    <p>"Found in your spending" on Repeating payments looks through the payments you have already saved, inside your
+    browser or the app, for ones that come back every month. Nothing new is collected for it. If you mark one "Not a
+    repeat", that browser or phone remembers a short scrambled code for it (not the name or UPI ID), also after you log
+    out, until you delete your account. The same goes for hiding the "Carry cash?" note on the Overview. Light or dark
+    look is kept after you log out as well: it is a setting for that device, not about you.</p>
 
     <h2>Why we keep it</h2>
     <p>Only to run PennyWise for you: to log you in, to show and save your records, and to send the few emails the
@@ -144,17 +160,29 @@
     it, add yourself, or add from your bank's text messages in the Android app (below).</p>
     <h2>The phone app</h2>
     <p>The Android and iPhone apps are the same PennyWise, with the same account and the same rules as the website.
-    They ask for the camera only to scan UPI QR codes when you tap Scan QR, and once for permission to show
+    They ask for the camera only to scan UPI QR codes when you tap Scan QR (and the Android app opens your phone's
+    voice typing only when you tap the microphone in quick add), and once for permission to show
     reminders (you can say no, and turn reminders on or off later in Profile). They do not read your contacts or
-    anything else on your phone. Reminders are set on your phone from your bills and repeating payments, and nothing
-    about them is sent anywhere.</p>
+    anything else on your phone. Reminders are set on your phone from your bills, repeating payments and (for the
+    mid-month check) how much of each category is used, and nothing about them is sent anywhere.</p>
+    <p><strong>Home-screen widget (Android app only).</strong> If you add the PennyWise widget to your home screen,
+    it shows what you can spend today, the same figure as on your Overview, with Scan &amp; pay and Add buttons. The
+    app hands the widget that figure as plain text, kept only inside the app on your phone; the widget never goes online
+    by itself. Anyone who can see your home screen can see it, so with the app lock on, the amount is hidden. Logging
+    out blanks the widget, and a figure from an earlier day is not shown as today's.</p>
+    <p><strong>Language.</strong> If you choose Hindi (on your Profile or on the log-in page), that choice is kept in
+    this browser or app on this device only, like light or dark mode, and stays after you log out. The words are
+    translated on your device; nothing you type is sent anywhere to be translated. If you use voice typing in Hindi,
+    the same speech service as for English turns it into words.</p>
     <p><strong>Bank text messages (Android app only).</strong> If you tap "Read bank messages" on the Import page,
     Android asks whether PennyWise may view your SMS; it is never asked for before that. PennyWise then reads, on your
     phone, only messages from senders with a name (banks, cards and wallets, like "HDFCBK"), never messages from
     people's phone numbers, and only ones about an amount. From those it lists the payments (money going out) and
     leaves out OTPs, reminders, requests and money coming in. The messages are not uploaded or stored by PennyWise:
     you check the list, and only the payments you add are saved (amount, who was paid, the bank's reference, the time
-    and your category and note), like spending you add yourself. If you turn on "Tell me about new bank payments", the
+    and your category and note), like spending you add yourself. A cash withdrawal goes to your cash in hand instead,
+    if you use it. Bills that a message says are due (like a card or electricity bill) are listed too, and only the
+    ones you tick are added to your bills. If you turn on "Tell me about new bank payments", the
     app looks at each new SMS as it arrives, on your phone, and shows a notification when a bank says money went out
     (on the lock screen it says only "New bank payment"). "Stop reading my messages" turns that off and gives SMS
     access back (on Android 13 and later when you next close the app; on older phones in the settings it opens). You

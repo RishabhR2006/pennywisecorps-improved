@@ -194,6 +194,10 @@
               <input type="checkbox" class="switch" id="remRepeats" aria-label="Repeating payments">
             </div>
             <div class="setting-row">
+              <div><strong>Mid-month check</strong><p>On the 15th and a week before the month ends, if a category is running low.</p></div>
+              <input type="checkbox" class="switch" id="remAlerts" aria-label="Mid-month check">
+            </div>
+            <div class="setting-row">
               <div><strong>Evening cash check</strong><p>A nudge to add anything paid in cash.</p></div>
               <div class="page-tools"><label for="remAt" class="sr-only">Time of the evening check</label><input type="time" id="remAt" value="21:00" style="width:auto;min-height:38px">
                 <input type="checkbox" class="switch" id="remEvening" aria-label="Evening cash check"></div>
@@ -269,6 +273,18 @@
             <input type="radio" id="theme-device" name="pw-theme" value="device"><label for="theme-device"><i class="fas fa-circle-half-stroke" aria-hidden="true"></i>Match my device</label>
             <input type="radio" id="theme-dark" name="pw-theme" value="dark"><label for="theme-dark"><i class="fas fa-moon" aria-hidden="true"></i>Dark</label>
             <input type="radio" id="theme-light" name="pw-theme" value="light"><label for="theme-light"><i class="fas fa-sun" aria-hidden="true"></i>Light</label>
+          </div>
+        </section>
+
+        <section class="card appearance-card" aria-labelledby="languageTitle">
+          <div>
+            <h3 class="card-title" id="languageTitle">Language</h3>
+            <p class="card-sub">The words PennyWise shows on this device. Amounts and what you type stay as they are.</p>
+            <p class="card-sub">Hindi covers the overview, spending, Pay with UPI, quick add, your profile and reminders. Other pages are still in English.</p>
+          </div>
+          <div class="segmented" role="radiogroup" aria-labelledby="languageTitle" translate="no">
+            <input type="radio" id="lang-en" name="pw-lang" value="en"><label for="lang-en" lang="en"><i class="fas fa-language" aria-hidden="true"></i>English</label>
+            <input type="radio" id="lang-hi" name="pw-lang" value="hi"><label for="lang-hi" lang="hi"><i class="fas fa-language" aria-hidden="true"></i>हिन्दी</label>
           </div>
         </section>
 

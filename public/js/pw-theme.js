@@ -12,7 +12,65 @@
      PWTheme.c(colour) does the same for one colour, for code that draws on a chart itself.
    - Adds the switch: a "Light mode / Dark mode" button in the sidebar, a sun/moon button on the sign-in
      and setup pages. The Profile page also offers "Match my device".
+   - Language: with Hindi chosen ("pennywise_lang", kept at log-out like the theme), loads js/i18n/hi.js and
+     js/pw-i18n.js, which translate the page as it is read. English pages load neither.
    ========================================================================== */
+(function () {
+  "use strict";
+  var LANGS = { hi: "js/i18n/hi.js" };
+  var lang = "en";
+  try { lang = localStorage.getItem("pennywise_lang") || "en"; } catch (e) { lang = "en"; }
+  if (!LANGS[lang]) lang = "en";
+  window.PW_LANG = lang;
+  /* PWLang.set("hi" | "en"): keeps the choice on this device and shows the page again in that language. */
+  window.PWLang = {
+    current: lang,
+    set: function (code) {
+      if (code !== "en" && !LANGS[code]) return;
+      try {
+        if (code === "en") localStorage.removeItem("pennywise_lang"); else localStorage.setItem("pennywise_lang", code);
+      } catch (e) { return; }
+      window.location.reload();
+    }
+  };
+  // The switches: "English | हिन्दी" on Profile (radio buttons named "pw-lang"), and a small button on the log-in pages.
+  function wire() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="pw-lang"]'), function (r) {
+      r.checked = r.value === lang;
+      r.addEventListener("change", function () { if (r.checked && r.value !== lang) window.PWLang.set(r.value); });
+    });
+    addAuthButton();
+  }
+  // after the light/dark button is in (it is added on the same event), so the language button comes first, on its left
+  function addAuthButton() {
+    var auth = document.querySelector(".auth-panel");
+    if (auth && !auth.querySelector(".auth-lang-toggle")) {
+      var to = lang === "en" ? "hi" : "en";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "auth-lang-toggle";
+      b.setAttribute("translate", "no");
+      b.lang = to;
+      b.textContent = to === "hi" ? "\u0939\u093f\u0928\u094d\u0926\u0940" : "English";
+      b.setAttribute("aria-label", to === "hi" ? "\u0939\u093f\u0928\u094d\u0926\u0940 \u092e\u0947\u0902 \u0926\u0947\u0916\u0947\u0902" : "View in English");
+      b.addEventListener("click", function () { window.PWLang.set(to); });
+      auth.insertBefore(b, auth.querySelector(".auth-theme-toggle") || auth.firstChild);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(wire, 0); });
+  else wire();
+  if (lang === "en") return;
+  var root = document.documentElement;
+  root.lang = lang;
+  root.style.visibility = "hidden";                        // pw-i18n.js shows it once translated
+  setTimeout(function () { root.style.visibility = ""; }, 1500);
+  [LANGS[lang], "js/pw-i18n.js"].forEach(function (src) {
+    var s = document.createElement("script");
+    s.src = src; s.async = false;                            // in this order
+    s.onerror = function () { root.style.visibility = ""; };
+    (document.head || root).appendChild(s);
+  });
+})();
 (function () {
   "use strict";
   var KEY = "pw_theme", root = document.documentElement;
@@ -121,8 +179,25 @@
     },
     toggle: function () { this.set(current === "light" ? "dark" : "light"); },
     c: function (colour) { return current === "light" ? translate(colour, TO_LIGHT) : colour; },
-    chart: function (config) { return current === "light" ? translate(config, TO_LIGHT) : config; }
+    chart: function (config) { localChart(config); return current === "light" ? translate(config, TO_LIGHT) : config; }
   };
+
+  /* Charts are drawn, not written on the page, so js/pw-i18n.js cannot reach their words: with Hindi chosen, the
+     labels, series names, axis titles and the doughnut's middle line are translated here. Category names are
+     the person's own and stay as they are (they are not in the word list). */
+  function localChart(c) {
+    var t = window.PWI18N && window.PWI18N.t;
+    if (!t || !c) return;
+    try {
+      var tr = function (v) { return typeof v === "string" ? t(v) : v; };
+      if (c.data && Array.isArray(c.data.labels)) c.data.labels = c.data.labels.map(tr);
+      ((c.data && c.data.datasets) || []).forEach(function (d) { d.label = tr(d.label); });
+      var o = c.options || {}, p = o.plugins || {};
+      if (p.doughnutCenterText) p.doughnutCenterText.label = tr(p.doughnutCenterText.label);
+      if (p.title) p.title.text = tr(p.title.text);
+      Object.keys(o.scales || {}).forEach(function (k) { var s = o.scales[k]; if (s && s.title) s.title.text = tr(s.title.text); });
+    } catch (e) { /* a chart in English is still a chart */ }
+  }
 
   // ---- first paint
   root.setAttribute("data-theme", current);

@@ -123,13 +123,25 @@ and load the folder `extension/dist/chromium`.
 
 - **Quick add**: the + button (or the N key, or the app's home-screen shortcut) takes one line such as "120 eggs" or
   "uber 240 yesterday" and files it like Pay with UPI does. Offline, it waits on the device and is sent when back
-  online (`js/pw-everyday.js`, `PWLogic.parseQuick`).
+  online (`js/pw-everyday.js`, `PWLogic.parseQuick`). The microphone button fills the box by voice ("two fifty
+  for petrol" -> "250 for petrol", `PWLogic.spokenText`): the browser's speech service on the website (not
+  Firefox), the phone's own voice typing in the Android app (`PennyWiseAppPlugin.listen`, no microphone
+  permission needed). It never saves by itself; the first use explains where the sound goes and asks.
+- **Heads-up** on the overview (`js/pages/dashboard.alerts.js`, `PWLogic.categoryAlerts`): categories over budget,
+  80% used while the month is much less far along, or running out before the month ends at the pace so far
+  (rent-like categories, mostly one repeating payment, only when over). Each can be hidden for the month
+  (`pw_alerts_hidden_<account id>`); it comes back if it gets worse.
 - **Safe to spend today and this week** on the overview: what is left, less the repeating payments still to come,
   shared over the days left; and this week against a usual week (`js/pages/dashboard.today.js`).
+- **Found in your spending** (Repeating payments): `PWLogic.findRepeats` looks at the last 6 months of payments for the
+  same payee and about the same amount (within 10%) about once a month (one month may be missing), paid in the last
+  45 days and not yet a repeating payment; "Add" opens the form filled in (category from those payments), "Not a
+  repeat" keeps a scrambled code on the device (`pennywise_repeat_no_<account id>`).
 - **Repeating payments** (`repeat.html`): added on their day by the database (`pw_run_repeats`, also hourly), or
   listed under "Coming up" to add, pay with UPI or skip. Bills and Streaming plans have a "Repeat monthly" link.
 - **Reminders**: in the app, phone notifications the day before and on the day of each bill and repeating payment,
-  and an optional evening check (all set on the phone). On the website, a calendar file (.ics) with the same dates.
+  a mid-month check (the 15th and a week before the month ends, only when a category needs a look) and an optional
+  evening check (all set on the phone). On the website, a calendar file (.ics) with the same dates.
   Everywhere, a heads-up when a category reaches 80% and when it goes over.
 - **Leftover money** (Profile): start fresh, carry each category's unspent money into next month, or save it toward
   a wish or goal. **Move money** between categories on the Spending page (`pw_move_budget`).
@@ -141,15 +153,42 @@ and load the folder `extension/dist/chromium`.
   (`pw_import_payments`).
 - **Shared budgets** (`shared.html`): a household or trip with up to 12 people, joined with an 8-letter code valid
   for 7 days. Everyone adds what they paid; it shows who paid what and the fewest payments to even it out.
+- **Year in review** (`year.html`, `js/pages/year.js`, `PWLogic.yearReview`): the year month by month (from the
+  saved month records, the month in progress worked out live like Monthly review), where it went, the biggest
+  payment, places paid most often, busiest weekday, days with no spending, and a 1080x1350 picture drawn on the device
+  (amounts only with "Show amounts"). Month | Year switch on both review pages; the Overview offers it from 15 Dec to
+  31 Jan (`js/pages/dashboard.year.js`, hidden per year with `pennywise_year_hide_<account id>_<year>`).
 - **Split a bill** (`split.html`, `js/pw-split.js`, `js/pw-pdf.js`): one bill shared equally (tip, round up, names)
   or a group plan (people, spends split equally / by shares / exact amounts / percent, the fewest payments to settle,
   mark paid). Counted in paise so shares add up exactly. Makes a PDF on the device (pages drawn on a canvas, so any
   language and the rupee sign work), with UPI QR codes to pay back when a UPI ID is given. Plans stay on the device
   (`pennywise_splits_<account id>`, kept through log-out, removed with the plan or the account); "Add my share to my
   spending" saves one payment.
+- **Get paid** (Pay with UPI, third mode; `js/pages/getpaid.js`): a QR code of the person's own UPI ID with the
+  amount and note filled in, for someone else to scan with their UPI app. The UPI ID is kept on the profile
+  (`profiles.upi_id`, `upi_name`); opened directly with `pay.html?get=1&am=1200&tn=Goa%20trip`.
+- **Bills from bank messages** (Android app, Import page): `PWSms.readBills` finds bills a message says are due
+  (card, electricity, mobile, loan EMI and more; the same bill from several messages is listed once), to tick and
+  add to Bills and recharges.
+- **Cash in hand** (Overview; `js/pages/dashboard.cash.js`): cash taken out or received (`cash_moves` "in"),
+  corrections after counting ("fix"), less spending paid in cash: a payment whose `client_ref` starts with
+  `cash-`, made by quick add with "Paid in cash" on, so deleting it gives the cash back. `pw_cash_in_hand()` adds
+  it up. On Import, an ATM line goes to cash in hand (once per line), not to spending.
 - **Installable website**: `manifest.webmanifest` and `sw.js` (pages and libraries cached, never data).
 - **App lock** (Android): fingerprint, face or screen lock when the app opens or comes back after a minute
   (`PennyWiseAppPlugin.java`).
+- **Home-screen widget** (Android): "Safe to spend today" with Scan & pay and Add (`TodayWidget.java`,
+  `res/layout/widget_today.xml`). The Overview hands over the figure as finished text (`PW.sendWidget` in
+  `pw-everyday.js`, other pages after a quick add); the widget never goes online, hides the amount while the app
+  lock is on, is blanked at log-out, and asks to open the app when its figure is from an earlier day.
+- **Hindi** (`js/pw-i18n.js` + `js/i18n/hi.js`): chosen on the Profile page or the log-in pages, kept per device
+  (`pennywise_lang`). `pw-theme.js` loads the two files only when Hindi is chosen and keeps the page hidden until it is
+  translated; the translator rewrites text and labels as the page is read and as it changes, from exact sentences and
+  patterns (numbers, amounts, dates). Category, bill and payee names are the person's own and are never translated.
+  Charts (`PWTheme.chart`), reminders, the widget and the voice prompt (`pw-native.js`) are translated too; voice
+  listens in hi-IN. Quick add and the category guess understand Hindi notes ("120 रुपये का दूध", `pw-logic.js`,
+  `pw-remark.js`). Covered: Overview, Spending, Pay with UPI, Profile, log-in pages, quick add, search, reminders,
+  widget; other pages have Hindi menus and buttons and English text. Android: `res/values-hi/strings.xml`.
 - Tests: `node tools/tests/unit.js` (quick add, safe to spend, statements, settle up, calendar file) and
   `tools/db-test/everyday.mjs` (the database functions, including other users being kept out).
 

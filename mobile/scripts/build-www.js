@@ -75,7 +75,8 @@ fs.writeFileSync(path.join(OUT, "js", "app-start.js"), `/* Phone app start page 
   var cap = window.Capacitor;
   var upi = cap && cap.Plugins ? cap.Plugins.PennyWiseUpi : null;
   var app = cap && cap.Plugins ? cap.Plugins.PennyWiseApp : null;
-  var PAGES = { quick: "dashboard.html#quick", pay: "pay.html", spending: "BudgetTrack.html" };
+  var PAGES = { quick: "dashboard.html#quick", pay: "pay.html", spending: "BudgetTrack.html",
+                scan: "pay.html?scan=1", sms: "import.html?sms=new" };
   var shortcut = app && typeof app.takeLaunchAction === "function"
     ? app.takeLaunchAction().then(function (r) { return (r && PAGES[r.action]) || ""; }, function () { return ""; })
     : Promise.resolve("");

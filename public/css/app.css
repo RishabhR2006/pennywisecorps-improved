@@ -526,9 +526,17 @@ a.card:active, .card-link:active { transform: translateY(-1px) scale(0.99); }
 .btn-block { width: 100%; }
 .btn-icon { width: 40px; min-height: 40px; padding: 0; }
 .btn[disabled], .btn.is-disabled { opacity: 0.45; cursor: not-allowed; --lift: 0px; --press: 1; }
+/* Month | Year switch on the review pages (monthly_review.html, year.html) */
+.review-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 var(--gap); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--field); }
+.review-tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: calc(var(--radius) - 4px);
+  color: var(--ink-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.review-tabs a:hover { background: rgba(var(--tint), 0.05); color: var(--ink); }
+.review-tabs a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
+.review-tabs i { font-size: 12.5px; color: var(--accent); }
 /* Tap targets: at least 44 px on touch screens and on anything narrower than a laptop */
 @media (pointer: coarse), (max-width: 1023.98px) {
   .btn-sm { min-height: 44px; }
+  .review-tabs a { min-height: 44px; }
   .btn-icon { width: 44px; min-height: 44px; }
   .bills-controls .location-selector select { min-height: 44px; }
   .services-grid .service-actions .btn-icon { width: 44px; min-height: 44px; }
@@ -707,6 +715,7 @@ input:-webkit-autofill:focus {
   display: grid; place-items: center; min-height: 40px; border-radius: 8px; cursor: pointer;
   color: var(--ink-2); font-size: 14px; font-weight: 500; transition: color var(--dur-fast), background-color var(--dur-fast);
 }
+@media (pointer: coarse), (max-width: 1023.98px) { .segmented label { min-height: 44px; } }
 .segmented label:hover { color: var(--ink); }
 .segmented label:active { transform: scale(0.97); }
 .segmented:not(.has-glide) input:checked + label { background: var(--accent); color: var(--accent-ink); }
@@ -1054,7 +1063,7 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
 .pop-menu a i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-size: 13px; }
 .pop-menu a:hover, .pop-menu a:focus-visible { background: rgba(var(--tint), 0.05); color: var(--ink); outline: none; }
 .pop-menu a:active { transform: scale(0.98); }
-.pop-menu p { padding: 8px 10px 4px; font: 600 10.5px/1 var(--font); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+.pop-menu > p { padding: 8px 10px 4px; font: 600 10.5px/1 var(--font); text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
 
 /* ==========================================================================
    Sign-in layout (Login, SignUp, reset) with the dollar-bill film (pw-authvideo.js)
@@ -1375,12 +1384,34 @@ button.nav-link.theme-toggle { width: 100%; border: 0; background: none; font: i
 .quick-row { display: flex; gap: 8px; }
 .quick-row input { flex: 1; min-width: 0; min-height: 44px; font-size: 16px; }
 .quick-row .btn { min-height: 44px; flex-shrink: 0; }
+/* the microphone (pw-everyday.js voice): a ring breathes while it listens */
+.quick-mic {
+  position: relative; width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; color: var(--ink-2); font-size: 16px;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast) var(--ease-out);
+}
+.quick-mic:hover { background: rgba(var(--tint), 0.05); border-color: var(--accent-line); color: var(--ink); }
+.quick-mic:active { transform: scale(0.95); }
+.quick-mic.is-listening { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.quick-mic.is-listening::after {
+  content: ""; position: absolute; inset: -5px; border-radius: calc(var(--radius) + 5px); border: 2px solid var(--accent-line);
+  animation: mic-ring 1.3s var(--ease-out) infinite; pointer-events: none;
+}
+@keyframes mic-ring { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.18); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .quick-mic.is-listening::after { animation: none; opacity: 1; transform: none; } }
+.quick-voice { display: grid; gap: 8px; justify-items: start; padding: 10px 12px; border-radius: var(--radius-sm);
+  background: rgba(var(--tint), 0.04); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+.quick-voice p { margin: 0; }
 .quick-guess { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 30px; padding: 0 4px; font-size: 13px; color: var(--muted); }
 .quick-amt { transition: color var(--dur-fast); }
 .quick-amt.is-set { font-family: var(--display); font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); animation: quick-pop var(--dur) var(--ease-spring); }
 @keyframes quick-pop { from { transform: scale(0.92); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
 .quick-cat { width: auto; max-width: 180px; min-height: 32px; padding: 4px 30px 4px 10px; font-size: 13px; border-radius: var(--radius-full); background-position: right 10px center; }
 .quick-cat.is-unsure { border-color: var(--gold-line); }
+.quick-cash { min-height: 36px; padding: 0 4px; font-size: 13.5px; }
+.quick-cash input[type="checkbox"].switch { width: 36px; height: 20px; }
+.quick-cash input[type="checkbox"].switch::before { width: 14px; height: 14px; }
+.quick-cash input[type="checkbox"].switch:checked { --x: 16px; }
 .quick-msg { min-height: 0; padding: 0 4px; font-size: 12.5px; line-height: 1.4; }
 .quick-msg:empty { display: none; }
 .quick-msg.is-good { color: var(--green-text); }
@@ -1404,3 +1435,13 @@ legend { padding: 0; }
 /* A button beside a card's title keeps its full width; the title wraps instead */
 .card-head > .btn, .card-head > a.btn, .card-head > button { flex-shrink: 0; }
 .card-head > div:first-child { min-width: 0; }
+
+/* The log-in pages' language button (pw-theme.js), beside the light/dark one */
+.auth-lang-toggle { position: absolute; top: 28px; right: calc(clamp(20px, 5vw, 72px) + 52px); height: 40px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: transparent; color: var(--ink-2); font: 600 14px/1 var(--font); cursor: pointer; transition: color var(--dur-fast), border-color var(--dur-fast), transform var(--dur) var(--ease-spring); }
+.auth-lang-toggle:hover { color: var(--ink); border-color: var(--accent-line); }
+.auth-lang-toggle:active { transform: scale(0.96); }
+@media (pointer: coarse), (max-width: 1023.98px) { .auth-lang-toggle { height: 44px; right: calc(clamp(20px, 5vw, 72px) + 56px); } }
+
+/* Hindi (js/pw-i18n.js): Devanagari needs room above and below the line, and no tight letter-spacing */
+:lang(hi) h1, :lang(hi) h2, :lang(hi) h3, :lang(hi) h4 { letter-spacing: 0; line-height: 1.32; }
+:lang(hi) .eyebrow { font-size: 12.5px; letter-spacing: 0.02em; }

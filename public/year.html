@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Year in review | PennyWise</title>
+  <meta name="description" content="Your year with PennyWise: month by month, where the money went, what stood out, and a picture to share.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Year in review | PennyWise">
+  <meta property="og:description" content="Your year with PennyWise: month by month, where the money went, what stood out, and a picture to share.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/year">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/everyday.css">
+  <script src="js/pw-intro.js"></script>
+</head>
+<body data-nav="monthly_review.html">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app">
+    <header class="app-bar">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="appNav">
+        <i class="fas fa-bars when-closed" aria-hidden="true"></i><i class="fas fa-xmark when-open" aria-hidden="true"></i>
+        <span class="sr-only">Menu</span>
+      </button>
+    </header>
+    <nav class="app-nav navbar" id="appNav" aria-label="Primary">
+      <a class="brand" href="dashboard.html" aria-label="PennyWise overview"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-house" aria-hidden="true"></i>Overview</a>
+      <a class="nav-link" href="BudgetTrack.html"><i class="fas fa-wallet" aria-hidden="true"></i>Spending</a>
+      <a class="nav-link" href="monthly_review.html"><i class="fas fa-calendar-check" aria-hidden="true"></i>Monthly review</a>
+      <p class="nav-label">Save up</p>
+      <a class="nav-link" href="wish.html"><i class="fas fa-gift" aria-hidden="true"></i>Wishes</a>
+      <a class="nav-link" href="aspiration.html"><i class="fas fa-mountain-sun" aria-hidden="true"></i>Long-term goals</a>
+      <p class="nav-label">Pay</p>
+      <a class="nav-link" href="pay.html"><i class="fas fa-qrcode" aria-hidden="true"></i>Pay with UPI</a>
+      <a class="nav-link" href="recharge.html"><i class="fas fa-file-invoice" aria-hidden="true"></i>Bills and recharges</a>
+      <a class="nav-link" href="ott.html"><i class="fas fa-tv" aria-hidden="true"></i>Streaming plans</a>
+      <a class="nav-link" href="repeat.html"><i class="fas fa-repeat" aria-hidden="true"></i>Repeating payments</a>
+      <p class="nav-label">More</p>
+      <a class="nav-link" href="import.html"><i class="fas fa-file-import" aria-hidden="true"></i>Import a statement</a>
+      <a class="nav-link" href="split.html"><i class="fas fa-people-arrows" aria-hidden="true"></i>Split a bill</a>
+      <a class="nav-link" href="shared.html"><i class="fas fa-people-roof" aria-hidden="true"></i>Shared budgets</a>
+      <div class="nav-foot">
+        <a class="nav-link" href="About.html"><i class="fas fa-circle-info" aria-hidden="true"></i>About PennyWise</a>
+        <div class="nav-user">
+          <img id="profilePicture" class="profile-pic" src="PFP.png" alt="" width="36" height="36">
+          <div class="nav-user-links">
+            <a href="pf.html">Your profile</a>
+            <div class="profile-menu"><a href="Login.html?logout=1" id="logoutLink">Log out</a></div>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="app-main" id="main-content">
+      <header class="page-head enter">
+        <div>
+          <p class="eyebrow">Year in review</p>
+          <h1 id="yearTitle" aria-live="polite">Your year</h1>
+          <p class="lede" id="yearLede">Month by month, where the money went, and what stood out.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-outline" id="prevYear" type="button"><i class="fas fa-arrow-left" aria-hidden="true"></i><span id="prevYearText">Earlier</span></button>
+          <button class="btn btn-outline" id="nextYear" type="button"><span id="nextYearText">Later</span><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </header>
+
+      <nav class="review-tabs enter" aria-label="Review">
+        <a href="monthly_review.html"><i class="fas fa-calendar-day" aria-hidden="true"></i>Month</a>
+        <a href="year.html" aria-current="page"><i class="fas fa-calendar" aria-hidden="true"></i>Year</a>
+      </nav>
+
+      <p class="notice" id="yearEmpty" hidden><i class="fas fa-circle-info" aria-hidden="true"></i>
+        <span id="yearEmptyText">Nothing recorded for this year yet.</span></p>
+
+      <div id="yearBody" hidden>
+        <section class="stats enter" aria-label="The year in numbers">
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-arrow-trend-up" aria-hidden="true"></i>Spent</p>
+            <p class="stat-value num" id="yearSpent">&nbsp;</p>
+            <p class="stat-note" id="yearSpentNote"></p>
+          </div>
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-piggy-bank" aria-hidden="true"></i>Kept (income minus spending)</p>
+            <p class="stat-value num" id="yearKept">&nbsp;</p>
+            <p class="stat-note" id="yearKeptNote"></p>
+          </div>
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-scale-balanced" aria-hidden="true"></i>Months under budget</p>
+            <p class="stat-value num" id="yearUnder">&nbsp;</p>
+            <p class="stat-note" id="yearUnderNote"></p>
+          </div>
+          <div class="stat">
+            <p class="stat-label"><i class="fas fa-list-check" aria-hidden="true"></i>Entries</p>
+            <p class="stat-value num" id="yearEntries">&nbsp;</p>
+            <p class="stat-note" id="yearEntriesNote"></p>
+          </div>
+        </section>
+
+        <section class="card year-months enter" aria-labelledby="yearMonthsTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="yearMonthsTitle">Month by month</h2>
+              <p class="card-sub" id="yearMonthsSub">What you spent each month, from the record kept for it.</p>
+            </div>
+          </div>
+          <ol class="year-bars" id="yearBars"></ol>
+          <p class="year-legend"><span class="is-under">Under budget</span><span class="is-over">Over budget</span><span class="is-now">This month so far</span></p>
+          <p class="year-note" id="yearMonthsNote"></p>
+        </section>
+
+        <div class="grid-2 year-grid">
+          <section class="card year-cats enter" aria-labelledby="yearCatsTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="yearCatsTitle">Where it went</h2>
+                <p class="card-sub" id="yearCatsSub">From the entries you recorded.</p>
+              </div>
+            </div>
+            <ul class="year-cat-list" id="yearCats"></ul>
+          </section>
+          <section class="card year-facts enter" aria-labelledby="yearFactsTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="yearFactsTitle">What stood out</h2>
+                <p class="card-sub">Worked out on your device from your entries.</p>
+              </div>
+            </div>
+            <ul class="year-fact-list" id="yearFacts"></ul>
+          </section>
+        </div>
+
+        <section class="card year-share enter" aria-labelledby="yearShareTitle">
+          <div class="year-share-grid">
+            <div class="year-share-preview">
+              <canvas id="yearCanvas" width="1080" height="1350" role="img" aria-label="Picture of your year"></canvas>
+            </div>
+            <div class="year-share-side">
+              <h2 class="card-title" id="yearShareTitle">Share your year</h2>
+              <p class="card-sub">The picture is made on your device and goes only where you send it.</p>
+              <label class="check year-amounts" for="yearAmounts"><input type="checkbox" class="switch" id="yearAmounts"><span>Show amounts</span></label>
+              <p class="year-note" id="yearAmountsNote">Off: the picture shows months, shares and counts, not how much you spend.</p>
+              <div class="year-share-actions">
+                <button class="btn btn-primary" id="yearSave" type="button"><i class="fas fa-download" aria-hidden="true"></i>Save picture</button>
+                <button class="btn btn-outline" id="yearShare" type="button" hidden><i class="fas fa-share-nodes" aria-hidden="true"></i>Share</button>
+              </div>
+              <p class="year-note" id="yearShareMsg" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-foot">
+        <span>&copy; <span data-pw-year>2026</span> PennyWise &middot; <a href="privacy.html">Privacy</a></span>
+        <span>Questions or ideas? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="vendor/supabase/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/pw-ui.js"></script>
+  <script src="js/pw-craft.js"></script>
+  <script src="js/pw-logic.js"></script>
+  <script src="js/pages/year.js"></script>
+  <script src="js/pw-native.js"></script>
+  <script src="js/pw-everyday.js"></script>
+</body>
+</html>

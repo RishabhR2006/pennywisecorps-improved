@@ -8,7 +8,8 @@
    Offline          entries saved without a connection wait on this device and are sent once it is back. Each has
                     its own reference, so sending one twice still adds it once.
    Install          the site works as an installed app (sw.js keeps the pages for offline use).
-   Phone app        reminders (bills, repeating payments, an evening check-in) and the home-screen shortcuts. */
+   Phone app        reminders (bills, repeating payments, an evening check-in), the home-screen shortcuts and the
+                    home-screen widget (safe to spend today, Scan & pay, Add). */
 (function (w) {
   "use strict";
   var doc = document;
@@ -233,16 +234,23 @@
       '<form class="quick-add" data-pw-offline-ok novalidate autocomplete="off">' +
       '<label class="quick-label" for="quickText">Spent something?</label>' +
       '<div class="quick-row"><input id="quickText" type="text" maxlength="160" placeholder="120 eggs" enterkeyhint="done" spellcheck="false" aria-describedby="quickHint">' +
+      '<button type="button" class="quick-mic" id="quickMic" hidden aria-pressed="false" aria-label="Say it" title="Say it"><i class="fas fa-microphone" aria-hidden="true"></i></button>' +
       '<button type="submit" class="btn btn-primary btn-sm quick-save"><span>Save</span></button></div>' +
       '<div class="quick-guess" id="quickHint"><span class="quick-amt num" aria-live="polite">Type an amount and what it was for</span>' +
       '<span class="quick-to" hidden>to</span><label class="sr-only" for="quickCat">Category</label>' +
       '<select id="quickCat" class="quick-cat" hidden></select></div>' +
+      '<label class="check quick-cash" for="quickCash" hidden><input type="checkbox" id="quickCash" class="switch"><span>Paid in cash</span></label>' +
+      '<div class="quick-voice" id="quickVoice" hidden><p></p><button type="button" class="btn btn-outline btn-sm" id="quickVoiceOk">Use voice</button></div>' +
       '<p class="quick-msg" role="status" aria-live="polite"></p></form>';
     Q = {
       form: slot.querySelector("form"), input: slot.querySelector("#quickText"), cat: slot.querySelector("#quickCat"),
       amt: slot.querySelector(".quick-amt"), to: slot.querySelector(".quick-to"), msg: slot.querySelector(".quick-msg"),
-      btn: slot.querySelector(".quick-save"), rows: [], rules: { remark: {}, payee: {} }, picked: false, guess: null, s: null
+      btn: slot.querySelector(".quick-save"), rows: [], rules: { remark: {}, payee: {} }, picked: false, guess: null, s: null,
+      cash: slot.querySelector("#quickCash"), cashRow: slot.querySelector(".quick-cash"),
+      mic: slot.querySelector("#quickMic"), voiceNote: slot.querySelector("#quickVoice")
     };
+    setupVoice(menu);
+    if (pendingCash) { Q.cash.checked = true; pendingCash = false; }
     Q.input.addEventListener("input", function () { Q.picked = false; Q.msg.textContent = ""; Q.msg.className = "quick-msg"; guess(); });
     Q.cat.addEventListener("change", function () { Q.picked = true; });
     Q.form.addEventListener("submit", function (e) { e.preventDefault(); saveQuick(); });
@@ -256,12 +264,156 @@
       Q.s = s;
       Q.rows = spendRows(cachedBudgets(s.user.id));
       fillCats();
+      showCash(s);
       if (navigator.onLine === false) return;
       return Promise.all([loadBudgets(s), w.PWPay.loadRules(s.client)]).then(function (a) {
         Q.rows = spendRows(a[0]); Q.rules = a[1]; fillCats(); guess();
       });
     }).catch(function () { /* offline with nothing cached: the box says so when saving */ });
   }
+  // "Paid in cash" shows once the cash wallet is in use (the Overview sets pw_cash_on_<account id>; another device's
+  // wallet is found with one small check). A cash payment is an ordinary payment whose ref starts with "cash-".
+  var pendingCash = false;
+  function cashOn(uid) { try { return localStorage.getItem("pw_cash_on_" + uid) === "1"; } catch (e) { return false; } }
+  function showCash(s) {
+    if (!Q) return;
+    Q.cashRow.hidden = !cashOn(s.user.id);
+    if (!Q.cashRow.hidden || navigator.onLine === false || Q.cashChecked) return;
+    Q.cashChecked = true;
+    s.client.from("cash_moves").select("id").limit(1).then(function (r) {
+      if (r && !r.error && r.data && r.data.length) {
+        try { localStorage.setItem("pw_cash_on_" + s.user.id, "1"); } catch (e) { /* storage off */ }
+        Q.cashRow.hidden = false;
+      }
+    }, function () { /* offline */ });
+  }
+  w.addEventListener("pw:cash", function () { if (Q && Q.s) { Q.cashChecked = false; showCash(Q.s); } });
+
+  /* ------------------------------------------------------------------ voice (quick add's microphone button)
+     What is said goes into the box as if typed: nothing is saved until Save is pressed. On the website the browser's
+     own speech service turns the voice into words (Chrome sends the sound to Google, Edge to Microsoft, Safari to
+     Apple), so the first time the button says so and asks. In the Android app the phone's voice typing does it (on
+     the phone when it can). PennyWise only ever gets the words. Firefox and the iPhone app have no voice typing that
+     works here, so there is no button. */
+  var VOICE_OK = "pennywise_voice_ok";            // the note was read and accepted (kept after log-out: it is no data)
+  var voice = { kind: null, rec: null, on: false, stopped: false, before: "" };
+  function voiceLang() { return w.PW_LANG === "hi" ? "hi-IN" : "en-IN"; }
+  function speechService() {
+    var ua = navigator.userAgent || "";
+    if (/Edg\//.test(ua)) return "Microsoft";
+    if (/OPR\/|SamsungBrowser|Brave/.test(ua) || navigator.brave) return "";
+    if (/Chrome\/|CriOS\//.test(ua)) return "Google";
+    if (/Safari\//.test(ua) && /Apple/.test(navigator.vendor || "")) return "Apple";
+    return "";
+  }
+  function setupVoice(menu) {
+    var N = w.PWNative;
+    var find = N && N.isApp ? (N.voice ? N.voice.available().then(function (ok) { return ok ? "app" : null; }) : Promise.resolve(null))
+      : Promise.resolve(w.SpeechRecognition || w.webkitSpeechRecognition ? "web" : null);
+    find.then(function (k) { voice.kind = k; if (Q) Q.mic.hidden = !k; }, function () { /* no voice */ });
+    Q.mic.addEventListener("click", function () {
+      if (voice.on) { stopVoice(false); return; }
+      if (!Q.voiceNote.hidden) { Q.voiceNote.hidden = true; return; }
+      var ok = false;
+      try { ok = localStorage.getItem(VOICE_OK) === "1"; } catch (e) { ok = false; }
+      if (ok) { startVoice(); return; }
+      var who = speechService();
+      Q.voiceNote.querySelector("p").textContent = voice.kind === "app"
+        ? "Your phone\u2019s voice typing turns what you say into words (on the phone when it can, otherwise its maker\u2019s online service). PennyWise only gets the words, and nothing is saved until you press Save."
+        : "Your browser turns what you say into words" + (who ? " using " + who + "\u2019s speech service, which gets the sound" : ", usually with an online speech service that gets the sound") +
+          ". PennyWise only gets the words, and nothing is saved until you press Save.";
+      voiceSay("", false);
+      Q.voiceNote.hidden = false;
+      Q.voiceNote.querySelector("button").focus();
+    });
+    Q.voiceNote.querySelector("button").addEventListener("click", function () {
+      try { localStorage.setItem(VOICE_OK, "1"); } catch (e) { /* storage off: asks again next time */ }
+      Q.voiceNote.hidden = true;
+      Q.mic.focus();
+      startVoice();
+    });
+    // the menu closing (Escape, a tap outside) or the page going to the background stops listening
+    if (w.MutationObserver) new MutationObserver(function () { if (!menu.classList.contains("is-open")) { stopVoice(true); Q.voiceNote.hidden = true; } })
+      .observe(menu, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) stopVoice(true); });
+  }
+  function setListening(on) {
+    voice.on = on;
+    Q.mic.classList.toggle("is-listening", on);
+    Q.mic.setAttribute("aria-pressed", on ? "true" : "false");
+    Q.mic.setAttribute("aria-label", on ? "Stop listening" : "Say it");
+    Q.mic.title = on ? "Stop listening" : "Say it";
+    if (on) {
+      Q.amt.textContent = "Listening\u2026 say the amount and what it was for";
+      Q.amt.classList.remove("is-set");
+      Q.to.hidden = Q.cat.hidden = true;
+      voiceSay("", false);
+    }
+  }
+  function voiceSay(text, bad) { Q.msg.textContent = text; Q.msg.className = "quick-msg" + (text ? (bad ? " is-bad" : " is-good") : ""); }
+  var VOICE_ERRORS = {
+    "not-allowed": "The microphone is blocked for this site. Allow it in the browser\u2019s site settings, or type instead.",
+    "service-not-allowed": "Voice is turned off in this browser. Type it instead.",
+    "no-speech": "Didn\u2019t hear anything. Tap the microphone and say it again, like \u201c120 eggs\u201d.",
+    "audio-capture": "No microphone was found. Type it instead.",
+    "network": "Voice needs the internet in this browser. Type it instead, or try again when you are online.",
+    "language-not-supported": "Voice does not work for this language here. Type it instead."
+  };
+  function startVoice() {
+    if (!Q || voice.on) return;
+    voice.before = Q.input.value;
+    voice.stopped = false;
+    if (voice.kind === "app") {
+      setListening(true);
+      w.PWNative.voice.listen({ lang: voiceLang(), prompt: "Say the amount and what it was for" }).then(function (text) {
+        setListening(false); heard(text);
+      }, function (e) {
+        setListening(false); guess();
+        var code = e && e.code;
+        if (code === "CANCELLED") return;
+        voiceSay(code === "NO_VOICE" ? "This phone has no voice typing. Type it instead." : "Voice typing stopped. Try again, or type it.", true);
+      });
+      return;
+    }
+    var SR = w.SpeechRecognition || w.webkitSpeechRecognition, rec;
+    try { rec = new SR(); } catch (e) { voiceSay("Voice is not working in this browser. Type it instead.", true); return; }
+    rec.lang = voiceLang(); rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    var text = "", err = "";
+    rec.onresult = function (e) {
+      var t = "";
+      for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      text = t;
+      Q.input.value = t.slice(0, 160);                // shown as it is heard
+    };
+    rec.onerror = function (e) { err = (e && e.error) || "unknown"; };
+    rec.onend = function () {
+      if (voice.rec !== rec) return;
+      voice.rec = null;
+      setListening(false);
+      if (voice.stopped === "abort") { Q.input.value = voice.before; guess(); return; }
+      if (text.trim() && (!err || err === "no-speech" || err === "aborted")) { heard(text); return; }
+      Q.input.value = voice.before; guess();
+      if (voice.stopped || err === "aborted") return;  // stopped with the button before anything was heard
+      voiceSay(VOICE_ERRORS[err] || (err ? "Voice stopped. Try again, or type it." : VOICE_ERRORS["no-speech"]), true);
+    };
+    voice.rec = rec;
+    try { rec.start(); setListening(true); }
+    catch (e) { voice.rec = null; voiceSay("Voice is not working in this browser. Type it instead.", true); }
+  }
+  // the button again: stop and keep what was heard; the menu closing: throw it away
+  function stopVoice(abort) {
+    if (!voice.rec) return;
+    voice.stopped = abort ? "abort" : true;
+    try { if (abort) voice.rec.abort(); else voice.rec.stop(); } catch (e) { /* already stopped */ }
+  }
+  function heard(raw) {
+    var t = (w.PWLogic && w.PWLogic.spokenText ? w.PWLogic.spokenText(raw) : String(raw || "").replace(/\s+/g, " ").trim()).slice(0, 160);
+    if (!t) { Q.input.value = voice.before; guess(); voiceSay("Didn\u2019t catch that. Tap the microphone and try again, or type it.", true); return; }
+    Q.input.value = t; Q.picked = false; guess();
+    var p = w.PWLogic ? w.PWLogic.parseQuick(t) : { amount: null };
+    voiceSay(p.amount != null ? "Check it, then press Save." : "Add the amount, like 120, then press Save.", p.amount == null);
+  }
+
   function fillCats() {
     var keep = Q.cat.value;
     Q.cat.innerHTML = Q.rows.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.category) + "</option>"; }).join("");
@@ -290,8 +442,9 @@
     if (!Q.rows.length) { say("You have no spending categories yet. Make your budget plan first.", true); return; }
     var row = Q.rows.filter(function (b) { return b.id === Q.cat.value; })[0];
     if (!row) { say("Pick a category.", true); Q.cat.focus(); return; }
-    var item = { uid: Q.s.user.id, ref: w.PWPay.newRef(), budgetId: row.id, category: row.category, amount: p.amount,
-                 remark: p.remark || row.category, paidAt: new Date().toISOString() };
+    var cash = !Q.cashRow.hidden && Q.cash.checked;
+    var item = { uid: Q.s.user.id, ref: cash ? w.PWPay.newRef().replace(/^pw-/, "cash-") : w.PWPay.newRef(), budgetId: row.id, category: row.category,
+                 amount: p.amount, remark: p.remark || row.category, paidAt: new Date().toISOString() };
     var remember = Q.picked && p.remark && row.category !== Q.guess;
     function done(offline) {
       var before = { category: row.category, amount: row.amount, spent: row.spent };
@@ -299,9 +452,9 @@
       var cache = readJSON(CACHE_KEY, null);
       if (cache && Array.isArray(cache.rows)) { cache.rows.forEach(function (r) { if (r.id === row.id) r.spent = row.spent; }); writeJSON(CACHE_KEY, cache); }
       PW.setDone ? PW.setDone(Q.btn, offline ? "Kept" : "Saved") : null;
-      say(offline ? money(p.amount) + " for " + row.category + " is kept on this device and will be added when you are back online."
-                  : money(p.amount) + " added to " + row.category + ".", false);
-      Q.input.value = ""; Q.picked = false; guess();
+      say(offline ? money(p.amount) + " for " + row.category + (cash ? ", paid in cash," : "") + " is kept on this device and will be added when you are back online."
+                  : money(p.amount) + " added to " + row.category + (cash ? ", paid in cash." : "."), false);
+      Q.input.value = ""; Q.picked = false; Q.cash.checked = false; guess();
       budgetWarning(before, p.amount);
       updateQueueBadge();
       if (!offline) w.dispatchEvent(new CustomEvent("pw:payment", { detail: { budgetId: row.id, amount: p.amount } }));
@@ -326,8 +479,9 @@
         say((err && err.message) || "That did not save. Try again.", true);
       });
   }
-  PW.quickAdd = function (text) {
+  PW.quickAdd = function (text, opts) {
     if (!PW.openQuick) return;
+    if (opts && opts.cash) { if (Q) Q.cash.checked = true; else pendingCash = true; }
     PW.openQuick();
     setTimeout(function () { if (Q && text) { Q.input.value = text; guess(); } }, 40);
   };
@@ -376,7 +530,8 @@
   var REMINDER_KEY = "pennywise_reminders";       // kept on the phone across log-outs (it holds no money data)
   var ASKED_KEY = "pennywise_reminders_asked";     // the phone's "allow notifications?" question was shown once
   PW.reminderSettings = function (next) {
-    var cur = readJSON(REMINDER_KEY, null) || { evening: true, eveningAt: "21:00", bills: true, repeats: true };
+    var cur = readJSON(REMINDER_KEY, null) || { evening: true, eveningAt: "21:00", bills: true, repeats: true, alerts: true };
+    if (cur.alerts === undefined) cur.alerts = true;      // settings saved before the mid-month check existed
     if (next) { cur = Object.assign(cur, next); writeJSON(REMINDER_KEY, cur); }
     return cur;
   };
@@ -397,8 +552,10 @@
       else plans.push(Promise.resolve([]));
       if (set.repeats) plans.push(s.client.from("repeats").select("id, name, amount, day_of_month, mode, active, last_month").eq("active", true).limit(200).then(function (r) { return r.error ? [] : r.data || []; }, function () { return []; }));
       else plans.push(Promise.resolve([]));
+      plans.push(set.alerts === false ? Promise.resolve([]) : midMonthCheck(s, now));
       return Promise.all(plans).then(function (a) {
         var bills = a[0], reps = a[1];
+        list = list.concat(a[2]);
         bills.forEach(function (b) {
           if (!b.due_date) return;
           var due = new Date(b.due_date + "T00:00:00");
@@ -431,19 +588,102 @@
       });
     }).catch(function () { return false; });
   };
+  /* The mid-month check: on the 15th and a week before the month ends, at 9 in the morning, if a category needs a
+     look (the Overview's "Heads-up" rules, PWLogic.categoryAlerts, as of now; rows hidden there are left out). The
+     text names the categories only: the numbers may have moved by then. Opens dashboard.html#alerts. */
+  function midMonthCheck(s, now) {
+    var first = new Date(now.getFullYear(), now.getMonth(), 1);
+    var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    var when = [[15, "Mid-month check"], [lastDay - 7, "One week left this month"]].map(function (d) {
+      return { at: at(new Date(now.getFullYear(), now.getMonth(), d[0]), "09:00"), title: d[1] };
+    }).filter(function (x) { return x.at > now; });
+    if (!when.length) return Promise.resolve([]);
+    var safe = function (q) { return q.then(function (r) { return r.error ? null : r.data || []; }, function () { return null; }); };
+    return quickTools().then(function () {
+      return Promise.all([
+        safe(s.client.from("budgets").select("id, category, amount, spent")),
+        safe(s.client.from("repeats").select("budget_id, category, amount, active")),
+        safe(s.client.from("payments").select("budget_id, client_ref").gte("paid_at", first.toISOString()).limit(3000))
+      ]);
+    }).then(function (a) {
+      if (!a[0] || !w.PWLogic || !w.PWLogic.categoryAlerts) return [];
+      var off = [];
+      try {
+        var h = JSON.parse(localStorage.getItem("pw_alerts_hidden_" + s.user.id) || "null");
+        if (h && h.m === now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") && Array.isArray(h.k)) off = h.k;
+      } catch (e) { off = []; }
+      var names = w.PWLogic.categoryAlerts(a[0], a[1] || [], a[2] || [], now).filter(function (x) { return off.indexOf(x.id + "|" + x.level) < 0; })
+        .map(function (x) { return x.category; });
+      if (!names.length) return [];
+      var who = names.length === 1 ? names[0] + " needs a look."
+        : names.length === 2 ? names[0] + " and " + names[1] + " need a look."
+        : names[0] + ", " + names[1] + " and " + (names.length - 2) + " more need a look.";
+      return when.map(function (x) { return { title: x.title, body: who + " Tap to see where you are.", at: x.at, extra: { go: "dashboard.html#alerts" } }; });
+    }).catch(function () { return []; });
+  }
   function goAction(go) {
     if (!go) return;
     if (go === "quick") { if (PW.openQuick && doc.querySelector(".quick-btn, .quick-bar")) PW.openQuick(); else w.location.href = "dashboard.html#quick"; return; }
     if (/^[A-Za-z_]+\.html(#[\w-]+)?$/.test(go)) w.location.href = go;
   }
+  /* ------------------------------------------------------------------ home-screen widget (Android app) */
+  /* The widget shows "Safe to spend today" (PWLogic.safeToSpend, the same as the Overview's card) as finished text.
+     The Overview sends it each time its card is drawn; other pages send it when they open and after a quick add.
+     Nothing else leaves the page, and the widget never reads anything itself. */
+  PW.widgetText = function (s) {
+    var o = {
+      title: "Safe to spend today", scan: "Scan & pay", add: "Add",
+      lockedSub: "Hidden while the app lock is on. Open PennyWise to see it.",
+      staleSub: "Open PennyWise to bring this up to date."
+    };
+    if (!s || !s.hasBudget) {
+      o.value = "\u2013";
+      o.sub = "Plan your budget in PennyWise to see what you can spend each day.";
+    } else if (s.free <= 0) {
+      o.value = PW.money(0, 0);
+      o.sub = s.left < 0 ? PW.money(-s.left, 0) + " over this month's budget."
+        : PW.money(s.left, 0) + " left, all kept for repeating payments still to come.";
+    } else {
+      o.value = PW.money(s.perDay, 0);
+      o.sub = PW.money(s.free, 0) + " in all for the " + (s.daysLeft === 1 ? "last day" : s.daysLeft + " days left") + " this month.";
+    }
+    return o;
+  };
+  PW.sendWidget = function (s) {
+    var N = w.PWNative;
+    if (N && N.widget) N.widget.set(PW.widgetText(s));
+  };
+  var widgetBusy = false;
+  function updateWidget() {
+    var N = w.PWNative;
+    if (!N || !N.widget || widgetBusy) return;
+    widgetBusy = true;
+    need([[function () { return w.PWLogic; }, "js/pw-logic.js"]]).then(session).then(function (s) {
+      if (!s) return null;
+      return Promise.all([
+        s.client.from("budgets").select("id, category, amount, spent").then(function (x) { if (x.error) throw x.error; return x.data || []; }),
+        s.client.from("repeats").select("id, name, amount, category, budget_id, day_of_month, mode, active, last_month").eq("active", true)
+          .then(function (x) { if (x.error) throw x.error; return x.data || []; })
+      ]);
+    }).then(function (a) {
+      widgetBusy = false;
+      if (a) PW.sendWidget(w.PWLogic.safeToSpend(a[0], a[1], new Date()));
+    }, function () { widgetBusy = false; /* offline: the widget keeps what it had, and says so once it is a day old */ });
+  }
+
   function appHooks() {
     var N = w.PWNative;
     if (!N || !N.isApp) return;
+    if (N.widget && !doc.getElementById("todayRow")) {          // the Overview sends it from its own card
+      updateWidget();
+      w.addEventListener("pw:payment", function () { setTimeout(updateWidget, 600); });
+    }
     if (N.onNotificationTap) N.onNotificationTap(function (extra) { goAction(extra && extra.go); });
     if (N.takeLaunchAction) {
       var check = function () {
         N.takeLaunchAction().then(function (a) {
           if (a === "sms") { w.location.href = "import.html?sms=new"; return; }      // the "new bank payment" notification
+          if (a === "scan") { w.location.href = "pay.html?scan=1"; return; }          // the widget's Scan & pay
           if (a) goAction(a === "pay" ? "pay.html" : a === "spending" ? "BudgetTrack.html" : a);
         });
       };
@@ -460,7 +700,7 @@
       if (state !== "prompt" && state !== "prompt-with-rationale") return;
       try { localStorage.setItem(ASKED_KEY, "1"); } catch (e) { /* ignore */ }
       var set = PW.reminderSettings();
-      if (set.bills || set.repeats || set.evening) return N.notifications.permission(true);
+      if (set.bills || set.repeats || set.evening || set.alerts) return N.notifications.permission(true);
     }, function () { /* older app */ });
     ready.then(function () { PW.scheduleReminders(); }, function () { PW.scheduleReminders(); });
     if (N.sms && w.PWSms && /dashboard(\.html)?$/.test(w.location.pathname)) smsNudge(N.sms);

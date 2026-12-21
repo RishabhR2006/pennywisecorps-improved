@@ -68,6 +68,7 @@
   /* ---------------------------------------------------------------- safe to spend today */
   function renderSafe(budgets, repeats, payments, now) {
     var s = L.safeToSpend(budgets, repeats, now);
+    if (PW.sendWidget) PW.sendWidget(s);                       // the phone app's home-screen widget (pw-everyday.js)
     var value = $("safeValue"), note = $("safeNote"), card = value.closest(".safe-card");
     card.classList.remove("is-over", "is-tight");
     $("safeMove").hidden = true;

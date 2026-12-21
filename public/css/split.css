@@ -66,6 +66,7 @@
 .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink-2); cursor: pointer; transition: background-color var(--fast), color var(--fast); }
 .icon-btn:hover { background: rgba(var(--tint), 0.06); color: var(--ink); }
 .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (pointer: coarse), (max-width: 1023.98px) { .icon-btn { width: 44px; height: 44px; } }
 .add-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .add-person .btn { min-height: 46px; }
 
