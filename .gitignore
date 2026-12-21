@@ -9,3 +9,7 @@ coverage
 
 # extension build output (made by tools/build-extension.js)
 extension/dist/
+# signing keys stay off GitHub, whatever happens
+*.jks
+*.keystore
+*.p12

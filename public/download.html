@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get the app | PennyWise</title>
+  <meta name="description" content="Download PennyWise for Android, or install it on a Windows computer. The same account and the same budget everywhere.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PennyWise">
+  <meta property="og:title" content="Get the app | PennyWise">
+  <meta property="og:description" content="Download PennyWise for Android, or install it on a Windows computer. The same account and the same budget everywhere.">
+  <meta property="og:url" content="https://pennywisecorps.pages.dev/download">
+  <meta property="og:image" content="https://pennywisecorps.pages.dev/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PennyWise: Every rupee, accounted for.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0a0c">
+  <script src="js/pw-theme.js"></script>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/download.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="get">
+    <header class="get-top" data-theme-slot>
+      <a class="brand" href="Login.html" aria-label="PennyWise home"><img src="img/wordmark.svg" alt="PennyWise" width="304" height="96"></a>
+      <a class="btn btn-ghost" href="Login.html">Log in</a>
+    </header>
+
+    <main id="main-content">
+      <div class="page-head get-head enter">
+        <div>
+          <p class="eyebrow">Phone and computer</p>
+          <h1>Get the PennyWise app</h1>
+          <p class="lede">Log in with the same account and your budget is already there, on every device.</p>
+        </div>
+      </div>
+
+      <p class="notice is-good" id="inApp" hidden><i class="fas fa-circle-check" aria-hidden="true"></i><span>You are using the PennyWise phone app already.</span></p>
+
+      <div class="get-grid enter" id="getGrid">
+        <section class="card get-card" id="android" aria-labelledby="androidTitle">
+          <div class="get-shot is-phone" aria-hidden="true"><img src="img/get-phone.webp" alt="" width="520" height="700"></div>
+          <div class="get-body">
+            <h2 class="get-title" id="androidTitle"><i class="fab fa-android" aria-hidden="true"></i>Android</h2>
+            <p class="get-what">Reminders, a home-screen widget, app lock, and payments that open your UPI app.</p>
+            <div id="apkReady" hidden>
+              <a class="btn btn-primary get-btn" id="apkLink" href="app/PennyWise.apk" download="PennyWise.apk"><i class="fas fa-download" aria-hidden="true"></i>Download for Android</a>
+              <p class="get-meta" id="apkMeta"></p>
+            </div>
+            <div id="apkSoon" hidden>
+              <button type="button" class="btn btn-primary get-btn" id="homeBtn" hidden><i class="fas fa-mobile-screen" aria-hidden="true"></i>Add to home screen</button>
+              <p class="get-meta" id="apkSoonText">The Android download is not up yet. Until then, open this page in Chrome on your phone, open the menu, and choose Add to Home screen.</p>
+            </div>
+            <p class="get-say" id="apkSay" role="status" aria-live="polite"></p>
+            <div class="get-qr" id="phoneQr" hidden>
+              <canvas id="qrCanvas" width="132" height="132" role="img" aria-label="QR code that opens this page on a phone"></canvas>
+              <p>On a computer? Scan this with your phone's camera to open this page there.</p>
+            </div>
+            <div id="apkHelp" hidden>
+              <h3 class="get-sub">How to install it</h3>
+              <ol class="get-steps">
+                <li>Open the downloaded file, <strong>PennyWise.apk</strong>.</li>
+                <li>If your phone asks, allow your browser to install apps. It asks because PennyWise is not on Google Play yet.</li>
+                <li>Open PennyWise and log in.</li>
+              </ol>
+              <details class="get-more">
+                <summary>Good to know</summary>
+                <ul>
+                  <li>It does not update by itself. Come back here for new versions and install them over the old one.</li>
+                  <li>This version does not ask to read your text messages. To add a payment from a bank message, share the message to PennyWise.</li>
+                  <li>To check that the file is the one we published, compare its SHA-256: <code id="apkSha"></code></li>
+                </ul>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="card get-card" id="windows" aria-labelledby="windowsTitle">
+          <div class="get-shot is-window" aria-hidden="true"><img src="img/get-windows.webp" alt="" width="960" height="600"></div>
+          <div class="get-body">
+            <h2 class="get-title" id="windowsTitle"><i class="fab fa-windows" aria-hidden="true"></i>Windows</h2>
+            <p class="get-what">Its own window and Start menu icon. It installs straight from Edge or Chrome, and always stays up to date.</p>
+            <button type="button" class="btn btn-primary get-btn" id="winBtn" hidden><i class="fas fa-download" aria-hidden="true"></i>Install on Windows</button>
+            <a class="btn btn-primary get-btn" id="edgeLink" href="microsoft-edge:https://pennywisecorps.pages.dev/download" hidden><i class="fab fa-edge" aria-hidden="true"></i>Open in Edge to install</a>
+            <p class="get-meta" id="winMeta">Windows 10 or 11. Nothing to download first.</p>
+            <p class="get-say" id="winSay" role="status" aria-live="polite"></p>
+            <div id="winSteps" hidden>
+              <h3 class="get-sub">Install it from the browser menu</h3>
+              <ol class="get-steps" id="stepsEdge" hidden>
+                <li>Open the menu at the top right of Edge (three dots).</li>
+                <li>Choose <strong>More tools</strong>, then <strong>Apps</strong>, then <strong>Install this site as an app</strong>.</li>
+                <li>Press <strong>Install</strong>.</li>
+              </ol>
+              <ol class="get-steps" id="stepsChrome" hidden>
+                <li>Open the menu at the top right of Chrome (three dots).</li>
+                <li>Choose <strong>Cast, save and share</strong>, then <strong>Install page as app</strong>.</li>
+                <li>Press <strong>Install</strong>.</li>
+              </ol>
+              <p class="get-meta">Installed it before? Look for PennyWise in the Start menu.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="get-ios enter" id="ios" aria-labelledby="iosTitle">
+        <div>
+          <h2 class="get-sub" id="iosTitle"><i class="fab fa-apple" aria-hidden="true"></i>iPhone or iPad</h2>
+          <p>Open this page in Safari, tap Share, then <strong>Add to Home Screen</strong>. PennyWise then opens like an app.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-foot">
+      <span>&copy; 2026 PennyWise &middot; <a href="privacy.html">Privacy</a></span>
+      <span>Trouble installing? <a href="mailto:pennywisecorps@gmail.com">pennywisecorps@gmail.com</a></span>
+    </footer>
+  </div>
+
+  <script src="vendor/qr/qrcode.js"></script>
+  <script src="js/pages/download.js"></script>
+</body>
+</html>

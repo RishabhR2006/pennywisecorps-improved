@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Changes for the version downloaded from the website (build type "web"): no SMS access. PennyWiseSmsPlugin then
+     reports "not available" and the pages hide "Read bank messages". Sharing one message to PennyWise still works. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+
+    <application>
+        <receiver android:name=".SmsReceiver" tools:node="remove" />
+    </application>
+</manifest>

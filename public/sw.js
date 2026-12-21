@@ -16,7 +16,7 @@ var CORE = [
   "/vendor/supabase/supabase.js", "/vendor/fontawesome/css/all.min.css",
   "/img/favicon.svg", "/img/icon-192.png", "/manifest.webmanifest"
 ];
-var SKIP = /\.mp4$|^\/sw\.js$/;
+var SKIP = /\.mp4$|^\/sw\.js$|^\/app\//;      // videos, this file, and the Android app to download
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

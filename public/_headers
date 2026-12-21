@@ -71,6 +71,12 @@
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
+# The Android app people download (public/download.html)
+/app/PennyWise.apk
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Disposition: attachment; filename="PennyWise.apk"
+
 /favicon.ico
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate

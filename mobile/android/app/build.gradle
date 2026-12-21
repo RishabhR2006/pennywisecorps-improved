@@ -21,6 +21,13 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // The version people download from the website (public/download.html): a release build without SMS access,
+        // because Google Play Protect can block a downloaded app that asks for it (src/web/AndroidManifest.xml).
+        // Left unsigned here; mobile/scripts/sign-download.ps1 signs it with the owner's own key.
+        web {
+            initWith release
+            matchingFallbacks = ['release']
+        }
     }
 }
 

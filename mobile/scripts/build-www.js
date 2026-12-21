@@ -9,6 +9,7 @@ const path = require("path");
 const SITE = path.join(__dirname, "..", "..", "public");
 const OUT = path.join(__dirname, "..", "www");
 const SKIP = new Set(["_headers", "_redirects", "robots.txt"]);   // web-server files, not pages
+const SKIP_DIRS = new Set([path.join(SITE, "app")]);                // the app to download: never packed inside itself
 
 // The site's Content-Security-Policy, from public/_headers, so the app never drifts from the site.
 const headers = fs.readFileSync(path.join(SITE, "_headers"), "utf8");
@@ -24,6 +25,7 @@ function copyDir(from, to) {
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     if (SKIP.has(entry.name)) continue;
     const a = path.join(from, entry.name), b = path.join(to, entry.name);
+    if (SKIP_DIRS.has(a)) continue;
     if (entry.isDirectory()) copyDir(a, b);
     else if (entry.name.endsWith(".html")) fs.writeFileSync(b, addCsp(fs.readFileSync(a, "utf8"), entry.name));
     else fs.copyFileSync(a, b);

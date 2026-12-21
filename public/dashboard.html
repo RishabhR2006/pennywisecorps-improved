@@ -75,6 +75,19 @@
       background: radial-gradient(120% 90% at 100% 0%, rgba(255, 51, 102, 0.16), transparent 60%);
     }
     .dash-hero .btn-outline { background: rgba(13, 13, 13, 0.72); backdrop-filter: blur(6px); }
+    /* the app download, in the corner */
+    .dash-hero > .get-app {
+      position: absolute; top: 18px; right: 18px; z-index: 2;
+      display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px;
+      border: 1px solid var(--line-strong); border-radius: var(--radius-full);
+      background: rgba(13, 13, 13, 0.72); backdrop-filter: blur(6px);
+      color: var(--ink); font-size: 13.5px; font-weight: 600; text-decoration: none;
+      transition: background var(--dur-fast), border-color var(--dur-fast);
+    }
+    .dash-hero > .get-app[hidden] { display: none; }
+    .dash-hero > .get-app i { color: var(--accent-text); font-size: 0.92em; }
+    .dash-hero > .get-app:hover { background: rgba(60, 18, 32, 0.85); border-color: var(--accent-line); }
+    @media (pointer: coarse), (max-width: 1023.98px) { .dash-hero > .get-app { min-height: 44px; padding: 0 16px; } }
     @media (max-width: 767.98px) {
       /* phones: the diamonds get their own strip on top, the greeting sits below on plain black */
       .dash-hero { min-height: 0; padding: 124px 20px 20px; }
@@ -138,6 +151,7 @@
           <a class="btn btn-outline" href="BudgetTrack.html"><i class="fas fa-plus" aria-hidden="true"></i>Record spending</a>
           <a class="btn btn-primary btn-scan" href="pay.html?scan=1" id="scanPay" data-magnetic><i class="fas fa-qrcode" aria-hidden="true"></i>Scan &amp; pay</a>
         </div>
+        <a class="get-app" id="getApp" href="download.html" hidden><i class="fas fa-download" aria-hidden="true"></i>Get the app</a>
       </header>
 
       <div class="enter">
@@ -388,5 +402,6 @@
     <script src="js/pw-sms.js"></script>
     <script src="js/pw-native.js"></script>
     <script src="js/pw-everyday.js"></script>
+    <script src="js/pages/dashboard.app.js"></script>
 </body>
 </html>

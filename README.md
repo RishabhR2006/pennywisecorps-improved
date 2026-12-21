@@ -181,6 +181,11 @@ and load the folder `extension/dist/chromium`.
   `res/layout/widget_today.xml`). The Overview hands over the figure as finished text (`PW.sendWidget` in
   `pw-everyday.js`, other pages after a quick add); the widget never goes online, hides the amount while the app
   lock is on, is blanked at log-out, and asks to open the app when its figure is from an earlier day.
+- **Get the app** (`download.html`, `js/pages/download.js`, opens without logging in; "Get the app" in the corner of the
+  Overview, `js/pages/dashboard.app.js`, hidden inside the apps): the Android app file, and installing the site as a
+  Windows app from Edge or Chrome (the browser's own install question, or its menu steps). The Android file is
+  `public/app/PennyWise.apk`, described by `public/app/android.json` (version, size, SHA-256); without them the page
+  offers the home screen instead. How to make a new one: `mobile/README.md`, "The app people download".
 - **Hindi** (`js/pw-i18n.js` + `js/i18n/hi.js`): chosen on the Profile page or the log-in pages, kept per device
   (`pennywise_lang`). `pw-theme.js` loads the two files only when Hindi is chosen and keeps the page hidden until it is
   translated; the translator rewrites text and labels as the page is read and as it changes, from exact sentences and

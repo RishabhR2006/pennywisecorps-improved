@@ -79,6 +79,7 @@
     { t: "Add a repeating payment", h: "repeat.html#add", i: "fa-repeat", k: "new repeat recurring monthly add rent sip", g: "Actions" },
     { t: "Cash in hand", h: "dashboard.html#cash", i: "fa-money-bill-wave", k: "cash wallet atm withdrawal in hand count notes paid in cash took out", g: "Actions" },
     { t: "Move money between categories", h: "BudgetTrack.html#move", i: "fa-right-left", k: "move transfer shift money category budget", g: "Actions" },
+    { t: "Get the app", h: "download.html", i: "fa-download", k: "install download app android apk windows computer phone iphone", g: "Actions" },
     { t: "Install the app", h: "pf.html#app", i: "fa-mobile-screen", k: "install app home screen offline reminders lock", g: "Actions" },
     { t: "Log out", h: "Login.html?logout=1", i: "fa-arrow-right-from-bracket", k: "sign out logout exit", g: "Actions" }
   ];

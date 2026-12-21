@@ -76,6 +76,25 @@ it to install (the phone asks to allow installs from that source). Android 7 or 
 out only (Android lets developer tools look inside a debug app's pages); the Play Store needs the signed release
 build below, where that is switched off.
 
+## The app people download from the website
+
+`public/download.html` offers `public/app/PennyWise.apk`. It is the build type `web`: a release build that does not ask
+for SMS access (`app/src/web/AndroidManifest.xml`), because Google Play Protect can block a downloaded app that does.
+To publish a new version, raise `versionCode` and `versionName` in `android/app/build.gradle`, then:
+
+```
+npm run build
+npx cap copy android
+cd android
+gradlew assembleWeb
+cd ..\..
+powershell -ExecutionPolicy Bypass -File mobile\scripts\sign-download.ps1
+```
+
+The script signs with the owner's key, which lives in a `signing` folder next to the project (never in it). The first run
+makes the key and asks for a password. Keep a backup of both: Android only updates an app signed with the same key.
+Then commit `public/app` and push. The file must stay under 25 MB (Cloudflare Pages' limit for one file).
+
 ## What has been tested
 
 * Android: the app's own code (Pay with UPI and the UPI app's answer, sharing a bank message in, saving files, the

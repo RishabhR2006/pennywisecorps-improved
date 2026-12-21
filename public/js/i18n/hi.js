@@ -1158,6 +1158,59 @@
     "Enter 0 or more.": "0 या उससे ज़्यादा लिखें।"
   });
 
+  // download.html: the Android and Windows apps, and the Overview's corner button
+  W({
+    "Get the app": "ऐप पाएँ",
+    "PennyWise home": "PennyWise होम",
+    "Phone and computer": "फ़ोन और कंप्यूटर",
+    "Get the PennyWise app": "PennyWise ऐप पाएँ",
+    "Log in with the same account and your budget is already there, on every device.": "उसी खाते से लॉग इन करें और आपका बजट हर डिवाइस पर पहले से मौजूद मिलेगा।",
+    "You are using the PennyWise phone app already.": "आप पहले से PennyWise फ़ोन ऐप इस्तेमाल कर रहे हैं।",
+    "Reminders, a home-screen widget, app lock, and payments that open your UPI app.": "रिमाइंडर, होम स्क्रीन विजेट, ऐप लॉक, और भुगतान जो सीधे आपका UPI ऐप खोलता है।",
+    "Download for Android": "Android के लिए डाउनलोड करें",
+    "Add to home screen": "होम स्क्रीन पर जोड़ें",
+    "The Android download is not up yet. Until then, open this page in Chrome on your phone, open the menu, and choose Add to Home screen.":
+      "Android डाउनलोड अभी उपलब्ध नहीं है। तब तक यह पेज अपने फ़ोन के Chrome में खोलें, मेन्यू खोलें और Add to Home screen चुनें।",
+    "QR code that opens this page on a phone": "यह पेज फ़ोन पर खोलने वाला QR कोड",
+    "On a computer? Scan this with your phone's camera to open this page there.": "कंप्यूटर पर हैं? यह पेज फ़ोन पर खोलने के लिए इसे फ़ोन के कैमरे से स्कैन करें।",
+    "How to install it": "इंस्टॉल कैसे करें",
+    "Open the downloaded file,": "डाउनलोड की हुई फ़ाइल खोलें:",
+    "If your phone asks, allow your browser to install apps. It asks because PennyWise is not on Google Play yet.":
+      "फ़ोन पूछे तो अपने ब्राउज़र को ऐप इंस्टॉल करने की अनुमति दें। वह इसलिए पूछता है क्योंकि PennyWise अभी Google Play पर नहीं है।",
+    "Open PennyWise and log in.": "PennyWise खोलें और लॉग इन करें।",
+    "Good to know": "काम की बातें",
+    "It does not update by itself. Come back here for new versions and install them over the old one.":
+      "यह अपने-आप अपडेट नहीं होता। नए वर्शन के लिए यहाँ आएँ और उसे पुराने के ऊपर इंस्टॉल करें।",
+    "This version does not ask to read your text messages. To add a payment from a bank message, share the message to PennyWise.":
+      "यह वर्शन आपके SMS पढ़ने की अनुमति नहीं माँगता। बैंक के मैसेज से भुगतान जोड़ने के लिए वह मैसेज PennyWise को शेयर करें।",
+    "To check that the file is the one we published, compare its SHA-256:": "फ़ाइल हमारी ही है, यह जाँचने के लिए उसका SHA-256 मिलाएँ:",
+    "Its own window and Start menu icon. It installs straight from Edge or Chrome, and always stays up to date.":
+      "अपनी अलग विंडो और Start मेन्यू में आइकन। यह सीधे Edge या Chrome से इंस्टॉल होता है और हमेशा अपडेट रहता है।",
+    "Install on Windows": "Windows पर इंस्टॉल करें",
+    "Open in Edge to install": "इंस्टॉल करने के लिए Edge में खोलें",
+    "Windows 10 or 11. Nothing to download first.": "Windows 10 या 11। पहले कुछ डाउनलोड नहीं करना है।",
+    "Install it from the browser menu": "ब्राउज़र के मेन्यू से इंस्टॉल करें",
+    "Open the menu at the top right of Edge (three dots).": "Edge में ऊपर दाईं ओर का मेन्यू (तीन बिंदु) खोलें।",
+    "Open the menu at the top right of Chrome (three dots).": "Chrome में ऊपर दाईं ओर का मेन्यू (तीन बिंदु) खोलें।",
+    "Press": "दबाएँ:",
+    "Installed it before? Look for PennyWise in the Start menu.": "पहले इंस्टॉल किया था? Start मेन्यू में PennyWise देखें।",
+    "iPhone or iPad": "iPhone या iPad",
+    "Open this page in Safari, tap Share, then": "यह पेज Safari में खोलें, Share दबाएँ, फिर चुनें:",
+    ". PennyWise then opens like an app.": "। फिर PennyWise ऐप की तरह खुलता है।",
+    "Trouble installing?": "इंस्टॉल करने में दिक्कत?",
+    "Added. Open PennyWise from your home screen.": "जोड़ दिया। होम स्क्रीन से PennyWise खोलें।",
+    "Installed. PennyWise is in your Start menu.": "इंस्टॉल हो गया। PennyWise आपके Start मेन्यू में है।",
+    "On your computer, open pennywisecorps.pages.dev/download in Edge or Chrome.": "अपने कंप्यूटर पर pennywisecorps.pages.dev/download को Edge या Chrome में खोलें।",
+    "You are using the installed app.": "आप इंस्टॉल किया हुआ ऐप इस्तेमाल कर रहे हैं।",
+    "Also works on a Mac, Linux or Chromebook, in Edge or Chrome.": "Mac, Linux या Chromebook पर भी Edge या Chrome में चलता है।",
+    "Not installed. Press the button again when you want it.": "इंस्टॉल नहीं हुआ। जब चाहें, बटन फिर दबाएँ।",
+    "This browser cannot install it. Edge comes with Windows, and Chrome works too.": "यह ब्राउज़र इसे इंस्टॉल नहीं कर सकता। Edge Windows में पहले से होता है, और Chrome भी चलेगा।",
+    "This browser cannot install it. Open this page in Edge or Chrome.": "यह ब्राउज़र इसे इंस्टॉल नहीं कर सकता। यह पेज Edge या Chrome में खोलें।",
+    "Downloading. Open PennyWise.apk when it finishes.": "डाउनलोड हो रहा है। पूरा होने पर PennyWise.apk खोलें।",
+    "Downloading. This file is for an Android phone.": "डाउनलोड हो रहा है। यह फ़ाइल Android फ़ोन के लिए है।"
+  });
+  P("Version {s} \u00b7 {n} MB \u00b7 Android 7 or newer", "वर्शन $1 \u00b7 $2 MB \u00b7 Android 7 या नया");
+
   /* @@MORE@@ */
 
   w.PW_I18N_HI = { words: words, patterns: patterns };

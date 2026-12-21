@@ -1,0 +1,55 @@
+/* download.html: the Android and Windows apps. Uses the colours and parts of app.css. */
+.get { max-width: 1120px; margin: 0 auto; padding: clamp(20px, 3vw, 36px) clamp(18px, 4vw, 40px) 40px; }
+.get-top { display: flex; align-items: center; gap: 12px; }
+.get-top .brand { margin-right: auto; }
+.get-top .brand img { height: 52px; width: auto; }
+.get-head { margin: clamp(28px, 5vw, 56px) 0 clamp(22px, 3vw, 34px); }
+#inApp { margin-bottom: 18px; }
+
+.get-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap, 18px); align-items: start; }
+.get-card { padding: 0; overflow: hidden; }
+.get-grid.phone-first #android, .get-grid.computer-first #windows { order: -1; }
+
+/* the app itself, cropped at the bottom edge of the picture area */
+.get-shot { height: 300px; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; padding-top: 34px;
+  border-bottom: 1px solid var(--line); background: radial-gradient(90% 120% at 50% 0%, var(--accent-soft), transparent 70%); }
+.get-shot img { display: block; height: auto; border: 1px solid var(--line-strong); box-shadow: 0 24px 50px -22px rgba(var(--shadow-rgb), calc(0.9 * var(--shadow-k))); }
+.get-shot.is-phone img { width: 232px; border-width: 5px; border-color: #26222a; border-radius: 30px 30px 0 0; }
+.get-shot.is-window img { width: calc(100% - 56px); max-width: 470px; border-radius: 10px 10px 0 0; border-top: 16px solid #26222a; }
+
+.get-body { padding: clamp(18px, 2.4vw, 26px); }
+.get-title { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+.get-title i { color: var(--accent-text); font-size: 0.9em; }
+.get-what { margin-top: 8px; color: var(--ink-2); font-size: 15px; line-height: 1.55; min-height: 3.1em; }
+.get-btn { width: 100%; min-height: 50px; margin-top: 16px; font-size: 16px; }
+.get-meta { margin-top: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.get-say { color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.get-say:not(:empty) { margin-top: 10px; }
+.get-sub { display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 15px; font-weight: 600; }
+.get-steps { margin: 8px 0 0 20px; display: grid; gap: 6px; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; list-style: decimal; }
+.get-steps li::marker { color: var(--accent-text); font-weight: 600; }
+
+.get-qr { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.get-qr canvas { width: 88px; height: 88px; border-radius: 8px; flex-shrink: 0; background: #fff; }
+.get-qr p { color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+
+.get-more { margin-top: 16px; border-top: 1px solid var(--line); }
+.get-more summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent-text); font-size: 14.5px; font-weight: 600; list-style: none; }
+.get-more summary::-webkit-details-marker { display: none; }
+.get-more summary::after { content: "+"; margin-left: auto; font-size: 20px; font-weight: 400; color: var(--muted); }
+.get-more[open] summary::after { content: "\2212"; }
+.get-more ul { list-style: disc; margin: 0 0 0 18px; display: grid; gap: 8px; color: var(--ink-2); font-size: 14px; line-height: 1.55; }
+.get-more code { display: block; margin-top: 4px; font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink); user-select: all; }
+
+.get-ios { margin-top: 18px; padding: 18px clamp(18px, 2.4vw, 26px); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.get-ios .get-sub { margin-top: 0; }
+.get-ios p { margin-top: 6px; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.get .app-foot { margin-top: 40px; }
+
+@media (max-width: 767.98px) {
+  .get-grid { grid-template-columns: minmax(0, 1fr); }
+  .get-shot { height: 230px; padding-top: 24px; }
+  .get-shot.is-phone img { width: 200px; }
+  .get-what { min-height: 0; }
+  .get-top .brand img { height: 44px; }
+}
