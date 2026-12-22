@@ -998,14 +998,19 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
 .pw-offline {
   position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); z-index: 1700;
   display: flex; align-items: center; gap: 10px;
-  max-width: calc(100vw - 24px);
-  padding: 10px 16px; border-radius: 999px;
+  width: max-content; max-width: calc(100vw - 24px);
+  padding: 10px 16px; border-radius: 22px;
   background: var(--warn-bg); border: 1px solid var(--gold-line); color: var(--gold-text);
   font-size: 13.5px; font-weight: 500;
   box-shadow: 0 12px 30px rgba(var(--shadow-rgb), calc(0.5 * var(--shadow-k)));
   transform: translate(-50%, -140%); transition: transform var(--dur-slow) var(--ease-spring);
 }
 .pw-offline.is-on { transform: translate(-50%, 0); }
+/* phones: at the bottom, above the round buttons, so the menu and the page title stay in reach */
+@media (max-width: 1023.98px) {
+  .pw-offline { top: auto; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translate(-50%, 60vh); }
+  .pw-offline.is-on { transform: translate(-50%, 0); }
+}
 
 /* ==========================================================================
    Search panel (Ctrl/Cmd K) and quick-add menu (pw-craft.js)
@@ -1049,7 +1054,7 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
 
 .pop-menu {
   position: fixed; z-index: 1200; min-width: 236px;
-  padding: 6px; border-radius: 14px;
+  padding: 6px; border-radius: 14px; overflow-y: auto; overscroll-behavior: contain;
   background: var(--raised); border: 1px solid var(--line-strong);
   box-shadow: 0 24px 60px rgba(var(--shadow-rgb), calc(0.6 * var(--shadow-k)));
   opacity: 0; transform: scale(0.95); pointer-events: none;
@@ -1339,6 +1344,11 @@ button.nav-link.theme-toggle { width: 100%; border: 0; background: none; font: i
 .cat-why i { font-size: 12px; flex-shrink: 0; }
 .cat-why.is-sure { color: var(--green-text); }
 .cat-why.is-guess { color: var(--gold-text); }
+.new-cat-line { display: grid; gap: 6px; margin-top: 10px; }
+.new-cat-line[hidden] { display: none; }
+.new-cat-line label { font-size: 13px; color: var(--muted); }
+.quick-guess .new-cat-line { flex: 1 1 100%; margin-top: 2px; }
+.quick-guess .new-cat-line input { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 .track-paylink { margin-top: 14px; font-size: 13.5px; }
 .track-paylink i { color: var(--accent-text); margin-right: 4px; }
 

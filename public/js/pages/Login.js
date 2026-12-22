@@ -97,7 +97,7 @@ loginForm.addEventListener("submit", async (event) => {
     PW.setLoading(loginBtn, false);
     const text = error.message || "";
     const msg = /invalid login credentials/i.test(text)
-      ? "Wrong email or password."
+      ? (entered.indexOf("@") < 0 ? "Wrong username or password. If you signed up with an email address, log in with that instead." : "Wrong email or password.")
       : /email not confirmed/i.test(text)
         ? "Confirm your email first: open the link we sent when you signed up (check spam too)."
         : /rate limit|too many/i.test(text)

@@ -712,8 +712,9 @@ begin
     return false;
   end if;
 
-  -- How that month ended, worked out the same way as the Monthly review page (income category left out).
-  select count(*), coalesce(sum(spent), 0), coalesce(sum(amount - spent), 0)
+  -- How that month ended, worked out the same way as the Monthly review page: the income category is left out, and
+  -- money put toward goals is never "over budget".
+  select count(*), coalesce(sum(spent), 0), coalesce(sum(amount - spent) filter (where lower(category) <> 'goal savings'), 0)
     into n, total, variance
     from public.budgets
    where user_id = uid and spent_month < cur and lower(category) <> 'income';
@@ -721,9 +722,16 @@ begin
   if n > 0 then
     select category, spent - amount into worst, worst_over
       from public.budgets
-     where user_id = uid and spent_month < cur and lower(category) <> 'income' and spent > amount
+     where user_id = uid and spent_month < cur and lower(category) not in ('income', 'goal savings') and amount > 0 and spent > amount
      order by spent - amount desc, created_at asc
      limit 1;
+    if worst is null then                       -- nothing over budget: the biggest one instead
+      select category into worst
+        from public.budgets
+       where user_id = uid and spent_month < cur and lower(category) not in ('income', 'goal savings') and spent > 0
+       order by spent desc, created_at asc
+       limit 1;
+    end if;
     select salary into income from public.profiles where id = uid;
     select total_expense into prev
       from public."MonthlySummaries"
@@ -1705,12 +1713,19 @@ begin
   if found then
     return s;
   end if;
-  select * into c from public.shared_categories where id = p_category and household_id = p_household;
-  if not found then
-    raise exception 'That category is not in this shared budget' using errcode = 'P0002';
+  if p_category is null then
+    c.name := 'Other';                          -- "Other": filed under no category (the only choice until the owner adds some)
+  else
+    select * into c from public.shared_categories where id = p_category and household_id = p_household;
+    if not found then
+      raise exception 'That category is not in this shared budget' using errcode = 'P0002';
+    end if;
   end if;
-  if amt is null or amt <= 0 or amt > 100000000 then
+  if amt is null or amt <= 0 then
     raise exception 'Enter an amount above zero' using errcode = '22023';
+  end if;
+  if amt > 100000000 then
+    raise exception 'That amount is too large' using errcode = '22023';
   end if;
   if at > now() + interval '10 minutes' then
     raise exception 'That date is still to come' using errcode = '22023';

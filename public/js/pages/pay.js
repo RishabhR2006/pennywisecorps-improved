@@ -264,6 +264,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   }
 
   function startPay(via) {
+    if (newCategoryFirst(function () { startPay(via); })) return;
     var f = readForm(true);
     if (!f) return;
     var sc = scannedFor(f);
@@ -464,6 +465,7 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   function addPaid(e) {
     e.preventDefault();
     if (state.mode !== "add") return;
+    if (newCategoryFirst(function () { addPaid(e); })) return;
     var f = readForm(false);
     if (!f) return;
     var btn = $("addBtn");
@@ -524,16 +526,16 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
   /* ------------------------------------------------------------ new category */
   function saveNewCategory() {
     var name = el.newCatName.value.replace(/\s+/g, " ").trim();
-    if (!name) { setError(el.newCatName, "Give the category a name."); el.newCatName.focus(); return; }
-    if (name.toLowerCase() === "income") { setError(el.newCatName, "Income is not a spending category. Pick another name."); return; }
+    if (!name) { setError(el.newCatName, "Give the category a name."); el.newCatName.focus(); return Promise.resolve(false); }
+    if (name.toLowerCase() === "income") { setError(el.newCatName, "Income is not a spending category. Pick another name."); return Promise.resolve(false); }
     var existing = budgetByName(name);
-    if (existing) { setCategory(existing.id, true); renderWhy(); PW.toastInfo(existing.category + " already exists, so it is selected."); return; }
+    if (existing) { setCategory(existing.id, true); renderWhy(); PW.toastInfo(existing.category + " already exists, so it is selected."); return Promise.resolve(true); }
     var amount = Math.max(0, Number(el.newCatAmount.value) || 0);
     var btn = $("newCatSave");
     PW.setLoading(btn, true);
-    supabase.from("budgets").insert({ category: name, amount: amount, spent: 0 }).select("id, category, amount, spent").single().then(function (r) {
+    return supabase.from("budgets").insert({ category: name, amount: amount, spent: 0 }).select("id, category, amount, spent").single().then(function (r) {
       PW.setLoading(btn, false);
-      if (r.error) { PW.toastError(errText(r.error)); return; }
+      if (r.error) { PW.toastError(errText(r.error)); return false; }
       state.budgets.push(r.data);
       fillCategorySelect(r.data.id);
       setCategory(r.data.id, true);
@@ -541,7 +543,15 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       el.newCatName.value = ""; el.newCatAmount.value = "";
       renderWhy();
       PW.toastSuccess(name + " added to your budget");
-    }, function (e) { PW.setLoading(btn, false); PW.toastError(errText(e)); });
+      return true;
+    }, function (e) { PW.setLoading(btn, false); PW.toastError(errText(e)); return false; });
+  }
+  /* Someone typed a new category and went straight to Pay or Add: make it first, then carry on. True when it took over. */
+  function newCategoryFirst(then) {
+    if (el.newCat.hidden || el.category.value || !el.newCatName.value.trim()) return false;
+    if ($("newCatSave").classList.contains("is-loading")) return true;
+    saveNewCategory().then(function (ok) { if (ok) then(); });
+    return true;
   }
 
   /* ------------------------------------------------------------ this month's list */

@@ -7,7 +7,10 @@ var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let userId = null;
 let bills = [];
-let currentLocation = 'delhi';
+// No city until the person picks one: a wrong company's payment page is worse than none. Remembered on this device.
+const CITY_KEY = 'pw_bill_city';
+let currentLocation = '';
+try { currentLocation = localStorage.getItem(CITY_KEY) || ''; } catch (e) { /* storage off */ }
 let editingBillId = null;
 
 // --- DOM Elements ---
@@ -34,22 +37,23 @@ const sortDueDesc = document.getElementById('sort-due-desc');
 
 // --- Payment Gateway Data (Remains Local) ---
 const paymentGateways = {
+  // Checked 21 Dec 2026. Some cities have more than one electricity company: people can put their own link on the bill.
   electricity: {
-    delhi:     { url:'https://www.delhisldc.org' },
+    delhi:     { url:'https://www.bsesdelhi.com' },
     mumbai:    { url:'https://www.mahadiscom.in' },
-    bangalore: { url:'https://bescom.org' },
-    hyderabad: { url:'https://www.tssouthernpower.com' },
-    chennai:   { url:'https://www.tangedco.gov.in' },
-    kolkata:   { url:'https://www.wbsedcl.in' }
+    bangalore: { url:'https://bescom.karnataka.gov.in' },
+    hyderabad: { url:'https://tgsouthernpower.org' },
+    chennai:   { url:'https://www.tnpdcl.org' },
+    kolkata:   { url:'https://www.cesc.co.in' }
   },
   mobile:     { default:{ url:'https://www.jio.com' } },
   rent:       { default:{ url:'https://www.nobroker.in/pay-rent' } },
   water: {
-    delhi:     { url:'https://www.delhi.gov.in' },
+    delhi:     { url:'https://delhijalboard.delhi.gov.in' },
     mumbai:    { url:'https://www.mcgm.gov.in' },
-    bangalore: { url:'https://www.bwssb.gov.in' },
+    bangalore: { url:'https://bwssb.karnataka.gov.in' },
     hyderabad: { url:'https://www.hyderabadwater.gov.in' },
-    chennai:   { url:'https://www.chennaimetrowater.tn.gov.in' },
+    chennai:   { url:'https://cmwssb.tn.gov.in' },
     kolkata:   { url:'https://www.kmcgov.in' }
   },
   network:    { default:{ url:'https://www.actcorp.in' } },
@@ -400,6 +404,7 @@ function editBill(id) {
   if (!bill) return;
 
   editingBillId = id;
+  iconPicked = true;
   modalTitle.textContent = 'Edit bill';
 
   document.getElementById('bill-id').value           = bill.id;
@@ -414,8 +419,13 @@ function editBill(id) {
   openModalDialog();
 }
 
+// The picture follows the type (Electricity: a bolt) until the person picks one themselves.
+const TYPE_ICONS = { electricity: '⚡', mobile: '📱', rent: '🏠', water: '💧', network: '📶', media: '🎬', custom: '💰' };
+let iconPicked = false;
+
 function addBill() {
   editingBillId = null;
+  iconPicked = false;
   modalTitle.textContent = 'Add a bill';
   billForm.reset();
   syncEmojiSelection('💰');
@@ -458,8 +468,11 @@ document.addEventListener('DOMContentLoaded', () => {
     resetSortButtons(); sortDueDesc.classList.add('active'); sortByDue(false);
   });
 
+  locationSelect.value = currentLocation;
+  if (locationSelect.selectedIndex < 0) { locationSelect.value = ''; currentLocation = ''; }
   locationSelect.addEventListener('change', () => {
     currentLocation = locationSelect.value;
+    try { localStorage.setItem(CITY_KEY, currentLocation); } catch (e) { /* storage off */ }
     renderBills();
   });
   addBillBtn.addEventListener('click', addBill);
@@ -507,11 +520,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // --- Emoji Picker Logic ---
+  document.getElementById('bill-type').addEventListener('change', function () {
+    if (!iconPicked && TYPE_ICONS[this.value]) syncEmojiSelection(TYPE_ICONS[this.value]);
+  });
   emojiSelect.addEventListener('change', function () {
+    iconPicked = true;
     syncEmojiSelection(emojiSelect.value);
   });
   Array.from(emojiDropdown.querySelectorAll('.emoji-option')).forEach(function (opt) {
     opt.addEventListener('click', function () {
+      iconPicked = true;
       syncEmojiSelection(opt.dataset.emoji);
     });
   });

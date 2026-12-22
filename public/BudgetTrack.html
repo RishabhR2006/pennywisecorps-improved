@@ -60,13 +60,13 @@
     .budget-item-edit summary:hover { color: var(--accent-text); }
     .budget-item-edit[open] summary { margin-bottom: 12px; }
     .budget-item-edit .pw-help-text { margin-top: 10px; }
-    .budget-alerts { position: fixed; top: 20px; right: 20px; z-index: 1400; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); }
+    .budget-alerts { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 1400; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); }
     .over-budget-notification { display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 12px; background: var(--raised); border: 1px solid var(--danger-border); box-shadow: 0 14px 40px rgba(var(--shadow-rgb), calc(0.5 * var(--shadow-k))); font-size: 14px; color: var(--ink-2); animation: pw-rise 220ms var(--ease) both; }
     .over-budget-notification > i { color: var(--danger-text); margin-top: 3px; }
     .over-budget-notification strong { display: block; color: var(--ink); font-weight: 500; }
     .over-budget-notification .close-btn { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; flex-shrink: 0; }
     .over-budget-notification .close-btn:hover { color: var(--ink); background: rgba(var(--tint), 0.07); }
-    @media (max-width: 1023.98px) { .budget-alerts { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; } }
+    @media (max-width: 1023.98px) { .budget-alerts { left: 16px; right: 16px; width: auto; } }
   </style>
 </head>
 <body>

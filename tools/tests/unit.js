@@ -532,13 +532,13 @@ eq("split: a person listed twice counts once", SP.shareOf({ amount: 100, mode: "
   eq("categoryAlerts: the numbers", [by("Transport").over, by("Transport").daysLeft, by("Entertainment").left, by("Entertainment").perDay, by("Food").perDay, by("Food").runOut.getDate()],
     [600, 17, 450, 26.47, 176.47, 20]);
   const money = (n) => "₹" + n, day = (d) => d.getDate() + " Dec";
-  eq("alertText: over", L3.alertText(by("Transport"), money, day), { title: "Transport is ₹600 over its budget", line: "₹4600 spent of ₹4000, with 16 days left." });
-  eq("alertText: high", L3.alertText(by("Entertainment"), money, day), { title: "Entertainment is 85% used with 16 days left", line: "₹450 left: about ₹26.47 a day to make it last." });
+  eq("alertText: over", L3.alertText(by("Transport"), money, day), { title: "Transport is ₹600 over its budget", line: "₹4600 spent of ₹4000, with 17 days left." });
+  eq("alertText: high", L3.alertText(by("Entertainment"), money, day), { title: "Entertainment is 85% used with 17 days left", line: "₹450 left: about ₹26.47 a day to make it last." });
   eq("alertText: pace", L3.alertText(by("Food"), money, day), { title: "At this pace, Food runs out around 20 Dec", line: "₹9000 of ₹12000 used. To make it last: about ₹176.47 a day." });
   const lastDay = L3.categoryAlerts([{ id: "x", category: "Food", amount: 100, spent: 150 }], [], [], new Date(2026, 11, 31, 20, 0));
   eq("alertText: on the last day", L3.alertText(lastDay[0], money, day).line, "₹150 spent of ₹100, on the last day of the month.");
   const nextToLast = L3.categoryAlerts([{ id: "x", category: "Food", amount: 100, spent: 150 }], [], [], new Date(2026, 11, 30, 20, 0));
-  eq("alertText: the day before, 1 day left", L3.alertText(nextToLast[0], money, day).line, "₹150 spent of ₹100, with 1 day left.");
+  eq("alertText: the day before, today counts", L3.alertText(nextToLast[0], money, day).line, "₹150 spent of ₹100, with 2 days left.");
   // early in the month: no pace guesses yet, but 80% used on the 5th is worth saying
   const D5 = new Date(2026, 11, 5, 9, 0);
   eq("categoryAlerts: 5 Dec, 75% used: too early to call", L3.categoryAlerts([{ id: "b-food", category: "Food", amount: 12000, spent: 9000 }], [], P, D5), []);

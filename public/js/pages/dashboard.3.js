@@ -144,6 +144,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       if (summary && summary.comparison_percent !== null && summary.comparison_percent !== undefined) {
           const percent = Math.abs(summary.comparison_percent).toFixed(1);
+          const biggest = summary.primary_category && summary.primary_category !== 'N/A' ? summary.primary_category : '';
 
           statusEl.classList.remove('status-positive', 'status-negative', 'status-neutral');
 
@@ -151,18 +152,24 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
               // Spent less
               statusEl.classList.add('status-positive');
               statusEl.innerHTML = `<i class="fas fa-arrow-down" aria-hidden="true"></i> ${percent}% less`;
-              teaserEl.textContent = `You spent less than the month before. Biggest category: ${summary.primary_category || 'none'}.`;
+              teaserEl.textContent = biggest ? `You spent less than the month before. Biggest category: ${biggest}.` : 'You spent less than the month before.';
           } else if (summary.comparison_percent > 0) {
               // Spent more
               statusEl.classList.add('status-negative');
               statusEl.innerHTML = `<i class="fas fa-arrow-up" aria-hidden="true"></i> ${percent}% more`;
-              teaserEl.textContent = `You spent more than the month before, mostly on ${summary.primary_category || 'several categories'}.`;
+              teaserEl.textContent = biggest ? `You spent more than the month before, mostly on ${biggest}.` : 'You spent more than the month before.';
           } else {
               // Spent the same
               statusEl.classList.add('status-positive');
               statusEl.innerHTML = `<i class="fas fa-check" aria-hidden="true"></i> Steady`;
               teaserEl.textContent = `You spent about the same as the month before.`;
           }
+      } else if (summary) {
+          // Last month is saved, but there is no month before it to compare with
+          statusEl.classList.remove('status-positive', 'status-negative');
+          statusEl.classList.add('status-neutral');
+          statusEl.innerHTML = `<i class="fas fa-check" aria-hidden="true"></i> Ready`;
+          teaserEl.textContent = 'Last month is saved. See how it went.';
       } else {
           // No summary data yet
           statusEl.classList.remove('status-positive', 'status-negative');
@@ -406,7 +413,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
   function renderOverview() {
       const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
       const now = new Date();
-      const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+      const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;   // today counts, as in Safe to spend
       const goalRow = categoryData.find(c => c.category === 'Goal Savings');
       const expenseBudget = totalBudgeted - (goalRow ? goalRow.amount : 0);
       const expenseSpent = Math.max(0, totalSpent - totalGoalSavings);
@@ -429,8 +436,6 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       const bar = document.getElementById('month-glance-bar');
       if (!text || !bar) return;
       const now = new Date();
-      const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
-      const dayWord = daysLeft === 1 ? 'day' : 'days';
       const goalRow = categoryData.find(c => c.category === 'Goal Savings');
       const budget = totalBudgeted - (goalRow ? goalRow.amount : 0);
       const spent = Math.max(0, totalSpent - totalGoalSavings);

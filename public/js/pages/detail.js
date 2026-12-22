@@ -38,7 +38,7 @@ function updateBudgetList() {
     list.innerHTML = `
       <div class="budget-empty">
         <i class="fas fa-wallet" aria-hidden="true"></i>
-        <span>No categories yet. Add your first one on the left.</span>
+        <span>No categories yet. Add your first one to start your plan.</span>
       </div>`;
     return;
   }
@@ -204,6 +204,7 @@ async function addBudget(e) {
 
   let category = categoryEl.value;
   const customCategory = customEl.value.trim();
+  const typed = { custom: customEl.value, amount: amountEl.value };
   const amount = parseFloat(amountEl.value) || 0;
 
   if (customCategory) category = customCategory;
@@ -227,6 +228,8 @@ async function addBudget(e) {
 
   // Amount to be saved/updated
   const newBudgetAmount = (existing ? Number(existing.amount) : 0) + amount;
+
+  if (existing) category = existing.category;   // "food" adds to Food: names are the same whatever the capitals
 
   const upsertData = {
     user_id: userId,
@@ -261,9 +264,9 @@ async function addBudget(e) {
   await loadBudgets();
   updateChart();
 
-  // Clear input fields
-  amountEl.value = "";
-  customEl.value = "";
+  // Clear input fields (what is already being typed for the next one stays)
+  PW.clearIf(amountEl, typed.amount);
+  PW.clearIf(customEl, typed.custom);
 
   PW.toastSuccess(money(amount) + ' planned for ' + category + '.');
 }

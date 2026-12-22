@@ -1,5 +1,5 @@
 /* dashboard.html: from 15 December to the end of January, a note that the year in review is ready (year.html), when
-   anything was recorded that year. The x hides it for that year (pennywise_year_hide_<account id>_<year>: kept after
+   there is something to look back on: a finished month that year, or at least 10 payments. The x hides it for that year (pennywise_year_hide_<account id>_<year>: kept after
    log-out, as it says nothing about the money; removed when the account is deleted). */
 (function () {
   "use strict";
@@ -17,13 +17,13 @@
     try { if (localStorage.getItem(key) === "1") return null; } catch (e) { /* storage off: show it */ }
     var start = new Date(year, 0, 1).toISOString(), end = new Date(year + 1, 0, 1).toISOString();
     var asks = [
-      c.from("MonthlySummaries").select("id").gte("month_year", year + "-01-01").lte("month_year", year + "-12-01").limit(1),
-      c.from("payments").select("id").gte("paid_at", start).lt("paid_at", end).limit(1)
+      // in December the month in progress is not a finished month (Monthly review saves a record of it as it goes)
+      c.from("MonthlySummaries").select("id").gte("month_year", year + "-01-01").lte("month_year", year + (year === now.getFullYear() ? "-11-01" : "-12-01")).limit(1),
+      c.from("payments").select("id").gte("paid_at", start).lt("paid_at", end).limit(10)
     ];
-    // in December the month in progress has no saved record yet: spending in the budget counts too
-    if (year === now.getFullYear()) asks.push(c.from("budgets").select("id").gt("spent", 0).limit(1));
     return Promise.all(asks).then(function (a) {
-      var any = a.some(function (x) { return x && !x.error && x.data && x.data.length; });
+      var got = a.map(function (x) { return x && !x.error && x.data ? x.data.length : 0; });
+      var any = got[0] >= 1 || got[1] >= 10;
       if (!any) return;
       $("yearInviteYear").textContent = String(year);
       box.hidden = false;

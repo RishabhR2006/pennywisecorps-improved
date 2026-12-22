@@ -111,18 +111,11 @@ document.getElementById('profileForm').addEventListener('submit', async (e) => {
   const salary       = Number(salaryRaw);
 
   const controls = [
-    document.getElementById('dob'),
-    document.getElementById('occupation'),
-    document.getElementById('organization'),
     document.getElementById('salary')
   ];
   const valid = controls.map(PW.validateControl).every(Boolean);
 
-  if (!gender) {
-    PW.toastWarning('Choose a gender option.');
-    return;
-  }
-  if (!valid || !dob || !occupation || !organization || !salary || salary <= 0) {
+  if (!valid || !salary || salary <= 0) {
     PW.toastWarning('Check the highlighted fields.');
     return;
   }
@@ -143,7 +136,7 @@ document.getElementById('profileForm').addEventListener('submit', async (e) => {
   // Note: We use upsert here to ensure we don't accidentally overwrite first_name/last_name from signup
   const { error } = await supabase.from('profiles').upsert({
     id: user.id,
-    gender, dob, occupation, organization, salary,
+    gender: gender || null, dob: dob || null, occupation: occupation || null, organization: organization || null, salary,
     avatar_base64: avatarBase64
   }, { onConflict: 'id' }); // onConflict: 'id' ensures it updates the existing row
 
@@ -165,7 +158,28 @@ if (window.flatpickr) {
     dateFormat: "Y-m-d",   // matches the placeholder YYYY-MM-DD
     maxDate: "today",      // no future DOBs
     disableMobile: true,   // force Flatpickr on mobile (not native picker)
-    allowInput: false      // keep it picker-only; the input is readonly
+    allowInput: false,     // keep it picker-only; the input is readonly
+    locale: document.documentElement.lang === 'hi' ? {
+      weekdays: { shorthand: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'], longhand: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] },
+      months: { shorthand: ['जन॰', 'फ़र॰', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अग॰', 'सित॰', 'अक्टू॰', 'नव॰', 'दिस॰'],
+                longhand: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'] }
+    } : 'default',
+    onReady: function (sel, str, fp) {
+      // a list of years beside the month: nobody should tap back month by month to the year they were born
+      const typed = fp.currentYearElement, years = document.createElement('select'), now = new Date().getFullYear();
+      years.className = 'flatpickr-monthDropdown-months dob-years';
+      years.setAttribute('aria-label', 'Year');
+      for (let y = now; y >= now - 100; y--) years.add(new Option(String(y), String(y)));
+      years.addEventListener('change', function () { fp.changeYear(Number(years.value)); });
+      typed.parentNode.hidden = true;
+      typed.parentNode.insertAdjacentElement('afterend', years);
+      fp._years = years;
+      if (!sel.length) fp.jumpToDate(new Date(now - 20, 0, 1));
+      years.value = String(fp.currentYear);
+    },
+    onOpen: function (sel, str, fp) { fp._years.value = String(fp.currentYear); },
+    onMonthChange: function (sel, str, fp) { if (fp._years) fp._years.value = String(fp.currentYear); },
+    onYearChange: function (sel, str, fp) { if (fp._years) fp._years.value = String(fp.currentYear); }
   });
 } else {
   const dobInput = document.getElementById('dob');

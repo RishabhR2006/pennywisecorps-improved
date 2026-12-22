@@ -86,15 +86,22 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       if (e.key === "Enter") { e.preventDefault(); addSpending(); }
     });
 
-    // Populate category dropdown
+    newCat = PWPay.newCategoryBox(document.getElementById("categoryDropdown"), "spendNewCat");
+    newCat.input.addEventListener("input", () => { pickedByHand = true; spendRef = null; });
+    newCat.input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("spendingInput").focus(); } });
+    fillCategoryList();
+  }
+
+  // The list keeps what is chosen when the numbers are loaded again after a save.
+  let newCat = null;
+  function fillCategoryList() {
     const dropdown = document.getElementById("categoryDropdown");
-    dropdown.innerHTML = "";
-    budgetData.forEach((b) => {
-      const option = document.createElement("option");
-      option.value = b.id; // Use Supabase ID as value
-      option.textContent = b.category;
-      dropdown.appendChild(option);
-    });
+    const keep = dropdown.value;
+    dropdown.innerHTML = PWPay.categoryOptions(budgetData);
+    dropdown.value = keep;
+    if (dropdown.selectedIndex < 0) dropdown.value = "";
+    if (!dropdown.value && budgetData.length === 1) dropdown.value = budgetData[0].id;
+    newCat.sync();
   }
 
   // --- Core Supabase Functions ---
@@ -166,7 +173,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
       remaining = totalBudgeted - totalSpent;
 
       // Render UI
-      showBudgetForm();
+      if (document.getElementById("spendRemark")) fillCategoryList(); else showBudgetForm();
       renderChart();
       updateRemaining();
       renderEditList();
@@ -186,9 +193,11 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
     const input = document.getElementById("spendRemark");
     if (!input || !window.PWRemark) return;
     lastGuess = PWRemark.resolve(input.value, { categories: spendCategories(), rules, model: window.PW_REMARK_MODEL || null });
-    if (!pickedByHand && lastGuess.category) {
-      const b = budgetData.find(x => x.category === lastGuess.category);
-      if (b) document.getElementById("categoryDropdown").value = b.id;
+    if (!pickedByHand) {
+      const b = lastGuess.category ? budgetData.find(x => x.category === lastGuess.category) : null;
+      const missing = b ? "" : PWPay.missingCategory(lastGuess);
+      document.getElementById("categoryDropdown").value = b ? b.id : (budgetData.length === 1 && !missing ? budgetData[0].id : "");
+      if (missing) newCat.open(missing); else newCat.clear();
     }
     showWhy();
   }
@@ -201,6 +210,12 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
     const r = lastGuess;
     let cls = "", icon = "", text = "";
     if (!input.value.trim()) { out.className = "cat-why"; out.innerHTML = ""; return; }
+    if (document.getElementById("categoryDropdown").value === PWPay.NEW_CAT) {
+      const auto = !pickedByHand;
+      out.className = "cat-why" + (auto ? " is-guess" : "");
+      out.innerHTML = auto ? '<i class="fas fa-circle-question" aria-hidden="true"></i><span>Nothing in your plan fits this yet. Add this category, or choose another.</span>' : "";
+      return;
+    }
     if (pickedByHand && chosen) { icon = "fa-hand-pointer"; text = "You chose " + chosen.category + ". PennyWise will remember it."; }
     else if (r && r.category && chosen && chosen.category === r.category) {
       if (r.source === "remembered") { cls = "is-sure"; icon = "fa-bookmark"; text = "You filed this under " + r.category + " before."; }
@@ -214,7 +229,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
   // 3. Add Spending: adds to the category and keeps it in this month's payment list, in one step on the server
   async function addSpending() {
-      const selectedBudgetId = document.getElementById("categoryDropdown").value;
+      const dropdown = document.getElementById("categoryDropdown");
       const spendingInput = document.getElementById("spendingInput");
       const amt = parseFloat(spendingInput.value) || 0;
 
@@ -227,20 +242,25 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
           return;
       }
 
-      const budgetItem = budgetData.find(b => b.id === selectedBudgetId);
-      if (!budgetItem) {
-          showAlert("Selected category not found.", "error");
+      if (!dropdown.value) {
+          showAlert("Choose a category for this.", "error");
+          dropdown.focus();
           return;
       }
 
       const remarkEl = document.getElementById("spendRemark");
-      const remark = remarkEl ? remarkEl.value.trim().slice(0, 140) : "";
+      const typed = { remark: remarkEl.value, amount: spendingInput.value };
+      const remark = typed.remark.trim().slice(0, 140);
+      const picked = pickedByHand, guessed = lastGuess;   // the person may be typing the next one before this is saved
       const btn = document.getElementById("addSpendingBtn");
       if (btn && btn.classList.contains("is-loading")) return;
       if (!spendRef) spendRef = PWPay.newRef();
       PW.setLoading(btn, true);
+      let budgetItem, madeNew = false;
       try {
-          await PWPay.record(supabase, { ref: spendRef, budgetId: selectedBudgetId, amount: Math.round(amt * 100) / 100, remark, method: 'manual' });
+          budgetItem = await newCat.resolve(supabase, budgetData);
+          if (!budgetData.some(b => b.id === budgetItem.id)) { madeNew = true; budgetData.push(budgetItem); }   // a retry finds it
+          await PWPay.record(supabase, { ref: spendRef, budgetId: budgetItem.id, amount: Math.round(amt * 100) / 100, remark, method: 'manual' });
       } catch (error) {
           PW.setLoading(btn, false);
           showAlert("Could not add that spending: " + (error && error.message ? error.message : "please try again."), "error");
@@ -251,20 +271,27 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
 
       // Remember the category for this remark when the person chose or confirmed it.
       const key = window.PWRemark ? PWRemark.key(remark) : "";
-      if (key && (pickedByHand || !(lastGuess && lastGuess.sure)) && !(lastGuess && lastGuess.source === "remembered" && !pickedByHand)) {
+      if (key && (picked || !(guessed && guessed.sure)) && !(guessed && guessed.source === "remembered" && !picked)) {
           rules.remark[key] = budgetItem.category;
           PWPay.saveRule(supabase, "remark", key, budgetItem.category);
       }
 
+      // Ready for the next one (unless the next one is already being typed)
+      if (PW.clearIf(remarkEl, typed.remark)) {
+          pickedByHand = false; lastGuess = null;
+          dropdown.value = "";
+          newCat.clear();
+          showWhy();
+      }
+      PW.clearIf(spendingInput, typed.amount);
+
       // Update local state and UI
       await loadBudgets();
 
-      // Check for over-budget categories
-      checkOverBudget();
+      // Check for over-budget categories (a category made just now has no budget yet, so nothing to be over)
+      if (!madeNew) checkOverBudget();
 
-      // Reset input
-      spendingInput.value = "";
-      showAlert(`${PW.money(amt, amt % 1 ? 2 : 0)} added to ${budgetItem.category}.`, "success");
+      showAlert(`${PW.money(amt, amt % 1 ? 2 : 0)} added to ${budgetItem.category}.` + (madeNew ? " Give it a budget under Change budget." : ""), "success");
   }
 
   // 4. Update Budget (Edit Allocated Amount)
@@ -736,7 +763,7 @@ const SUPABASE_ANON_KEY = window.PW_CONFIG.SUPABASE_ANON_KEY;
     }
 
     budgetData.forEach(b => {
-      if (b.spent > b.amount) {
+      if (b.amount > 0 && b.spent > b.amount) {   // no budget set for it yet: nothing to be over
         const overAmount = b.spent - b.amount;
 
         const notification = document.createElement('div');

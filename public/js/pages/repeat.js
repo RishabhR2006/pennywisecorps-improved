@@ -211,12 +211,14 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
 
   /* ---------------------------------------------------------------- the form */
   var modal = $("repeatModal");
+  var newCat = PWPay.newCategoryBox($("rCategory"), "rNewCat");
+  newCat.input.addEventListener("input", function () { state.picked = true; $("rWhy").textContent = ""; $("rWhy").className = "cat-why"; });
   function fillSelects(r) {
     var cats = spendBudgets();
-    $("rCategory").innerHTML = '<option value="">Pick a category</option>' + cats.map(function (b) {
-      return '<option value="' + esc(b.id) + '">' + esc(b.category) + "</option>";
-    }).join("");
+    $("rCategory").innerHTML = PWPay.categoryOptions(cats);
     if (r && r.budget_id) $("rCategory").value = r.budget_id;
+    if ($("rCategory").selectedIndex < 0) $("rCategory").value = "";
+    newCat.clear();
     var days = "";
     for (var d = 1; d <= 31; d++) days += '<option value="' + d + '">' + ordinal(d) + (d >= 29 ? " (or the last day)" : "") + "</option>";
     $("rDay").innerHTML = days;
@@ -260,15 +262,21 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (state.picked || !window.PWRemark) { $("rWhy").textContent = ""; $("rWhy").className = "cat-why"; return; }
     var name = $("rName").value.trim();
     var cats = spendBudgets();
-    if (!name || !cats.length) { $("rWhy").textContent = ""; return; }
+    if (!name || !cats.length) { $("rWhy").textContent = ""; $("rWhy").className = "cat-why"; $("rCategory").value = ""; newCat.clear(); return; }
     var res = PWRemark.resolve(name, { categories: cats.map(function (b) { return b.category; }), rules: state.rules, payee: $("rVpa").value, model: window.PW_REMARK_MODEL });
     var row = res && res.category ? cats.filter(function (b) { return b.category === res.category; })[0] : null;
     if (row) {
       $("rCategory").value = row.id;
+      newCat.clear();
       $("rWhy").className = "cat-why " + (res.sure ? "is-sure" : "is-guess");
       $("rWhy").innerHTML = '<i class="fas ' + (res.sure ? "fa-check" : "fa-wand-magic-sparkles") + '" aria-hidden="true"></i>' +
         (res.sure ? "Goes to " + esc(row.category) : "Looks like " + esc(row.category) + ". Change it if not.");
-    } else { $("rWhy").className = "cat-why"; $("rWhy").textContent = ""; }
+    } else {
+      var missing = PWPay.missingCategory(res);
+      if (missing) newCat.open(missing); else { $("rCategory").value = ""; newCat.clear(); }
+      $("rWhy").className = "cat-why" + (missing ? " is-guess" : "");
+      $("rWhy").innerHTML = missing ? '<i class="fas fa-circle-question" aria-hidden="true"></i><span>Nothing in your plan fits this yet. Add this category, or choose another.</span>' : "";
+    }
   }
   /* A new one whose day has already passed this month: start next month, or add this month's now. */
   function syncNow() {
@@ -303,7 +311,18 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
     if (vpa && window.PWPay && !PWPay.validVpa(vpa)) { setErr("rVpa", "That does not look like a UPI ID (name@bank)."); ok = false; }
     if (!budgetId) { $("rMsg").className = "form-message notice is-danger"; $("rMsg").textContent = "Pick the budget category it belongs to."; ok = false; }
     if (!ok) { var first = modal.querySelector(".is-invalid"); if (first) first.focus(); return; }
-    var budget = state.budgets.filter(function (b) { return b.id === budgetId; })[0];
+    PW.setLoading(btn, true);
+    var budget;
+    try {
+      budget = await newCat.resolve(supabase, spendBudgets());
+      if (!state.budgets.some(function (b) { return b.id === budget.id; })) state.budgets.push(budget);   // a retry finds it
+      budgetId = budget.id;
+    } catch (err) {
+      PW.setLoading(btn, false);
+      $("rMsg").className = "form-message notice is-danger";
+      $("rMsg").textContent = (err && err.message) || "That category could not be made. Try again.";
+      return;
+    }
     var day = parseInt($("rDay").value, 10);
     var row = {
       name: name.slice(0, 60), amount: amount, budget_id: budgetId, category: budget ? budget.category : null, day_of_month: day,
@@ -317,7 +336,6 @@ var supabase = window.supabase.createClient(window.PW_CONFIG.SUPABASE_URL, windo
       if (passed) { if ($("rNowAdd").checked) addNow = true; else row.last_month = curMonth(); }
       else if (state.fromFound && state.fromFound.paidThisMonth) row.last_month = curMonth();   // found: this month's is already in the spending
     }
-    PW.setLoading(btn, true);
     var res = state.editing
       ? await supabase.from("repeats").update(row).eq("id", state.editing.id).select().maybeSingle()
       : await supabase.from("repeats").insert(row).select().maybeSingle();

@@ -565,7 +565,7 @@
         if (!isFinite(num)) {
           message = "Enter a valid number.";
         } else if (control.dataset.pwMin !== undefined && num < Number(control.dataset.pwMin)) {
-          message = control.dataset.pwMinMessage || "Value must be at least " + control.dataset.pwMin + ".";
+          message = control.dataset.pwMinMessage || control.dataset.pwMessage || "Value must be at least " + control.dataset.pwMin + ".";
         } else if (control.dataset.pwMax !== undefined && num > Number(control.dataset.pwMax)) {
           message = control.dataset.pwMaxMessage || "Value must be " + control.dataset.pwMax + " or less.";
         }
@@ -651,6 +651,13 @@
   };
 
   /* Show a tick in the button for a moment, then put its label back. */
+  /* After a save: empty a box only if it still holds what was saved. On a slow connection people type the next entry
+     while the last one is saving, and that must not disappear. */
+  PW.clearIf = function (input, saved) {
+    if (input && input.value === saved) { input.value = ""; return true; }
+    return false;
+  };
+
   PW.setDone = function (button, text, ms) {
     if (!button) return;
     if (button.classList.contains("is-loading")) PW.setLoading(button, false);

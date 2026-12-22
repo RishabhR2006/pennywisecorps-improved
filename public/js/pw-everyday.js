@@ -254,8 +254,15 @@
     Q.input.addEventListener("input", function () { Q.picked = false; Q.msg.textContent = ""; Q.msg.className = "quick-msg"; guess(); });
     Q.cat.addEventListener("change", function () { Q.picked = true; });
     Q.form.addEventListener("submit", function (e) { e.preventDefault(); saveQuick(); });
+    w.PWPay ? newCatBox() : quickTools().then(newCatBox, function () { /* offline: the cached categories still work */ });
     prepareQuick();
   };
+  function newCatBox() {
+    if (!Q || Q.newCat || !w.PWPay) return;
+    Q.newCat = w.PWPay.newCategoryBox(Q.cat, "quickNewCat");
+    Q.newCat.input.addEventListener("input", function () { Q.picked = true; });
+    Q.newCat.input.addEventListener("keydown", function (e) { if (e.key === "Escape") return; e.stopPropagation(); });
+  }
 
   function prepareQuick() {
     if (!Q) return;
@@ -416,21 +423,28 @@
 
   function fillCats() {
     var keep = Q.cat.value;
-    Q.cat.innerHTML = Q.rows.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.category) + "</option>"; }).join("");
-    if (keep) Q.cat.value = keep;
+    if (w.PWPay) { newCatBox(); Q.cat.innerHTML = w.PWPay.categoryOptions(Q.rows); }
+    else Q.cat.innerHTML = '<option value="">Choose a category</option>' + Q.rows.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.category) + "</option>"; }).join("");
+    Q.cat.value = keep || "";
+    if (Q.cat.selectedIndex < 0) Q.cat.value = "";
+    if (Q.newCat) Q.newCat.sync();
   }
   function guess() {
     if (!Q || !w.PWLogic) return;
     var p = w.PWLogic.parseQuick(Q.input.value);
     var has = p.amount != null;
-    Q.amt.textContent = has ? money(p.amount) : (Q.input.value.trim() ? "Add the amount, like 120" : "Type an amount and what it was for");
+    Q.amt.textContent = has ? money(p.amount) + (p.daysAgo ? " yesterday" : "") : (Q.input.value.trim() ? "Add the amount, like 120" : "Type an amount and what it was for");
     Q.amt.classList.toggle("is-set", has);
     Q.to.hidden = Q.cat.hidden = !has || !Q.rows.length;
+    if (!has && Q.newCat) Q.newCat.clear(), Q.newCat.input.parentNode.hidden = true;
     if (!has || Q.picked || !Q.rows.length || !w.PWRemark) return;
     var res = w.PWRemark.resolve(p.remark, { categories: Q.rows.map(function (b) { return b.category; }), rules: Q.rules, model: w.PW_REMARK_MODEL });
     Q.guess = res && res.category ? res.category : null;
     var row = Q.rows.filter(function (b) { return b.category === Q.guess; })[0];
-    if (row) Q.cat.value = row.id;
+    // nothing fits: ask, or offer the category the words need ("chai" -> Food); never keep the last one used
+    var missing = row || !w.PWPay ? "" : w.PWPay.missingCategory(res);
+    Q.cat.value = row ? row.id : (Q.rows.length === 1 && !missing ? Q.rows[0].id : "");
+    if (Q.newCat) { if (missing) Q.newCat.open(missing); else Q.newCat.clear(); }
     Q.cat.classList.toggle("is-unsure", !(res && res.sure));
   }
   function saveQuick() {
@@ -440,11 +454,35 @@
     if (p.amount == null) { say("Add the amount, like \u201c120 eggs\u201d.", true); Q.input.focus(); return; }
     if (!Q.s) { say(navigator.onLine === false ? "Open PennyWise once while online so it knows your categories." : "Log in to add spending.", true); return; }
     if (!Q.rows.length) { say("You have no spending categories yet. Make your budget plan first.", true); return; }
-    var row = Q.rows.filter(function (b) { return b.id === Q.cat.value; })[0];
-    if (!row) { say("Pick a category.", true); Q.cat.focus(); return; }
+    var typed = Q.input.value, row = Q.rows.filter(function (b) { return b.id === Q.cat.value; })[0], madeNew = false;
+    if (!row && Q.newCat && Q.cat.value === w.PWPay.NEW_CAT) {
+      if (navigator.onLine === false) { say("You are offline, so a new category cannot be made. Choose one you have, or try again later.", true); Q.cat.focus(); return; }
+      PW.setLoading && PW.setLoading(Q.btn, true);
+      Q.newCat.resolve(Q.s.client, Q.rows).then(function (made) {
+        PW.setLoading && PW.setLoading(Q.btn, false);
+        if (!Q.rows.some(function (b) { return b.id === made.id; })) {
+          Q.rows.push(made); madeNew = true;
+          var c = readJSON(CACHE_KEY, null);
+          if (c && Array.isArray(c.rows)) { c.rows.push(made); writeJSON(CACHE_KEY, c); }
+        }
+        row = made; Q.picked = true;
+        fillCats(); Q.cat.value = made.id; Q.newCat.sync();
+        store();
+      }, function (err) {
+        PW.setLoading && PW.setLoading(Q.btn, false);
+        say((err && err.message) || "That category could not be made. Try again.", true);
+        Q.newCat.input.focus();
+      });
+      return;
+    }
+    if (!row) { say("Choose a category.", true); Q.cat.focus(); return; }
+    store();
+
+    function store() {
+    var paidAt = p.daysAgo ? new Date(Date.now() - p.daysAgo * 864e5).toISOString() : null;
     var cash = !Q.cashRow.hidden && Q.cash.checked;
     var item = { uid: Q.s.user.id, ref: cash ? w.PWPay.newRef().replace(/^pw-/, "cash-") : w.PWPay.newRef(), budgetId: row.id, category: row.category,
-                 amount: p.amount, remark: p.remark || row.category, paidAt: new Date().toISOString() };
+                 amount: p.amount, remark: p.remark || row.category, paidAt: paidAt || new Date().toISOString() };
     var remember = Q.picked && p.remark && row.category !== Q.guess;
     function done(offline) {
       var before = { category: row.category, amount: row.amount, spent: row.spent };
@@ -454,8 +492,9 @@
       PW.setDone ? PW.setDone(Q.btn, offline ? "Kept" : "Saved") : null;
       say(offline ? money(p.amount) + " for " + row.category + (cash ? ", paid in cash," : "") + " is kept on this device and will be added when you are back online."
                   : money(p.amount) + " added to " + row.category + (cash ? ", paid in cash." : "."), false);
-      Q.input.value = ""; Q.picked = false; Q.cash.checked = false; guess();
-      budgetWarning(before, p.amount);
+      if (PW.clearIf ? PW.clearIf(Q.input, typed) : true) { Q.picked = false; Q.cat.value = ""; }   // the next one may already be typed
+      Q.cash.checked = false; guess();
+      if (!madeNew) budgetWarning(before, p.amount);
       updateQueueBadge();
       if (!offline) w.dispatchEvent(new CustomEvent("pw:payment", { detail: { budgetId: row.id, amount: p.amount } }));
       Q.input.focus();
@@ -466,7 +505,7 @@
     }
     if (navigator.onLine === false) { keep(); return; }
     PW.setLoading && PW.setLoading(Q.btn, true);
-    w.PWPay.record(Q.s.client, { ref: item.ref, budgetId: item.budgetId, amount: item.amount, remark: item.remark, method: "manual" })
+    w.PWPay.record(Q.s.client, { ref: item.ref, budgetId: item.budgetId, amount: item.amount, remark: item.remark, method: "manual", paidAt: paidAt })
       .then(function () {
         PW.setLoading && PW.setLoading(Q.btn, false);
         if (remember) w.PWPay.saveRule(Q.s.client, "remark", w.PWRemark.key(p.remark), row.category);
@@ -478,6 +517,7 @@
         setTimeout(function () { Q.btn.classList.remove("is-error"); }, 900);
         say((err && err.message) || "That did not save. Try again.", true);
       });
+    }
   }
   PW.quickAdd = function (text, opts) {
     if (!PW.openQuick) return;

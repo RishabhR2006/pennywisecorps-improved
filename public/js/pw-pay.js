@@ -293,6 +293,7 @@
      p: { ref, budgetId, amount, remark, payeeName, payeeVpa, method, upiStatus, upiRef, paidAt }
      Resolves { payment } or { fallback: true } (older database: only the spending was updated). */
   function record(client, p) {
+    if (Number(p.amount) > MAX_AMOUNT) return Promise.reject(new Error("That amount is too large. Check the number."));
     return client.rpc("pw_record_payment", {
       p_client_ref: p.ref,
       p_budget: p.budgetId,
@@ -318,6 +319,59 @@
         });
       });
     });
+  }
+
+  /* ------------------------------------------------------------ category lists that can make a new category
+     Used by Spending, quick add and Repeating payments (Pay with UPI has its own). The list starts on "Choose a
+     category", so an entry nobody recognised is never filed under whichever category happens to be first, and ends
+     with "+ New category...", which opens a name box under it. The category is made when the entry is saved. */
+  var NEW_CAT = "__new__", MAX_AMOUNT = 100000000;
+  var KIND_NAMES = { groceries: "Food", dining: "Food", rent: "Rent", transport: "Transport", fuel: "Transport", travel: "Travel", utilities: "Bills",
+    phone: "Mobile", clothes: "Clothes", shopping: "Shopping", health: "Health", fitness: "Fitness", education: "Education", entertainment: "Entertainment",
+    subscriptions: "Subscriptions", personal_care: "Personal care", gifts: "Gifts", loans: "Loans", savings: "Investments", family: "Family",
+    home_services: "Home", insurance: "Insurance", government: "Taxes" };
+  function escHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function categoryOptions(rows) {
+    return '<option value="">Choose a category</option>' + (rows || []).map(function (b) {
+      return '<option value="' + escHtml(b.id) + '" data-user-text>' + escHtml(b.category) + "</option>";
+    }).join("") + '<option value="' + NEW_CAT + '">+ New category...</option>';
+  }
+  /* "dosa" with no food category in the plan -> "Food". "" when a category fits, or nothing is known about the words. */
+  function missingCategory(guess) {
+    if (!guess || guess.category || !guess.kind || !(guess.kind.p >= 0.45)) return "";
+    return KIND_NAMES[guess.kind.id] || "";
+  }
+  function createCategory(client, name, rows) {
+    name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!name) return Promise.reject(new Error("Give the new category a name."));
+    if (name.toLowerCase() === "income") return Promise.reject(new Error("Income is not a spending category. Pick another name."));
+    var have = (rows || []).filter(function (b) { return String(b.category).trim().toLowerCase() === name.toLowerCase(); })[0];
+    if (have) return Promise.resolve(have);
+    return client.from("budgets").insert({ category: name, amount: 0, spent: 0 }).select("id, category, amount, spent").single().then(function (r) {
+      if (r.error) throw r.error;
+      return r.data;
+    });
+  }
+  /* The name box under a category list. value(): what is typed; resolve(client, rows): the chosen (or newly made) category. */
+  function newCategoryBox(select, id) {
+    var box = document.createElement("div");
+    box.className = "new-cat-line";
+    box.hidden = true;
+    box.innerHTML = '<label for="' + id + '">New category name</label><input type="text" id="' + id + '" maxlength="40" autocomplete="off" placeholder="Groceries">';
+    select.insertAdjacentElement("afterend", box);
+    var input = box.querySelector("input");
+    function sync() { box.hidden = select.value !== NEW_CAT; }
+    select.addEventListener("change", function () { sync(); if (!box.hidden) input.focus(); });
+    return {
+      input: input, sync: sync,
+      open: function (name) { select.value = NEW_CAT; input.value = name || ""; sync(); },
+      clear: function () { input.value = ""; sync(); },
+      resolve: function (client, rows) {
+        if (select.value === NEW_CAT) return createCategory(client, input.value, rows);
+        var row = (rows || []).filter(function (b) { return String(b.id) === select.value; })[0];
+        return row ? Promise.resolve(row) : Promise.reject(new Error("Choose a category for this."));
+      }
+    };
   }
 
   /* Rules the person taught PennyWise: { remark: { key: category }, payee: { upi id: category } }. */
@@ -353,6 +407,8 @@
     parseQr: parseQr, buildLink: buildLink, IOS_APPS: IOS_APPS, parseMessage: parseMessage, parseDate: parseDate,
     platform: platform, newRef: newRef, savePending: savePending, loadPending: loadPending, clearPending: clearPending,
     record: record, loadRules: loadRules, saveRule: saveRule, startMonth: startMonth,
+    NEW_CAT: NEW_CAT, MAX_AMOUNT: MAX_AMOUNT, categoryOptions: categoryOptions, missingCategory: missingCategory,
+    createCategory: createCategory, newCategoryBox: newCategoryBox,
     missingFunction: missingFunction, missingTable: missingTable, NOTE_MAX: NOTE_MAX
   };
 });

@@ -222,7 +222,10 @@
     ["aspiration.html#plan", "fa-mountain-sun", "Add a long-term goal"],
     ["detail.html", "fa-sliders", "Change the budget plan"]
   ];
-  var quickMenu = null, quickTrigger = null;
+  var quickMenu = null, quickTrigger = null, quickWidth = 0;
+  function fitQuick(m) {
+    m.style.maxHeight = Math.max(160, window.innerHeight - (parseFloat(m.style.top) || 0) - 8) + "px";
+  }
   function buildQuickMenu() {
     var m = el("div", "pop-menu");
     m.id = "quickMenu";
@@ -249,12 +252,20 @@
       if (m.contains(e.target) || (quickTrigger && quickTrigger.contains(e.target))) return;
       closeQuick(false);
     }, true);
-    window.addEventListener("resize", function () { closeQuick(false); });
+    // A phone's keyboard opening changes only the height: keep the menu (and what is being typed) and fit it above the
+    // keyboard. A new width means the phone was turned or the window reshaped, so the menu no longer lines up: close it.
+    window.addEventListener("resize", function () {
+      if (!m.classList.contains("is-open")) return;
+      if (window.innerWidth !== quickWidth) closeQuick(false);
+      else fitQuick(m);
+    });
     return m;
   }
   function openQuick(trigger) {
     quickMenu = quickMenu || buildQuickMenu();
     quickTrigger = trigger;
+    quickWidth = window.innerWidth;
+    quickMenu.style.maxHeight = "";
     var r = trigger.getBoundingClientRect();
     var vw = window.innerWidth, vh = window.innerHeight;
     quickMenu.style.visibility = "hidden";
@@ -388,6 +399,18 @@
       }
       group._place = place;
       group.addEventListener("change", function () { place(); });
+      // Pages also pick a tab from code (a shared bank message opens "Add one I paid"), which fires no event: without
+      // this the highlight stayed on the old tab and the chosen one could not be read.
+      var own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "checked");
+      Array.prototype.forEach.call(group.querySelectorAll("input"), function (input) {
+        Object.defineProperty(input, "checked", {
+          configurable: true,
+          get: function () { return own.get.call(this); },
+          set: function (v) { own.set.call(this, v); setTimeout(place, 0); }
+        });
+      });
+      var form = group.closest("form");
+      if (form) form.addEventListener("reset", function () { setTimeout(place, 0); });
       // watch the chips' classes, but never react to the pill's own changes (that would loop)
       if (window.MutationObserver) new MutationObserver(function (records) {
         if (records.some(function (r) { return r.target !== pill; })) place();
@@ -724,15 +747,26 @@
       form._draft = true;
       form.addEventListener("input", function (e) { if (e.isTrusted) save(form); });
       form.addEventListener("change", function (e) { if (e.isTrusted) save(form); });
-      form.addEventListener("submit", function () { watchAfterSave(form); });
+      form.addEventListener("submit", function () { form._saving = true; watchAfterSave(form); });
       // some saves run from a plain button click rather than a form submit
       form.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("button")) watchAfterSave(form); });
       $$('button[form="' + form.id + '"]').forEach(function (b) { b.addEventListener("click", function () { watchAfterSave(form); }); });
       var modal = form.closest(".pw-modal");
       if (modal) {
         // pop-up forms: put the draft back when the pop-up opens for a new item (after the page resets it)
+        // closed by the person (the x, Cancel, Escape, a click outside): what they typed is kept for next time
+        modal.addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("button") : null;
+          if (e.target === modal || (b && b.type !== "submit")) form._saving = false;
+        }, true);
+        doc.addEventListener("keydown", function (e) { if (e.key === "Escape") form._saving = false; }, true);
         new MutationObserver(function () {
-          if (!modal.classList.contains("is-open")) return;
+          if (!modal.classList.contains("is-open")) {
+            // closed by the page after a save: it is saved, so the next new one starts empty
+            if (form._saving) { form._saving = false; clearTimeout(timers[form.id]); try { localStorage.removeItem(draftKey(form)); } catch (e) { /* ignore */ } }
+            return;
+          }
+          form._saving = false;
           setTimeout(function () {
             var idField = $$('input[type="hidden"]', form).filter(function (h) { return /-id$|^id$/.test(h.id); })[0];
             if (idField && idField.value) return;   // editing an existing item: leave it alone
@@ -826,6 +860,11 @@
   function initSession() {
     if (isAuthPage) return;
     var client = window.supabase;
+    // Some pages keep their client to themselves, leaving window.supabase as the library: listen with one of our own,
+    // so logging out in another tab is noticed on every page.
+    if (client && !client.auth && typeof client.createClient === "function" && window.PW_CONFIG) {
+      client = client.createClient(window.PW_CONFIG.SUPABASE_URL, window.PW_CONFIG.SUPABASE_ANON_KEY);
+    }
     if (!client || !client.auth || typeof client.auth.onAuthStateChange !== "function") return;
     client.auth.onAuthStateChange(function (event) {
       if (event === "SIGNED_OUT" && !PW._loggingOut) showReauth(client);

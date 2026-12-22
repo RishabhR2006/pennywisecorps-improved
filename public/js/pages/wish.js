@@ -186,6 +186,7 @@ async function addAspiration(e) {
     return;
   }
 
+  const typed = [nameEl.value, costEl.value, monthsEl.value];
   const nm = nameEl.value.trim();
   const c  = parseFloat(costEl.value);
   const m  = parseInt(monthsEl.value, 10);
@@ -249,13 +250,13 @@ async function addAspiration(e) {
     insertRow(data);
     updateSummary();
 
-    // Clear form
-    nameEl.value = '';
-    costEl.value = '';
-    monthsEl.value = '';
-    document.getElementById('costPreview').textContent = '';
-    PW.resetValidation(document.getElementById('aspiration').form);
-    nameEl.focus();
+    // Clear form (what is already being typed for the next one stays)
+    const cleared = [PW.clearIf(nameEl, typed[0]), PW.clearIf(costEl, typed[1]), PW.clearIf(monthsEl, typed[2])];
+    if (cleared.every(Boolean)) {
+      document.getElementById('costPreview').textContent = '';
+      PW.resetValidation(document.getElementById('aspiration').form);
+      nameEl.focus();
+    }
   } finally {
     PW.setLoading(addBtn, false);
   }

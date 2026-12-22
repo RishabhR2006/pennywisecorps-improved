@@ -97,6 +97,9 @@ async function aggregateAndPersistSummary(monthToFetch) {
   let totalVariance = 0;
   let maxOverspentAmount = 0;
   let worstCategory = 'N/A';
+  let mostSpent = 0;
+  let towardGoals = 0;
+  let mostCategory = 'N/A';
 
   const expenseBudgets = (budgets || []).filter(function (b) {
       return String(b.category).toLowerCase() !== 'income';
@@ -109,14 +112,19 @@ async function aggregateAndPersistSummary(monthToFetch) {
       const overspent = spent - budgeted;
 
       totalSpent += spent;
+      // Money put toward wishes and goals is not overspending, whatever the plan says for it.
+      if (String(item.category).toLowerCase() === 'goal savings') { towardGoals = spent; return; }
       totalBudgeted += budgeted;
       totalVariance += variance;
+      if (spent > mostSpent) { mostSpent = spent; mostCategory = item.category; }
 
-      if (overspent > maxOverspentAmount) {
+      if (budgeted > 0 && overspent > maxOverspentAmount) {
           maxOverspentAmount = overspent;
           worstCategory = item.category;
       }
   });
+
+  if (worstCategory === 'N/A') worstCategory = mostCategory;   // nothing over budget: the biggest one instead
 
   if (!expenseBudgets.length) {      // nothing set up yet: no summary to save or show
       updateUIWithNoData();
@@ -163,16 +171,16 @@ async function aggregateAndPersistSummary(monthToFetch) {
   if (persistError) {
       console.error("Error saving summary:", persistError.message);
       // Still update UI with calculated data even if save fails
-      updateUIWithData(summaryData);
+      updateUIWithData(summaryData, towardGoals);
       return;
   }
 
   // 4. Update UI with the newly persisted data
-  updateUIWithData(persistedData);
+  updateUIWithData(persistedData, towardGoals);
 }
 
 // Function to update the UI with processed data and dynamic insights
-function updateUIWithData(data) {
+function updateUIWithData(data, towardGoals) {
   // 1. Update Stat Boxes
   const netFlowEl = document.getElementById('net-flow');
   const varianceEl = document.getElementById('budget-variance');
@@ -199,6 +207,13 @@ function updateUIWithData(data) {
   if (!hasComparison) {
     compEl.classList.add('neutral');
     compEl.innerHTML = '<i class="fas fa-circle-info" aria-hidden="true"></i> No record for the month before, so nothing to compare with yet.';
+  } else if (isThisMonth(currentMonth)) {
+    // a few days against a whole month: say so, instead of praising a month that has only begun
+    const more = data.comparison_percent > 0;
+    compEl.classList.add(more ? 'negative' : 'neutral');
+    compEl.innerHTML = more
+      ? '<i class="fas fa-arrow-up" aria-hidden="true"></i> Already ' + percent + '% more than all of last month'
+      : '<i class="fas fa-circle-info" aria-hidden="true"></i> So far ' + (Number(percent) ? percent + '% less than' : 'the same as') + ' all of last month';
   } else if (data.comparison_percent > 0) {
     compEl.classList.add('negative');
     compEl.innerHTML = '<i class="fas fa-arrow-up" aria-hidden="true"></i> Expenses up ' + percent + '% on the month before';
@@ -211,14 +226,22 @@ function updateUIWithData(data) {
   }
 
   // 3. Update Insights and Suggestions (Dynamic Content Generation)
-  const category = data.primary_category || 'General Spending';
+  const known = !!data.primary_category && data.primary_category !== 'N/A';
+  const category = known ? data.primary_category : 'None yet';
 
   // Insight 1: Primary Focus
   (document.getElementById('primary-category-value') || {}).textContent = category;
   const cat = '<span class="highlight">' + PW.escapeHtml(category) + '</span>';
   document.getElementById('primary-category-insight').innerHTML = data.max_overspent > 1
       ? 'Your biggest problem this month was ' + cat + ', which went <strong>' + formatINR(data.max_overspent) + '</strong> over its budget.'
-      : 'Your largest expense this month was ' + cat + '.';
+      : known
+        ? (data.budget_variance < 0 ? '' : 'Nothing went over its budget. ') + 'Your largest expense this month was ' + cat + '.'
+        : 'Nothing went over its budget this month.';
+  const goalNote = document.getElementById('goal-part');   // the Overview shows this money apart from spending
+  if (goalNote) {
+      goalNote.hidden = !(towardGoals > 0);
+      goalNote.textContent = towardGoals > 0 ? 'Includes ' + formatINR(towardGoals) + ' put toward your wishes and goals' : '';
+  }
 
   // Suggestion 1: how the month went against the budget
   if (data.budget_variance < 0) {

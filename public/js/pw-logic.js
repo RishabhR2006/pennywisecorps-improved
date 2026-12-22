@@ -45,7 +45,20 @@
   ("का की के लिए लिये में पर को रुपये रुपए रुपया रु रु. रू सिर्फ केवल दिए दिया").split(" ")
     .forEach(function (w) { LEAD_WORDS[wordKey(w)] = 1; TAIL_WORDS[wordKey(w)] = 1; });
 
-  function parseQuick(text) {
+  /* "250 pizza yesterday": the word sets the day and leaves the note. Not on the 1st, when yesterday is in a month
+     that has closed. */
+  var YESTERDAY = /(^|\s)(yesterday|\u0915\u0932)(?=$|[\s,.;:])/i;
+  function parseQuick(text, now) {
+    var s = String(text == null ? "" : text), day = 0;
+    if (YESTERDAY.test(s) && (now || new Date()).getDate() > 1) {
+      var without = s.replace(YESTERDAY, " ").trim();
+      if (without) { s = without; day = 1; }
+    }
+    var r = readSpend(s);
+    if (day && r.amount != null) r.daysAgo = day;
+    return r;
+  }
+  function readSpend(text) {
     var s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
     if (!s) return { amount: null, remark: "" };
     var found = [], m;
@@ -241,9 +254,8 @@
   }
   /* The words for one alert. money(n) formats an amount, day(d) a date. */
   function alertText(a, money, day) {
-    // days after today, as the Overview's "N days left this month" says (perDay shares the money over today too)
-    var after = a.daysLeft - 1;
-    var left = after <= 0 ? "on the last day of the month" : "with " + after + (after === 1 ? " day" : " days") + " left";
+    // today counts as a day left, here and everywhere on the Overview: that is how perDay shares the money
+    var left = a.daysLeft <= 1 ? "on the last day of the month" : "with " + a.daysLeft + " days left";
     if (a.level === "over") return { title: a.category + " is " + money(a.over) + " over its budget", line: money(a.spent) + " spent of " + money(a.amount) + ", " + left + "." };
     if (a.level === "high") return { title: a.category + " is " + Math.floor(a.used * 100) + "% used " + left, line: money(a.left) + " left: about " + money(a.perDay) + " a day to make it last." };
     return { title: "At this pace, " + a.category + " runs out around " + day(a.runOut), line: money(a.spent) + " of " + money(a.amount) + " used. To make it last: about " + money(a.perDay) + " a day." };
