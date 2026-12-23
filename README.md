@@ -118,6 +118,8 @@ and load the folder `extension/dist/chromium`.
   stay in the monthly review (`pw_start_month` when a page opens, plus an hourly pg_cron job).
 - Tests: `tools/tests/unit.js` (UPI links, QR codes, bank messages, the model: `node tools/tests/unit.js`) and
   `tools/db-test/` (the database part on an in-memory Postgres: `npm install && npm test` there).
+- Launch checklist: `node tools/tests/safety.js` (caps, picture text, row security, no texting, no self-starting
+  functions) and `tools/db-test/limits.mjs` (the caps in `supabase/migrations/2026-12-23-limits.sql`).
 
 ## Everyday features
 

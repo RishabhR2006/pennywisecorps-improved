@@ -1348,6 +1348,17 @@
     function (m) { return date(m[1]) + " का हिसाब सेव नहीं हुआ था। हिसाब तब सेव होता है जब उस महीने में यह पेज खोला जाए।"; }]);
 
   W({
+    "Example budget: a salary, the balance left, and how much of food, rent, fun and bills is used": "बजट का उदाहरण: सैलरी, बची हुई रकम, और खाने, किराये, मौज-मस्ती व बिलों का कितना बजट इस्तेमाल हुआ",
+    "Example wish: a new phone saved for over 6 months, with the amount to save each month": "इच्छा का उदाहरण: 6 महीने में नया फ़ोन, हर महीने बचाने की रकम के साथ",
+    "Example long-term goal: a car planned over 5 years, with the amount to save each month": "लंबे लक्ष्य का उदाहरण: 5 साल में कार, हर महीने बचाने की रकम के साथ",
+    "Example bill list: electricity, water, rent and mobile, with what is due and what was paid": "बिलों की सूची का उदाहरण: बिजली, पानी, किराया और मोबाइल, क्या देय है और क्या चुकाया गया",
+    "Example overview: budget used, wish and goal progress, and the balance left": "ओवरव्यू का उदाहरण: इस्तेमाल हुआ बजट, इच्छा और लक्ष्य की प्रगति, और बची हुई रकम",
+    "PennyWise on a phone: the overview with Scan & pay, income and spending": "फ़ोन पर PennyWise: ओवरव्यू, जिसमें Scan & pay, आमदनी और खर्च हैं",
+    "PennyWise in its own window on a computer: the overview with the menu on the left": "कंप्यूटर पर अपनी विंडो में PennyWise: ओवरव्यू, बाईं ओर मेन्यू के साथ",
+    "That is a lot at once. Wait 10 minutes, then try again.": "एक साथ बहुत ज़्यादा हो गया। 10 मिनट रुककर फिर कोशिश करें।"
+  });
+  P("This list is full ({n} at most). Delete some you no longer need, then try again.", "यह सूची भर गई है (ज़्यादा से ज़्यादा $1)। जो अब नहीं चाहिए उन्हें हटाकर फिर कोशिश करें।");
+  W({
     "Every bill in one list, soonest first. Mark one as paid and its amount is added to your spending.": "सारे बिल एक सूची में, जो पहले देना है वह सबसे ऊपर। किसी को चुका हुआ मार्क करें तो उसकी रकम आपके खर्च में जुड़ जाती है।",
     "Bills": "बिल",
     "Total due": "कुल देय",

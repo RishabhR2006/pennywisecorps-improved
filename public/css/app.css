@@ -1021,10 +1021,11 @@ td.actions-cell .btn + .btn { margin-left: 6px; }
   background: var(--raised); border: 1px solid var(--line-strong); border-radius: 16px;
   box-shadow: 0 30px 80px rgba(var(--shadow-rgb), calc(0.65 * var(--shadow-k))), 0 0 0 1px rgba(255, 51, 102, 0.06);
   clip-path: inset(0 var(--clip-r, 0px) var(--clip-b, 0px) 0 round 12px);
-  transition: clip-path var(--dur) var(--ease-out), opacity var(--dur-fast);
+  transition: clip-path var(--dur) var(--ease-out), opacity var(--dur-fast), visibility 0s var(--dur);
   opacity: 0; pointer-events: none;
+  visibility: hidden;   /* closed: Tab and screen readers skip it */
 }
-.cmdk-panel.is-open { clip-path: inset(0 0 0 0 round 16px); opacity: 1; pointer-events: auto; }
+.cmdk-panel.is-open { clip-path: inset(0 0 0 0 round 16px); opacity: 1; pointer-events: auto; visibility: visible; transition: clip-path var(--dur) var(--ease-out), opacity var(--dur-fast); }
 .cmdk-field { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--line); }
 .cmdk-field i { color: var(--accent-text); font-size: 14px; }
 .cmdk-field input[type="search"] {

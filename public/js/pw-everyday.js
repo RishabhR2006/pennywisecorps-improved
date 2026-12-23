@@ -191,6 +191,7 @@
             return false;
           }, function (err) {
             if (netError(err)) return true;                       // still no connection: try again later
+            if (/a lot at once|list is full/i.test((err && err.message) || "")) return true;   // over a limit: keep it, try again later
             dropped.push(item.remark || money(item.amount));
             setQueue(queue().filter(function (x) { return x.ref !== item.ref; }));
             return false;
